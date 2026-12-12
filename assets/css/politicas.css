@@ -13,7 +13,7 @@
   background: var(--white);
   padding-top: calc(50 * var(--u)); /* altura da Nav/Header */
 }
-.nav--light .lang { font-size: calc(12 * var(--u)); color: var(--gray-800); } /* Button/Medium */
+.nav--light .lang { font-size: calc(12 * var(--tu)); color: var(--gray-800); } /* Button/Medium */
 .nav--light .lang:hover { background: rgba(51, 51, 51, 0.08); }
 .nav--light .lang.is-selected { color: var(--white); background: rgba(185, 0, 4, 0.75); }
 .doc-header__container {
@@ -41,8 +41,8 @@
 .doc__aside { width: calc(298 * var(--u)); flex-shrink: 0; }
 .doc__updated {
   font-family: var(--font-body);
-  font-size: calc(12 * var(--u)); /* Body Copy/04/Regular */
-  line-height: calc(22 * var(--u));
+  font-size: calc(12 * var(--tu)); /* Body Copy/04/Regular */
+  line-height: calc(22 * var(--tu));
   color: var(--gray-500);
 }
 /* sumário fixo: rola até o topo e fica preso a 30 do topo, só dentro da coluna (para antes do rodapé) */
@@ -57,18 +57,17 @@
 .doc__index-title {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: calc(14 * var(--u)); /* Headline/04/Medium */
-  line-height: calc(24 * var(--u));
+  font-size: calc(14 * var(--tu)); /* Headline/04/Medium */
+  line-height: calc(24 * var(--tu));
   text-transform: uppercase;
   color: var(--gray-800);
 }
 .doc__index-list { display: flex; flex-direction: column; align-items: flex-start; gap: calc(20 * var(--u)); }
 .doc__link {
   font-family: var(--font-body);
-  font-size: calc(12 * var(--u)); /* Body Copy/04/Uppercase/Regular (Button/Text) */
-  line-height: calc(22 * var(--u));
+  font-size: calc(12 * var(--tu)); /* Body Copy/04/Uppercase/Regular (Button/Text) */
+  line-height: calc(22 * var(--tu));
   text-transform: uppercase;
-  white-space: nowrap;
   color: var(--gray-800);
   transition: color var(--dissolve);
 }
@@ -86,8 +85,8 @@
 .doc__lead {
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: calc(28 * var(--u)); /* Headline/01/Light */
-  line-height: calc(38 * var(--u));
+  font-size: calc(28 * var(--tm)); /* Headline/01/Light */
+  line-height: calc(38 * var(--tm));
   text-transform: uppercase;
   color: var(--gray-800);
 }
@@ -100,8 +99,8 @@
 .doc__h2 {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: calc(18 * var(--u)); /* Headline/03/Regular */
-  line-height: calc(28 * var(--u));
+  font-size: calc(18 * var(--tu)); /* Headline/03/Regular */
+  line-height: calc(28 * var(--tu));
   text-transform: uppercase;
   color: var(--gray-800);
 }
@@ -109,8 +108,8 @@
 .doc__list li,
 .doc-table td {
   font-family: var(--font-body);
-  font-size: calc(14 * var(--u)); /* Body Copy/03/Regular */
-  line-height: calc(24 * var(--u));
+  font-size: calc(14 * var(--tu)); /* Body Copy/03/Regular */
+  line-height: calc(24 * var(--tu));
   color: var(--gray-800);
 }
 .doc__p strong,
@@ -147,8 +146,8 @@
   padding: 0 calc(30 * var(--u)) calc(10 * var(--u)) 0;
   font-family: var(--font-body);
   font-weight: 500;
-  font-size: calc(12 * var(--u)); /* Body Copy/04/Uppercase/Medium */
-  line-height: calc(22 * var(--u));
+  font-size: calc(12 * var(--tu)); /* Body Copy/04/Uppercase/Medium */
+  line-height: calc(22 * var(--tu));
   text-transform: uppercase;
   color: var(--gray-800);
 }
@@ -156,8 +155,8 @@
 .doc-table__ctx span { display: block; }
 .doc-table__tag,
 .doc-table td[data-label]::before {
-  font-size: calc(12 * var(--u)); /* Body Copy/04/Uppercase/Regular */
-  line-height: calc(22 * var(--u));
+  font-size: calc(12 * var(--tu)); /* Body Copy/04/Uppercase/Regular */
+  line-height: calc(22 * var(--tu));
   text-transform: uppercase;
   color: var(--gray-500);
 }
@@ -169,8 +168,8 @@
   padding-top: calc(20 * var(--u) - 1px);
   border-top: 1px solid var(--gray-50);
   font-family: var(--font-body);
-  font-size: calc(12 * var(--u));
-  line-height: calc(22 * var(--u));
+  font-size: calc(12 * var(--tu));
+  line-height: calc(22 * var(--tu));
   color: var(--gray-500);
 }
 .doc__history-title { font-weight: 500; text-transform: uppercase; }
@@ -178,13 +177,13 @@
 /* =========================================================
    MOBILE (frames de 390): sem sumário; tabelas empilhadas com o rótulo da coluna em cada célula
    ========================================================= */
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   :root { --mobile-layout: 1; }
 }
 .is-mobile .doc-header { padding-top: calc(64 * var(--u)); }
-.is-mobile .doc-header__container { width: auto; padding: calc(80 * var(--u)) calc(30 * var(--u)); } /* Figma: 80 em cima e embaixo */
+.is-mobile .doc-header__container { width: auto; padding: calc(80 * var(--u)) calc(30 * var(--u) + var(--gx)); } /* Figma: 80 em cima e embaixo */
 .is-mobile .doc-header__title { font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); } /* Headline/02/Light */
-.is-mobile .doc { flex-direction: column; gap: calc(40 * var(--u)); padding: 0 calc(30 * var(--u)) calc(80 * var(--u)); }
+.is-mobile .doc { flex-direction: column; gap: calc(40 * var(--u)); padding: 0 calc(30 * var(--u) + var(--gx)) calc(80 * var(--u)); }
 .is-mobile .doc__aside { width: 100%; }
 .is-mobile .doc__index { display: none; }
 .is-mobile .doc__content { width: 100%; }

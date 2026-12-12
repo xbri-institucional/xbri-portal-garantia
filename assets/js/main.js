@@ -17,24 +17,29 @@
     try { return new URL('../../', document.currentScript.src).href; } catch (e) { return '/'; }
   })();
   const body = document.body;
-  // Desktop: frames de 1640×900. Mobile (até 767px de largura): frames de 390×844, quando o CSS da
-  // página já traz o layout mobile (--mobile-layout: 1); senão a página segue o desktop em escala.
-  const MOBILE = window.matchMedia('(max-width: 767px)');
+  // Desktop (a partir de 1024px): frames de 1640×900. Mobile e tablet (até 1023px): frames de 390×844,
+  // quando o CSS da página já traz o layout mobile (--mobile-layout: 1); senão a página segue o desktop em escala.
+  // No tablet a coluna mobile cresce até 480 e fica centralizada (--gx: margem de cada lado);
+  // fotos e blocos de cor continuam de ponta a ponta.
+  const MOBILE = window.matchMedia('(max-width: 1023px)');
+  const MOBILE_MAX = 480;
   let isMobile = false;
   const designW = () => (isMobile ? 390 : 1640);
   const designH = () => (isMobile ? 844 : 900);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------------- escala ---------------- */
-  // --u: 1px do Figma na largura atual (grid de 1640 no desktop e de 390 no mobile).
+  // --u: 1px do Figma na largura atual (grid de 1640 no desktop e de 390 no mobile, até 480 de largura).
   // --fit-h: redução para telas mais baixas que a proporção do Figma (blocos de tela inteira, como o menu).
   let unit = 1;
   const resizeHandlers = [];
   const setUnit = () => {
     isMobile = MOBILE.matches && getComputedStyle(root).getPropertyValue('--mobile-layout').trim() === '1';
     root.classList.toggle('is-mobile', isMobile);
-    unit = root.clientWidth / designW();
+    const cw = root.clientWidth;
+    unit = (isMobile ? Math.min(cw, MOBILE_MAX) : cw) / designW();
     root.style.setProperty('--u', unit + 'px');
+    root.style.setProperty('--gx', (isMobile ? Math.max(0, (cw - designW() * unit) / 2) : 0) + 'px');
     root.style.setProperty('--fit-h', Math.min(1, window.innerHeight / (designH() * unit)).toFixed(4));
     root.style.setProperty('--vh-u', (window.innerHeight / unit).toFixed(3)); // altura da viewport em px do Figma
   };

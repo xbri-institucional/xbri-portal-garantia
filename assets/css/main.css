@@ -6,6 +6,10 @@
 
 :root {
   --u: calc(100vw / 1640);
+  /* textos de leitura: abaixo de 1394px de largura o layout continua escalando, mas os textos param de
+     encolher em 85% do tamanho do Figma (até 22) e em 75% (24 a 30); títulos maiores escalam com o layout */
+  --tu: max(var(--u), 0.85px);
+  --tm: max(var(--u), 0.75px);
 
   /* cores (tokens do Figma) */
   --white: #ffffff;
@@ -130,7 +134,7 @@ img, video { display: block; }
   height: calc(35 * var(--u));
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: calc(11 * var(--u));
+  font-size: calc(11 * var(--tu));
   line-height: 1;
   text-transform: uppercase;
   color: var(--white);
@@ -162,7 +166,7 @@ img, video { display: block; }
   display: inline-flex;
   font-family: var(--font-body);
   font-weight: 500;
-  font-size: calc(12 * var(--u));
+  font-size: calc(12 * var(--tu));
   line-height: 1;
   text-transform: uppercase;
   color: var(--white);
@@ -285,8 +289,8 @@ img, video { display: block; }
   width: calc(320 * var(--u));
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: calc(22 * var(--u));
-  line-height: calc(28 * var(--u));
+  font-size: calc(22 * var(--tu));
+  line-height: calc(28 * var(--tu));
   text-transform: uppercase;
   color: var(--gray-800);
   transition: transform 1.3s cubic-bezier(0.19, 1, 0.22, 1);
@@ -475,8 +479,8 @@ img, video { display: block; }
 .footer__copy {
   font-family: var(--font-body);
   font-weight: 400;
-  font-size: calc(12 * var(--u));
-  line-height: calc(22 * var(--u));
+  font-size: calc(12 * var(--tu));
+  line-height: calc(22 * var(--tu));
   color: var(--gray-500);
   text-transform: uppercase;
   white-space: nowrap;
@@ -623,8 +627,8 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
   padding: 0;
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: calc(22 * var(--u)); /* Headline/02/Light 22/32 (Nav/Menu item) */
-  line-height: calc(32 * var(--u));
+  font-size: calc(22 * var(--tu)); /* Headline/02/Light 22/32 (Nav/Menu item) */
+  line-height: calc(32 * var(--tu));
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--gray-300);
@@ -680,21 +684,23 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
 
 /* =========================================================
    MOBILE — frames de 390 (GAR-POR-01.01_Homepage e GAR-POR-02.01_Aberto, versões Mobile)
-   html.is-mobile: até 767px de largura, nas páginas com layout mobile (--mobile-layout: 1).
-   --u passa a ser 1px do frame de 390.
+   html.is-mobile: até 1023px de largura, nas páginas com layout mobile (--mobile-layout: 1).
+   --u passa a ser 1px do frame de 390 (até 480 de largura); no tablet a coluna fica centralizada
+   e --gx é a margem de cada lado (0 no celular).
    ========================================================= */
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   :root { --mobile-layout: 1; }
 }
 .br-mobile { display: none; }
 .is-mobile .br-mobile { display: inline; }
+html.is-mobile { --tu: var(--u); --tm: var(--u); } /* no mobile o grid de 390 já tem os tamanhos de leitura */
 .is-mobile body { min-width: 0; }
 
 /* nav: logo à esquerda (100 × 18,248) e botão menu à direita, 64 de altura; idiomas vão para o menu */
 .is-mobile .nav {
   align-items: center;
   height: calc(64 * var(--u));
-  padding: 0 calc(30 * var(--u));
+  padding: 0 calc(30 * var(--u) + var(--gx));
 }
 .is-mobile .nav__langs { display: none; }
 .is-mobile .nav__logo {
@@ -713,7 +719,7 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
     linear-gradient(96.894deg, rgba(0, 0, 0, 0.8) 32.93%, rgba(0, 0, 0, 0) 50.595%);
 }
 .is-mobile .hero__title {
-  left: calc(30 * var(--u));
+  left: calc(30 * var(--u) + var(--gx));
   margin-top: calc(-50 * var(--u));
   font-size: calc(28 * var(--u));
   line-height: calc(38 * var(--u));
@@ -721,7 +727,7 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
 }
 
 /* conteúdo: links de 160 e card do manual 330 × 240 */
-.is-mobile .home { padding: calc(20 * var(--u)) calc(30 * var(--u)) calc(60 * var(--u)); }
+.is-mobile .home { padding: calc(20 * var(--u)) calc(30 * var(--u) + var(--gx)) calc(60 * var(--u)); }
 .is-mobile .home__grid { flex-direction: column; align-items: stretch; gap: calc(40 * var(--u)); }
 .is-mobile .home__links { width: 100%; }
 .is-mobile .home-link { flex: none; height: calc(160 * var(--u)); }
@@ -759,7 +765,7 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
 }
 
 /* footer: tudo empilhado, 60 de espaçamento; linha divisória acima dos parceiros */
-.is-mobile .footer { padding: calc(60 * var(--u)) calc(30 * var(--u)); gap: calc(60 * var(--u)); }
+.is-mobile .footer { padding: calc(60 * var(--u)) calc(30 * var(--u) + var(--gx)); gap: calc(60 * var(--u)); }
 .is-mobile .footer__container { flex-direction: column; align-items: stretch; gap: calc(60 * var(--u)); }
 .is-mobile .footer__claim { width: calc(330.231 * var(--u)); height: calc(94.934 * var(--u)); }
 .is-mobile .footer__side { justify-content: space-between; }
@@ -786,7 +792,7 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
 .is-mobile .menu__langs {
   position: absolute;
   z-index: 3;
-  left: calc(30 * var(--u));
+  left: calc(30 * var(--u) + var(--gx));
   top: 0;
   height: calc(64 * var(--u));
   display: flex;
@@ -794,10 +800,10 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
   gap: calc(10 * var(--u));
 }
 .is-mobile .menu__langs .lang { font-size: calc(12 * var(--u)); } /* Button/Medium 12/22 */
-.is-mobile .menu__close { left: calc(336 * var(--u)); top: calc(20 * var(--u)); }
+.is-mobile .menu__close { left: calc(336 * var(--u) + var(--gx)); top: calc(20 * var(--u)); }
 .is-mobile .menu__content {
-  left: calc(30 * var(--u));
-  right: calc(30 * var(--u));
+  left: calc(30 * var(--u) + var(--gx));
+  right: calc(30 * var(--u) + var(--gx));
   top: calc(64 * var(--u));
   bottom: calc(60 * var(--u));
   width: auto;
@@ -855,8 +861,8 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
   min-width: 0;
   font-family: var(--font-body);
   font-weight: 400;
-  font-size: calc(14 * var(--u)); /* Body Copy/03/Regular */
-  line-height: calc(24 * var(--u));
+  font-size: calc(14 * var(--tu)); /* Body Copy/03/Regular */
+  line-height: calc(24 * var(--tu));
   color: var(--gray-800);
 }
 .cookie__link {
@@ -887,8 +893,8 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
   background: none;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: calc(12 * var(--u));
-  line-height: calc(22 * var(--u));
+  font-size: calc(12 * var(--tu));
+  line-height: calc(22 * var(--tu));
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
@@ -925,12 +931,12 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
 .btn-core--secondary:hover::after,
 .btn-core--secondary:focus-visible::after { transform: scaleX(1); transform-origin: left; }
 
-/* mobile (html.is-mobile: até 767px, nas páginas que já têm o layout mobile) */
+/* mobile (html.is-mobile: até 1023px, nas páginas que já têm o layout mobile) */
 .is-mobile .cookie {
   flex-direction: column;
   align-items: flex-start;
   gap: calc(20 * var(--u));
-  padding: calc(30 * var(--u));
+  padding: calc(30 * var(--u)) calc(30 * var(--u) + var(--gx));
 }
 .is-mobile .cookie__text { flex: none; width: 100%; }
 .is-mobile .cookie__actions { width: 100%; justify-content: center; }
