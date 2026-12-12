@@ -521,7 +521,7 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
   margin: 0 auto;
   padding: calc(120 * var(--u)) 0;
 }
-.numbers { display: flex; flex-direction: column; gap: calc(40 * var(--u)); } /* título → números: 40 (Figma) */
+.numbers { display: flex; flex-direction: column; gap: calc(20 * var(--u)); } /* título → números: 20 (Figma) */
 .numbers__title,
 .history__title {
   font-family: var(--font-display);

@@ -444,14 +444,16 @@
   })();
 
   /* =========================================================
-     ESCADA: blocos em degraus (0 / 120 / 240) com parallax contínuo enquanto o grupo
+     ESCADA: blocos em degraus (0 / 200 / 400) com parallax contínuo enquanto o grupo
      atravessa a tela. Cada degrau anda num ritmo (os primeiros percorrem mais) e eles se
-     aproximam sem chegar a alinhar: a escada continua visível do começo ao fim.
+     aproximam sem chegar a alinhar. O título do grupo (data-stairs-lead) acompanha o primeiro
+     bloco, para os dois não se afastarem; o último fica no lugar, perto do bloco seguinte.
      ========================================================= */
   (() => {
     const APPROACH = 0.75; // fração do degrau percorrida até o grupo sair por cima (no meio da tela, ~25% mais perto; no topo, ~50%)
     const groups = [...document.querySelectorAll('[data-stairs]')].map((g) => ({
       g,
+      lead: g.dataset.stairsLead ? g.parentElement.querySelector(g.dataset.stairsLead) : null,
       items: [...g.querySelectorAll('[data-stair]')].map((el) => ({ el, off: parseFloat(el.dataset.stair) || 0 })),
       top: 0, h: 0,
     }));
@@ -462,7 +464,7 @@
         const H = vh();
         groups.forEach((gr) => {
           if (X.mobile) { // mobile: blocos empilhados, sem escada
-            if (!gr.flat) { gr.items.forEach((i) => { i.el.style.transform = ''; }); gr.flat = true; }
+            if (!gr.flat) { gr.items.forEach((i) => { i.el.style.transform = ''; }); if (gr.lead) gr.lead.style.transform = ''; gr.flat = true; }
             return;
           }
           gr.flat = false;
@@ -473,6 +475,7 @@
           gr.items.forEach((i) => {
             i.el.style.transform = `translate3d(0, ${((max - i.off) * u() * APPROACH * p).toFixed(2)}px, 0)`;
           });
+          if (gr.lead) gr.lead.style.transform = `translate3d(0, ${(max * u() * APPROACH * p).toFixed(2)}px, 0)`;
         });
       },
     });
