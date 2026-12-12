@@ -7,6 +7,7 @@
 :root {
   --blue-unicef: #00abdf;
   --gray-200: #e4e4e4;
+  --gray-400: #949494; /* text/soft */
   --gray-900: #181818;
   --overlay-scrim: rgba(0, 0, 0, 0.6);
   /* fonte do título do header: será trocada na incorporação da fonte no DS (annotation do Figma) */
@@ -436,9 +437,10 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
   font-size: calc(22 * var(--u)); /* Headline/02/Light */
   line-height: calc(32 * var(--u));
   text-transform: uppercase;
-  color: var(--gray-500);
+  color: var(--gray-400); /* text/soft; a cor de text/default preenche as letras com o scroll */
 }
 .testimonial__lead { color: var(--gray-800); }
+.fill__word { white-space: nowrap; }
 .testimonial__mark {
   position: absolute;
   left: calc(-35 * var(--u));
