@@ -383,7 +383,11 @@
   const CONSENT_KEY = 'xbri-cookies';
   const POLICY_VERSION = '1';
   const YEAR = 365 * 24 * 60 * 60 * 1000;
+  // EM TESTE (pedido de 12/12/2026): a escolha não fica guardada, o aviso volta a cada página.
+  // Para religar a regra dos 12 meses, troque para true.
+  const REMEMBER_CHOICE = false;
   const readConsent = () => {
+    if (!REMEMBER_CHOICE) return null;
     try {
       const c = JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null');
       if (!c || c.version !== POLICY_VERSION || !(Date.now() - Date.parse(c.date) < YEAR)) return null;
@@ -409,7 +413,7 @@
     box.querySelectorAll('[data-cookie-choice]').forEach((btn) => {
       btn.addEventListener('click', () => {
         consent = { choice: btn.dataset.cookieChoice, date: new Date().toISOString(), version: POLICY_VERSION };
-        try { localStorage.setItem(CONSENT_KEY, JSON.stringify(consent)); } catch (e) {}
+        if (REMEMBER_CHOICE) { try { localStorage.setItem(CONSENT_KEY, JSON.stringify(consent)); } catch (e) {} }
         document.dispatchEvent(new CustomEvent('xbri:consent', { detail: consent }));
         box.classList.add('is-out');
         box.classList.remove('is-in');
