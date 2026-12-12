@@ -6,10 +6,14 @@
 
 :root {
   --u: calc(100vw / 1640);
-  /* textos de leitura: abaixo de 1394px de largura o layout continua escalando, mas os textos param de
-     encolher em 85% do tamanho do Figma (até 22) e em 75% (24 a 30); títulos maiores escalam com o layout */
-  --tu: max(var(--u), 0.85px);
-  --tm: max(var(--u), 0.75px);
+  /* textos abaixo de 1640px: o layout escala com a largura, os textos encolhem menos.
+     --tu (textos até 22) perde só 40% do quanto o layout encolhe: 97% do Figma em 1512, 95% em 1440,
+     91% em 1280 e 85% em 1024. --tm (24 a 30) perde 50% e --tl (títulos de 34 a 42) perde 70%.
+     Acima de 1640 todos acompanham o layout. Composições (palavra unicef, Dignidade, números grandes,
+     letreiro, palavras do banner Cuidar e card do Manual) continuam em --u. */
+  --tu: max(var(--u), calc(0.6px + 0.4 * var(--u)));
+  --tm: max(var(--u), calc(0.5px + 0.5 * var(--u)));
+  --tl: max(var(--u), calc(0.3px + 0.7 * var(--u)));
 
   /* cores (tokens do Figma) */
   --white: #ffffff;
@@ -210,14 +214,14 @@ img, video { display: block; }
   z-index: 3;
   left: calc(150 * var(--u));
   top: 50%;
-  margin-top: calc(-54 * var(--u));
+  margin-top: calc(-54 * var(--tl));
   display: flex;
   flex-direction: column;
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: calc(38 * var(--u));
-  line-height: calc(50 * var(--u));
-  letter-spacing: calc(2 * var(--u));
+  font-size: calc(38 * var(--tl));
+  line-height: calc(50 * var(--tl));
+  letter-spacing: calc(2 * var(--tl));
   color: var(--gray-300);
   text-transform: uppercase;
   white-space: nowrap;
@@ -693,7 +697,7 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
 }
 .br-mobile { display: none; }
 .is-mobile .br-mobile { display: inline; }
-html.is-mobile { --tu: var(--u); --tm: var(--u); } /* no mobile o grid de 390 já tem os tamanhos de leitura */
+html.is-mobile { --tu: var(--u); --tm: var(--u); --tl: var(--u); } /* no mobile o grid de 390 já tem os tamanhos de leitura */
 .is-mobile body { min-width: 0; }
 
 /* nav: logo à esquerda (100 × 18,248) e botão menu à direita, 64 de altura; idiomas vão para o menu */

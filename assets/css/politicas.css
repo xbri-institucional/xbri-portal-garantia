@@ -24,8 +24,8 @@
 .doc-header__title {
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: calc(34 * var(--u)); /* Display/04/Light */
-  line-height: calc(44 * var(--u));
+  font-size: calc(34 * var(--tl)); /* Display/04/Light */
+  line-height: calc(44 * var(--tl));
   text-transform: uppercase;
   color: var(--gray-800);
 }
