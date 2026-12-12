@@ -94,15 +94,15 @@
 
   /* =========================================================
      PALAVRA "UNICEF" → BANNER CUIDAR
-     O palco fica fixo por 2 telas: a palavra amplia a partir da haste do "i"
-     (curva lenta no início e rápida no fim) até a imagem ocupar a tela;
-     depois o banner entra por desfoque e os textos sobem.
+     O banner fica por baixo de uma camada branca com a palavra vazada (as letras mostram
+     a mesma imagem do banner). Com o palco fixo, a palavra amplia a partir da haste do "i"
+     (curva lenta no início e rápida no fim) até o banner ocupar a tela; os textos do banner
+     sobem no fim do zoom. A foto segue num zoom out leve até o palco soltar, sem pausa parada.
      ========================================================= */
   (() => {
     const zoom = document.querySelector('[data-zoom]');
     if (!zoom) return;
     const sticky = zoom.querySelector('.zoom__sticky');
-    const photo = zoom.querySelector('[data-zoom-photo]');
     const veil = zoom.querySelector('[data-zoom-veil]');
     const word = zoom.querySelector('[data-zoom-word]');
     const probe = zoom.querySelector('[data-zoom-probe]');
@@ -113,6 +113,8 @@
     const bannerWords = banner.querySelector('[data-split-group]');
     const smoke = zoom.querySelector('[data-zoom-smoke]');
     const curve = bezier(0.75, 0, 0.67, 1);
+    const ZOOM_END = 0.78; // fração do percurso em que a palavra termina de ampliar
+    const TEXT_IN = 0.66; // os textos do banner começam a subir ainda no fim do zoom
 
     // marcador da linha de base do texto
     const base = document.createElement('span');
@@ -120,7 +122,7 @@
     probe.insertBefore(base, probe.firstChild);
 
     const m = { cx: 0, cy: 0, sMax: 40, len: 1 };
-    const st = { p: 0, top: 0, bottom: 0, textIn: false };
+    const st = { p: 0, top: 0, bottom: 0, textIn: false, s: -1 };
 
     const measure = () => {
       const sr = sticky.getBoundingClientRect();
@@ -160,10 +162,7 @@
       const H = sticky.clientHeight;
       m.sMax = 1.06 * Math.max(2 * Math.max(m.cx, W - m.cx) / stem, 2 * Math.max(m.cy, H - m.cy) / (xh * 0.9));
       m.len = Math.max(1, zoom.offsetHeight - sticky.offsetHeight);
-      // a imagem das letras cobre a tela inteira no fim (telas mais altas que o Figma)
-      const bottomU = (photo.offsetTop + photo.offsetHeight) / u();
-      const need = vh() / u();
-      photo.style.transform = need > bottomU ? `scale(${(need / bottomU).toFixed(4)})` : '';
+      st.s = -1;
     };
 
     const setText = (on) => {
@@ -184,25 +183,23 @@
       write() {
         if (st.bottom < -10 || st.top > vh() + 10) return;
         const { p } = st;
-        // 1) palavra amplia
-        const zt = clamp(p / 0.6);
+        // 1) a palavra amplia (só redesenha a máscara quando a escala muda)
+        const zt = clamp(p / ZOOM_END);
         const s = 1 + (m.sMax - 1) * curve(zt);
-        word.setAttribute('transform', `matrix(${s.toFixed(4)} 0 0 ${s.toFixed(4)} ${(m.cx * (1 - s)).toFixed(2)} ${(m.cy * (1 - s)).toFixed(2)})`);
+        if (Math.abs(s - st.s) > 1e-4) {
+          st.s = s;
+          word.setAttribute('transform', `matrix(${s.toFixed(4)} 0 0 ${s.toFixed(4)} ${(m.cx * (1 - s)).toFixed(2)} ${(m.cy * (1 - s)).toFixed(2)})`);
+        }
         veil.style.visibility = zt >= 1 ? 'hidden' : 'visible';
-        // 2) frase sai
+        // 2) a frase sai
         const lt = X.ease.cubicOut(clamp(p / 0.14));
         lead.style.opacity = (1 - lt).toFixed(3);
         lead.style.transform = `translate3d(0, ${(-40 * u() * lt).toFixed(2)}px, 0)`;
-        // 3) banner entra por desfoque (mesma linguagem da troca de imagens do menu)
-        const bt = X.ease.cubicOut(clamp((p - 0.58) / 0.2));
-        banner.style.opacity = bt.toFixed(3);
-        banner.style.visibility = bt > 0 ? 'visible' : 'hidden';
-        const blur = (1 - bt) * 20 * u();
-        bannerImg.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none';
-        bannerImg.style.transform = `scale(${(1 + 0.1 * (1 - bt)).toFixed(4)})`;
+        // 3) a foto do banner faz um zoom out contínuo até o palco soltar (nada fica parado)
+        bannerImg.style.transform = `scale(${(1.1 - 0.1 * p).toFixed(4)})`;
         // 4) textos do banner
-        if (p > 0.74) setText(true);
-        else if (p < 0.66) setText(false);
+        if (p > TEXT_IN) setText(true);
+        else if (p < TEXT_IN - 0.08) setText(false);
         // 5) saída para o branco
         smoke.style.opacity = clamp((vh() - st.bottom) / (320 * u())).toFixed(3);
       },

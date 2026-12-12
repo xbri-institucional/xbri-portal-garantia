@@ -93,7 +93,7 @@
    ========================================================= */
 .zoom {
   position: relative;
-  height: calc(100vh + 200vh); /* 100vh de palco + 2 telas de percurso */
+  height: calc(100vh + 150vh); /* 100vh de palco + 1,5 tela de percurso */
 }
 .zoom__sticky {
   position: sticky;
@@ -102,26 +102,8 @@
   overflow: hidden;
   background: var(--white);
 }
-/* imagem das letras (fills do texto no Figma: preto + imagem 70% + degradês), no lugar exato do texto */
-.zoom__photo {
-  position: absolute;
-  left: calc(-47 * var(--u));
-  top: calc(-86.832 * var(--u)); /* topo do texto (120 + 9,468) − recorte da imagem (216,3) */
-  width: calc(1734 * var(--u));
-  height: calc(1156.1 * var(--u));
-  background: var(--black);
-  transform-origin: 50% 0;
-}
-.zoom__img { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; }
-.zoom__photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(218.919deg, rgba(0, 174, 239, 0.3) 8.458%, rgba(0, 174, 239, 0) 49.946%),
-    linear-gradient(223.622deg, rgba(0, 0, 0, 0) 37.12%, rgba(0, 0, 0, 0.7) 73.314%);
-}
-/* camada branca com a palavra vazada: ampliada pelo scroll */
+/* camada branca com a palavra vazada (por baixo dela, o próprio banner Cuidar: no Figma as letras
+   têm os mesmos fills do banner); a palavra amplia com o scroll até o banner ocupar a tela */
 .zoom__veil {
   position: absolute;
   inset: 0;
@@ -166,9 +148,7 @@
 .zoom .banner--cuidar {
   position: absolute;
   inset: 0;
-  z-index: 3;
-  opacity: 0;
-  visibility: hidden;
+  z-index: 0;
 }
 
 /* =========================================================
@@ -189,7 +169,8 @@
   top: calc(50% - 749.6 * var(--u)); /* 397 (meio do quadro) + 352,6 (recorte) */
   height: calc(1498.4 * var(--u));
   opacity: 0.7;
-  will-change: transform, filter;
+  transform-origin: 50% 50%;
+  will-change: transform;
 }
 .banner__frame {
   position: absolute;
