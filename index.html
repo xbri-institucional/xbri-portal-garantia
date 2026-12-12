@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>try { if (sessionStorage.getItem('xbri-gate')) document.documentElement.classList.add('has-session'); } catch (e) {}</script>
   <title>XBRI | Portal de Garantia</title>
   <meta name="description" content="Portal de Garantia XBRI — solicite e acompanhe a análise de garantia dos seus pneus.">
   <!-- Termina (Adobe Fonts) -->
@@ -58,6 +59,9 @@
     .gate.is-leaving { clip-path: inset(0 0 100% 0); pointer-events: none; }
     .gate__form { transition: opacity .45s cubic-bezier(.33, 0, .2, 1), translate .6s cubic-bezier(.19, 1, .22, 1); }
     .gate.is-leaving .gate__form { opacity: 0; translate: 0 -24px; }
+    .has-session .gate { background: #000; }
+    .has-session .gate::before, .has-session .gate__form { display: none; }
+    .gate.is-fading { opacity: 0; pointer-events: none; transition: opacity 0.6s cubic-bezier(.33, 0, .2, 1); }
   </style>
 </head>
 <body class="is-loading">
@@ -79,7 +83,7 @@
     const MAIN = "assets/js/main.js?v=1797046048";
     const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
     const loadScript = (src) => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.body.appendChild(s); });
-    const open = async (rawKey) => {
+    const open = async (rawKey, fromSession = false) => {
       const key = await crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['decrypt']);
       const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(P.i) }, key, b64(P.c));
       const gate = document.getElementById('gate');
@@ -90,6 +94,14 @@
       await loadScript('assets/js/lenis.min.js');
       await loadScript(MAIN);
       const video = document.querySelector('.hero__video');
+      if (fromSession) {
+        // acesso já feito nesta aba (troca de página): a cortina preta se desfaz e o título entra
+        await Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), wait(700)]);
+        gate.classList.add('is-fading');
+        setTimeout(() => { if (window.__xbriStart) window.__xbriStart(); }, 150);
+        setTimeout(() => gate.remove(), 700);
+        return;
+      }
       await Promise.race([
         Promise.all([
           document.fonts ? document.fonts.ready : Promise.resolve(),
@@ -109,7 +121,13 @@
     const KEY = 'xbri-gate';
     try {
       const saved = sessionStorage.getItem(KEY);
-      if (saved) { open(b64(saved)).catch(() => sessionStorage.removeItem(KEY)); }
+      if (saved) {
+        open(b64(saved), true).catch(() => {
+          // chave antiga ou inválida: volta a mostrar o formulário
+          sessionStorage.removeItem(KEY);
+          document.documentElement.classList.remove('has-session');
+        });
+      }
     } catch (e) {}
     const btn = document.querySelector('.gate__btn');
     const snap = () => { btn.style.width = ''; btn.style.width = Math.ceil(btn.getBoundingClientRect().width) + 'px'; };
