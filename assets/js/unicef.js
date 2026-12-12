@@ -53,6 +53,7 @@
   });
 
   const modules = [];
+  const hs = { p: 0, travel: 0 }; // progresso do trilho horizontal das áreas (lido pelo parallax dos cards)
 
   /* =========================================================
      TÍTULOS EM LINHAS: cada palavra sobe dentro de uma máscara; cascata por linha
@@ -93,13 +94,13 @@
   })();
 
   /* =========================================================
-     CITAÇÕES: a cor escura (text/default) preenche o cinza claro (text/soft) como uma máscara
+     CITAÇÕES: a cor escura (text/default) preenche o cinza claro (text/muted) como uma máscara
      em Z, acompanhando a leitura: varre cada linha da esquerda para a direita, em velocidade
      constante e com borda suave, e desce para a linha de baixo. Começa com a citação inteira
      em cinza claro e termina com ela inteira escura quando chega a 30% da tela.
      ========================================================= */
   (() => {
-    const FROM = [148, 148, 148]; // text/soft
+    const FROM = [188, 188, 188]; // text/muted
     const TO = [51, 51, 51]; // text/default
     const EDGE = 90; // largura da borda suave da máscara, em px do Figma
     const quotes = [...document.querySelectorAll('[data-fill]')].map((p) => {
@@ -302,6 +303,7 @@
     modules.push({
       measure() {
         m.travel = Math.max(0, track.scrollWidth - track.clientWidth);
+        hs.travel = m.travel;
         m.dist = Math.max(1, sec.offsetHeight - sticky.offsetHeight);
         m.top = parseFloat(getComputedStyle(sticky).top) || 0;
       },
@@ -309,6 +311,7 @@
         const r = sec.getBoundingClientRect();
         visible = r.bottom > -10 && r.top < vh() + 10;
         p = clamp((m.top - r.top) / m.dist);
+        hs.p = p;
       },
       write() {
         if (!visible) return;
@@ -322,11 +325,15 @@
      A imagem desce dentro do quadro enquanto o quadro atravessa a tela:
      deslocamento = A × altura × (2p − 1), p de 0 (entra por baixo) a 1 (sai por cima).
      A sobra exportada em cada foto (--pt/--pb) cobre o movimento; se faltar, a foto amplia o mínimo.
+     Nos cards do trilho horizontal, o mesmo parallax acontece de lado enquanto o trilho corre:
+     a foto anda dentro do quadro no sentido contrário, ±7% da largura do quadro ao longo do
+     percurso (centrado no meio), com a mesma ampliação mínima em todos os cards.
      ========================================================= */
   (() => {
+    const AX = 0.07; // deslocamento lateral máximo nos cards do trilho (fração da largura do quadro)
     const items = [...document.querySelectorAll('[data-parallax]')].map((el) => {
       const img = el.querySelector(el.dataset.parallaxTarget || '.photo__img');
-      return img ? { el, img, A: parseFloat(el.dataset.parallax) || 0, pt: 0, pb: 0, top: 0, h: 0 } : null;
+      return img ? { el, img, A: parseFloat(el.dataset.parallax) || 0, pt: 0, pb: 0, top: 0, h: 0, track: el.closest('[data-hscroll-track]'), w: 0 } : null;
     }).filter(Boolean);
     if (!items.length) return;
     modules.push({
@@ -336,6 +343,7 @@
           it.pt = parseFloat(cs.getPropertyValue('--pt')) || 0;
           it.pb = parseFloat(cs.getPropertyValue('--pb')) || 0;
           it.img.style.transformOrigin = `50% ${(((it.pt + 0.5) / (1 + it.pt + it.pb)) * 100).toFixed(3)}%`;
+          if (it.track) it.w = it.el.offsetWidth;
         });
       },
       read() {
@@ -349,8 +357,14 @@
           const p = clamp((H - it.top) / (H + it.h));
           const ty = A * it.h * (2 * p - 1);
           const e = it.h < H ? (A * (H - it.h)) / (H + it.h) : 0;
-          const s = Math.max(1, (e + 0.5) / (it.pt + 0.5), (e + 0.5) / (it.pb + 0.5));
-          it.img.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
+          let s = Math.max(1, (e + 0.5) / (it.pt + 0.5), (e + 0.5) / (it.pb + 0.5));
+          let tx = 0;
+          if (it.track && hs.travel) {
+            // o trilho vai para a esquerda; a foto fica para trás (para a direita), do −7% ao +7%
+            tx = AX * it.w * (2 * hs.p - 1);
+            s = Math.max(s, 1 + 2 * AX); // amplia o mínimo para cobrir as laterais
+          }
+          it.img.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
         });
       },
     });

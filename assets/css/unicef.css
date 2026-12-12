@@ -448,7 +448,7 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
   font-size: calc(22 * var(--u)); /* Headline/02/Light */
   line-height: calc(32 * var(--u));
   text-transform: uppercase;
-  color: var(--gray-400); /* text/soft; a cor de text/default preenche as letras com o scroll */
+  color: var(--gray-300); /* text/muted; a cor de text/default preenche as letras com o scroll */
 }
 .fill__word { white-space: nowrap; }
 .testimonial__mark {
@@ -634,8 +634,8 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
 .marquee__text {
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: calc(150 * var(--u));
-  line-height: calc(150 * var(--u));
+  font-size: calc(120 * var(--u)); /* reduzido no Figma (12/12) para ler as outras palavras */
+  line-height: calc(120 * var(--u));
   text-transform: uppercase;
   white-space: pre;
   padding-right: 0;
