@@ -13,19 +13,25 @@
   const root = document.documentElement;
   root.classList.add('js');
   const body = document.body;
-  const DESIGN_W = 1640;
-  const DESIGN_H = 900;
+  // Desktop: frames de 1640×900. Mobile (até 767px de largura): frames de 390×844, quando o CSS da
+  // página já traz o layout mobile (--mobile-layout: 1); senão a página segue o desktop em escala.
+  const MOBILE = window.matchMedia('(max-width: 767px)');
+  let isMobile = false;
+  const designW = () => (isMobile ? 390 : 1640);
+  const designH = () => (isMobile ? 844 : 900);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------------- escala ---------------- */
-  // --u: 1px do Figma na largura atual. --fit-h: redução para telas mais baixas que a proporção do Figma
-  // (usado nos blocos que ocupam a tela inteira, como o menu).
+  // --u: 1px do Figma na largura atual (grid de 1640 no desktop e de 390 no mobile).
+  // --fit-h: redução para telas mais baixas que a proporção do Figma (blocos de tela inteira, como o menu).
   let unit = 1;
   const resizeHandlers = [];
   const setUnit = () => {
-    unit = root.clientWidth / DESIGN_W;
+    isMobile = MOBILE.matches && getComputedStyle(root).getPropertyValue('--mobile-layout').trim() === '1';
+    root.classList.toggle('is-mobile', isMobile);
+    unit = root.clientWidth / designW();
     root.style.setProperty('--u', unit + 'px');
-    root.style.setProperty('--fit-h', Math.min(1, window.innerHeight / (DESIGN_H * unit)).toFixed(4));
+    root.style.setProperty('--fit-h', Math.min(1, window.innerHeight / (designH() * unit)).toFixed(4));
     root.style.setProperty('--vh-u', (window.innerHeight / unit).toFixed(3)); // altura da viewport em px do Figma
   };
   setUnit();
@@ -176,6 +182,7 @@
     if (hero) hero.querySelectorAll('[data-split-group], [data-hero-title]').forEach((g) => g.classList.add('is-split-in'));
     isReady = true;
     readyHandlers.forEach((fn) => fn());
+    scheduleCookie();
   });
   const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
   if (window.__XBRI_GATE) {
@@ -362,9 +369,59 @@
     });
   }
 
+
+  /* =========================================================
+     AVISO DE COOKIES
+     - abre no primeiro acesso a qualquer página, fixo no rodapé, sobre o conteúdo
+     - Aceitar grava os cookies de análise; Rejeitar (ou navegar sem escolher) mantém só os necessários
+     - a escolha vale 12 meses (escolha, data e versão da Política de Cookies); o aviso volta ao fim
+       do prazo, se os dados do site forem apagados ou se a versão da política mudar
+     - sem botão de fechar e sem preferências
+     ========================================================= */
+  const CONSENT_KEY = 'xbri-cookies';
+  const POLICY_VERSION = '1';
+  const YEAR = 365 * 24 * 60 * 60 * 1000;
+  const readConsent = () => {
+    try {
+      const c = JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null');
+      if (!c || c.version !== POLICY_VERSION || !(Date.now() - Date.parse(c.date) < YEAR)) return null;
+      return c;
+    } catch (e) { return null; }
+  };
+  let consent = readConsent();
+  const cookieBanner = () => {
+    if (consent) return;
+    const box = document.createElement('div');
+    box.className = 'cookie';
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', 'Aviso de cookies');
+    box.innerHTML = '<p class="cookie__text">Este site utiliza cookies necessários ao funcionamento e, com consentimento, cookies de análise. Consulte a <a class="cookie__link" href="#">Política de Cookies</a>.</p>'
+      + '<div class="cookie__actions">'
+      + '<button class="btn-core btn-core--secondary" type="button" data-cookie-choice="rejected">Rejeitar</button>'
+      + '<button class="btn-core btn-core--primary" type="button" data-cookie-choice="accepted">Aceitar</button>'
+      + '</div>';
+    const menuEl = document.querySelector('[data-menu]');
+    if (menuEl) body.insertBefore(box, menuEl); else body.appendChild(box);
+    box.querySelector('.cookie__link').addEventListener('click', (e) => e.preventDefault()); // a página da política ainda não existe no site
+    requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('is-in')));
+    box.querySelectorAll('[data-cookie-choice]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        consent = { choice: btn.dataset.cookieChoice, date: new Date().toISOString(), version: POLICY_VERSION };
+        try { localStorage.setItem(CONSENT_KEY, JSON.stringify(consent)); } catch (e) {}
+        document.dispatchEvent(new CustomEvent('xbri:consent', { detail: consent }));
+        box.classList.add('is-out');
+        box.classList.remove('is-in');
+        setTimeout(() => box.remove(), 420);
+      });
+    });
+  };
+  // entra depois da abertura da página (o título do header já em cena)
+  const scheduleCookie = () => setTimeout(cookieBanner, reduceMotion ? 0 : 900);
+
   /* ---------------- API para os scripts de cada página ---------------- */
   window.XBRI = {
     get unit() { return unit; },
+    get mobile() { return isMobile; },
     get lenis() { return lenis; },
     reduceMotion,
     ease,
@@ -374,5 +431,6 @@
     onFrame: (fn) => { frameHandlers.push(fn); },
     onResize: (fn) => { resizeHandlers.push(fn); },
     onReady: (fn) => { if (isReady) fn(); else readyHandlers.push(fn); },
+    get consent() { return consent; }, // { choice: 'accepted' | 'rejected', date, version } ou null
   };
 })();

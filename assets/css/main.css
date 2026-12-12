@@ -678,7 +678,132 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
 .menu__socials a:focus-visible { color: var(--red-500); }
 .menu__socials svg { width: 100%; height: 100%; }
 
+/* =========================================================
+   AVISO DE COOKIES (Banner/Cookie consent — GAR-POR-01.01A_AvisoCookies)
+   Fixo no rodapé da tela, sobre o conteúdo; abaixo do menu. Opacidade 85% (como o componente).
+   Entra subindo 24 (0,53s) e só sai depois da escolha, descendo 24 (0,38s).
+   ========================================================= */
+.cookie {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(40 * var(--u));
+  padding: calc(30 * var(--u)) calc(100 * var(--u));
+  background: rgba(246, 246, 246, 1); /* surface/subtle */
+  -webkit-backdrop-filter: blur(calc(7.5 * var(--u)));
+  backdrop-filter: blur(calc(7.5 * var(--u)));
+  opacity: 0;
+  transform: translate3d(0, calc(24 * var(--u)), 0);
+  visibility: hidden;
+  pointer-events: none;
+}
+.cookie.is-in {
+  opacity: 0.85;
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.53s cubic-bezier(0.22, 1, 0.36, 1), transform 0.53s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cookie.is-out {
+  opacity: 0;
+  transform: translate3d(0, calc(24 * var(--u)), 0);
+  visibility: visible;
+  pointer-events: none;
+  transition: opacity 0.38s cubic-bezier(0.4, 0, 1, 1), transform 0.38s cubic-bezier(0.4, 0, 1, 1);
+}
+.cookie__text {
+  flex: 1 0 0;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: calc(14 * var(--u)); /* Body Copy/03/Regular */
+  line-height: calc(24 * var(--u));
+  color: var(--gray-800);
+}
+.cookie__link {
+  font-weight: 600;
+  font-style: italic;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-position: from-font;
+  transition: color var(--dissolve);
+}
+.cookie__link:hover,
+.cookie__link:focus-visible { color: var(--red-500); }
+.cookie__actions {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(40 * var(--u));
+  flex-shrink: 0;
+}
+
+/* Button/Core — Primary (Aceitar) e Secondary (Rejeitar), Button/Medium: Termina Medium 12/22 */
+.btn-core {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: calc(12 * var(--u));
+  line-height: calc(22 * var(--u));
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn-core--primary {
+  height: calc(40 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  background: var(--red-700);
+  color: var(--white);
+  transition: background-color var(--dissolve);
+}
+.btn-core--primary:hover,
+.btn-core--primary:focus-visible { background: var(--red-500); outline: none; }
+.btn-core--secondary {
+  flex-direction: column;
+  padding: calc(8 * var(--u)) 0;
+  color: var(--gray-800);
+  transition: color var(--dissolve);
+}
+.btn-core--secondary::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: calc(-1 * var(--u));
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 1.3s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.btn-core--secondary:hover,
+.btn-core--secondary:focus-visible { color: var(--red-500); outline: none; }
+.btn-core--secondary:hover::after,
+.btn-core--secondary:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+
+/* mobile (html.is-mobile: até 767px, nas páginas que já têm o layout mobile) */
+.is-mobile .cookie {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(20 * var(--u));
+  padding: calc(30 * var(--u));
+}
+.is-mobile .cookie__text { flex: none; width: 100%; }
+.is-mobile .cookie__actions { width: 100%; justify-content: center; }
+.is-mobile .cookie__actions .btn-core { flex: 1 1 50%; min-width: 0; } /* metades iguais, como no Figma (o padding do Aceitar não entra na divisão) */
+
 @media (prefers-reduced-motion: reduce) {
   .split__char { transition-duration: 0.01s; }
+  .cookie.is-in, .cookie.is-out { transition-duration: 0.01s; }
   [data-reveal] { transition-duration: 0.01s; }
 }

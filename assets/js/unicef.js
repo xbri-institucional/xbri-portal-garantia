@@ -97,7 +97,7 @@
      CITAÇÕES: a cor escura (text/default) preenche o cinza claro (text/muted) como uma máscara
      em Z, acompanhando a leitura: varre cada linha da esquerda para a direita, em velocidade
      constante e com borda suave, e desce para a linha de baixo. Começa com a citação inteira
-     em cinza claro e termina com ela inteira escura quando chega a 30% da tela.
+     em cinza claro e termina com ela inteira escura quando chega a 20% da tela.
      ========================================================= */
   (() => {
     const FROM = [188, 188, 188]; // text/muted
@@ -157,7 +157,7 @@
         const edge = EDGE * u();
         quotes.forEach((q) => {
           if (q.top > H + 40 || q.top + q.h < -40) return;
-          const p = clamp((H * 0.8 - q.top) / (H * 0.5));
+          const p = clamp((H * 0.65 - q.top) / (H * 0.45)); // começa com a citação a 65% da tela e termina a 20%
           // frente da máscara: do início da primeira letra até depois da última (com a borda)
           const front = (q.total + edge) * p;
           const key = Math.round(front);
@@ -477,9 +477,9 @@
      começa quando a anterior passou da metade, então as três se sobrepõem em cascata nítida.
      ========================================================= */
   (() => {
-    const START = 0.06; // a primeira linha começa com o grupo a 92% da tela
-    const DELAY = 0.26; // atraso entre linhas (fração da altura da tela percorrida pelo grupo)
-    const SPAN = 0.45; // percurso da primeira linha até completar
+    const START = 0.25; // a primeira linha começa com o grupo a 73% da tela (já na área de leitura)
+    const DELAY = 0.24; // atraso entre linhas (fração da altura da tela percorrida pelo grupo)
+    const SPAN = 0.42; // percurso da primeira linha até completar
     const SPAN_STEP = 0.03; // cada linha seguinte cresce um pouco mais devagar
     const groups = [...document.querySelectorAll('[data-stairs]')]
       .map((g) => ({ g, top: 0, lines: [...g.querySelectorAll('[data-grow-line]')].map((el) => ({ el, last: -1 })) }))
