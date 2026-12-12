@@ -463,23 +463,35 @@
   })();
 
   /* =========================================================
-     LINHAS DOS DESTAQUES: cada linha cresce de 0 até a largura do bloco enquanto ele sobe
-     pela tela (da base até 45% da altura), acompanhando a escada
+     LINHAS DOS DESTAQUES: cada linha cresce de 0 até a largura do bloco e ganha opacidade
+     (de 25% a 100%) enquanto o grupo sobe pela tela. Cada uma tem o seu tempo: começa um
+     pouco depois da anterior e cresce um pouco mais devagar, então as três se sobrepõem
+     com ritmos distintos, sem esperar uma terminar para a outra começar.
      ========================================================= */
   (() => {
-    const lines = [...document.querySelectorAll('[data-grow-line]')].map((el) => ({ el, top: 0, last: -1 }));
-    if (!lines.length) return;
+    const DELAY = 0.1; // atraso entre linhas (fração da altura da tela percorrida pelo grupo)
+    const SPAN = 0.42; // percurso da primeira linha até completar
+    const SPAN_STEP = 0.08; // cada linha seguinte cresce mais devagar
+    const groups = [...document.querySelectorAll('[data-stairs]')]
+      .map((g) => ({ g, top: 0, lines: [...g.querySelectorAll('[data-grow-line]')].map((el) => ({ el, last: -1 })) }))
+      .filter((gr) => gr.lines.length);
+    if (!groups.length) return;
+    const curve = X.ease.cubicInOut;
     modules.push({
-      read() { lines.forEach((l) => { l.top = l.el.getBoundingClientRect().top; }); },
+      read() { groups.forEach((gr) => { gr.top = gr.g.getBoundingClientRect().top; }); },
       write() {
         const H = vh();
-        lines.forEach((l) => {
-          if (l.top > H + 40 || l.top < -H) return;
-          const t = X.ease.cubicOut(clamp((H * 0.95 - l.top) / (H * 0.5)));
-          const v = Math.round(t * 1000) / 1000;
-          if (v === l.last) return;
-          l.last = v;
-          l.el.style.setProperty('--line', String(v));
+        groups.forEach((gr) => {
+          if (gr.top > H + 40 || gr.top < -H) return;
+          const pg = (H * 0.98 - gr.top) / H; // quanto o grupo já subiu desde a base da tela
+          gr.lines.forEach((l, i) => {
+            const t = curve(clamp((pg - DELAY * i) / (SPAN + SPAN_STEP * i)));
+            const v = Math.round(t * 1000) / 1000;
+            if (v === l.last) return;
+            l.last = v;
+            l.el.style.setProperty('--line', String(v));
+            l.el.style.opacity = (0.25 + 0.75 * v).toFixed(3);
+          });
         });
       },
     });
