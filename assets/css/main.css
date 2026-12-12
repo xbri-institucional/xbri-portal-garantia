@@ -814,7 +814,7 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
 
 /* =========================================================
    AVISO DE COOKIES (Banner/Cookie consent — GAR-POR-01.01A_AvisoCookies)
-   Fixo no rodapé da tela, sobre o conteúdo; abaixo do menu. Opacidade 85% (como o componente).
+   Fixo no rodapé da tela, sobre o conteúdo; abaixo do menu. Opacidade 80% (como o componente).
    Entra subindo 24 (0,53s) e só sai depois da escolha, descendo 24 (0,38s).
    ========================================================= */
 .cookie {
@@ -837,7 +837,7 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
   pointer-events: none;
 }
 .cookie.is-in {
-  opacity: 0.85;
+  opacity: 0.8;
   transform: none;
   visibility: visible;
   pointer-events: auto;

@@ -212,7 +212,7 @@
       const pr = probe.getBoundingClientRect();
       const br = base.getBoundingClientRect();
       const ir = probeI.getBoundingClientRect();
-      const fs = 506.473 * u();
+      const fs = parseFloat(getComputedStyle(probe).fontSize); // tamanho da palavra no grid atual (desktop ou mobile)
       const x = pr.left - sr.left;
       const y = br.top - sr.top;
       word.setAttribute('x', x.toFixed(2));
@@ -386,7 +386,9 @@
       return {
         el, track, set,
         sign: parseFloat(el.dataset.marqueeDir || '1'),
-        start: parseFloat(el.dataset.marqueeStart || '0'),
+        start: 0,
+        startD: parseFloat(el.dataset.marqueeStart || '0'),
+        startM: parseFloat(el.dataset.marqueeStartM || el.dataset.marqueeStart || '0'), // posição inicial no frame mobile
         seconds: parseFloat(el.dataset.marqueeSeconds || '25'), // segundos para percorrer uma largura de tela
         shift: parseFloat(el.dataset.marqueeShift || '0.15'),
         tau: parseFloat(el.dataset.marqueeEase || '0.12'), // suavização da troca de sentido (s)
@@ -404,6 +406,7 @@
     modules.push({
       measure() {
         rows.forEach((r) => {
+          r.start = X.mobile ? r.startM : r.startD;
           r.track.querySelectorAll('[data-marquee-clone]').forEach((c) => c.remove());
           r.setW = Math.max(1, r.set.getBoundingClientRect().width);
           const need = vw() - r.start * u() + r.setW + r.shift * vw();
@@ -458,6 +461,11 @@
       write() {
         const H = vh();
         groups.forEach((gr) => {
+          if (X.mobile) { // mobile: blocos empilhados, sem escada
+            if (!gr.flat) { gr.items.forEach((i) => { i.el.style.transform = ''; }); gr.flat = true; }
+            return;
+          }
+          gr.flat = false;
           if (gr.top > H + 40 || gr.top + gr.h < -40) return;
           const max = Math.max(...gr.items.map((i) => i.off));
           // linear com o scroll, de quando o grupo entra pela base até sair pelo topo
