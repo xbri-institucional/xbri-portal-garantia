@@ -591,7 +591,7 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: calc(120 * var(--u) + var(--smoke-room)) 0;
+  padding: calc(240 * var(--u)) 0 calc(120 * var(--u) + var(--smoke-room)); /* fundo chapado: respiro menor na entrada (120) e cheio na saída (200), onde o véu fica perto do texto */
   background:
     linear-gradient(249.352deg, rgba(0, 174, 239, 0.2) -0.005%, rgba(0, 174, 239, 0) 52.807%),
     var(--blue-unicef);
@@ -709,4 +709,11 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
 
 @media (prefers-reduced-motion: reduce) {
   .lines__inner, .hero__kicker, .banner__text--cuidar { transition-duration: 0.01s; }
+}
+
+/* =========================================================
+   MOBILE (html.is-mobile, grid de 390) — a página só entra no layout mobile quando ele estiver pronto
+   ========================================================= */
+@media (max-width: 767px) {
+  :root { --mobile-layout: 0; }
 }
