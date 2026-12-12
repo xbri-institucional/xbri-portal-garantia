@@ -95,25 +95,22 @@
   /* =========================================================
      CITAÇÕES: a cor escura (text/default) preenche o cinza claro (text/soft) como uma máscara
      em Z, acompanhando a leitura: varre cada linha da esquerda para a direita, em velocidade
-     constante e com borda suave, e desce para a linha de baixo. Começa no estado do Figma
-     (abertura já escura) e termina com a citação inteira escura quando ela chega a 30% da tela.
+     constante e com borda suave, e desce para a linha de baixo. Começa com a citação inteira
+     em cinza claro e termina com ela inteira escura quando chega a 30% da tela.
      ========================================================= */
   (() => {
     const FROM = [148, 148, 148]; // text/soft
     const TO = [51, 51, 51]; // text/default
     const EDGE = 90; // largura da borda suave da máscara, em px do Figma
     const quotes = [...document.querySelectorAll('[data-fill]')].map((p) => {
-      const lead = p.querySelector('.testimonial__lead');
-      const leadText = lead ? lead.textContent : '';
       const text = p.textContent;
       p.setAttribute('aria-label', text.trim());
       p.textContent = '';
       const chars = [];
-      let idx = 0;
       // palavras inteiras sem quebra; cada letra num span para receber a cor
       text.split(/(\s+)/).forEach((part) => {
         if (!part) return;
-        if (/^\s+$/.test(part)) { p.appendChild(document.createTextNode(part)); idx += part.length; return; }
+        if (/^\s+$/.test(part)) { p.appendChild(document.createTextNode(part)); return; }
         const w = document.createElement('span');
         w.className = 'fill__word';
         w.setAttribute('aria-hidden', 'true');
@@ -121,12 +118,11 @@
           const c = document.createElement('span');
           c.textContent = ch;
           w.appendChild(c);
-          chars.push({ el: c, lead: idx < leadText.length, pos: 0, t: -1 });
-          idx += 1;
+          chars.push({ el: c, pos: 0, t: -1 });
         });
         p.appendChild(w);
       });
-      return { p, chars, start: 0, total: 1, top: 0, h: 0, last: -1 };
+      return { p, chars, total: 1, top: 0, h: 0, last: -1 };
     });
     if (!quotes.length) return;
     const mix = (t) => `rgb(${FROM.map((f, i) => Math.round(f + (TO[i] - f) * t)).join(',')})`;
@@ -148,8 +144,6 @@
         lines.forEach((l) => { l.offset = acc; acc += l.right - l.left; });
         q.total = Math.max(1, acc);
         q.chars.forEach((c) => { c.pos = c.line.offset + (c.el.offsetLeft - c.line.left) + c.el.offsetWidth / 2; });
-        const firstRest = q.chars.find((c) => !c.lead);
-        q.start = firstRest ? firstRest.pos - firstRest.el.offsetWidth / 2 : q.total;
         q.last = -1;
       });
     };
@@ -163,13 +157,13 @@
         quotes.forEach((q) => {
           if (q.top > H + 40 || q.top + q.h < -40) return;
           const p = clamp((H * 0.8 - q.top) / (H * 0.5));
-          // frente da máscara: do fim da abertura até depois da última letra (com a borda)
-          const front = q.start + (q.total - q.start + edge) * p;
+          // frente da máscara: do início da primeira letra até depois da última (com a borda)
+          const front = (q.total + edge) * p;
           const key = Math.round(front);
           if (key === q.last) return;
           q.last = key;
           q.chars.forEach((c) => {
-            const t = c.lead ? 1 : clamp((front - c.pos) / edge);
+            const t = clamp((front - c.pos) / edge);
             const tq = Math.round(t * 50) / 50;
             if (tq === c.t) return;
             c.t = tq;
@@ -464,14 +458,15 @@
 
   /* =========================================================
      LINHAS DOS DESTAQUES: cada linha cresce de 0 até a largura do bloco e ganha opacidade
-     (de 25% a 100%) enquanto o grupo sobe pela tela. Cada uma tem o seu tempo: começa um
-     pouco depois da anterior e cresce um pouco mais devagar, então as três se sobrepõem
-     com ritmos distintos, sem esperar uma terminar para a outra começar.
+     (de 25% a 100%) enquanto o grupo sobe pela tela. Cada uma tem o seu tempo: começa bem
+     depois da anterior (cerca de um quarto de tela) e cresce um pouco mais devagar; a seguinte
+     começa quando a anterior passou da metade, então as três se sobrepõem em cascata nítida.
      ========================================================= */
   (() => {
-    const DELAY = 0.1; // atraso entre linhas (fração da altura da tela percorrida pelo grupo)
-    const SPAN = 0.42; // percurso da primeira linha até completar
-    const SPAN_STEP = 0.08; // cada linha seguinte cresce mais devagar
+    const START = 0.06; // a primeira linha começa com o grupo a 92% da tela
+    const DELAY = 0.26; // atraso entre linhas (fração da altura da tela percorrida pelo grupo)
+    const SPAN = 0.45; // percurso da primeira linha até completar
+    const SPAN_STEP = 0.03; // cada linha seguinte cresce um pouco mais devagar
     const groups = [...document.querySelectorAll('[data-stairs]')]
       .map((g) => ({ g, top: 0, lines: [...g.querySelectorAll('[data-grow-line]')].map((el) => ({ el, last: -1 })) }))
       .filter((gr) => gr.lines.length);
@@ -485,7 +480,7 @@
           if (gr.top > H + 40 || gr.top < -H) return;
           const pg = (H * 0.98 - gr.top) / H; // quanto o grupo já subiu desde a base da tela
           gr.lines.forEach((l, i) => {
-            const t = curve(clamp((pg - DELAY * i) / (SPAN + SPAN_STEP * i)));
+            const t = curve(clamp((pg - START - DELAY * i) / (SPAN + SPAN_STEP * i)));
             const v = Math.round(t * 1000) / 1000;
             if (v === l.last) return;
             l.last = v;
