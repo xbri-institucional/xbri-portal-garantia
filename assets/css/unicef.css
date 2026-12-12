@@ -248,11 +248,14 @@
   min-height: calc(1194 * var(--u));
 }
 .banner__parallax { position: absolute; inset: 0; }
+/* foto Prea-224 em Preencher (como no Figma): largura da tela, centro do banner = centro da foto */
 .banner--dignidade .banner__img {
+  --pt: 0.08;
+  --pb: 0.08;
   top: calc(var(--pt) * -100%);
   height: calc((1 + var(--pt) + var(--pb)) * 100%);
-  object-position: 50% 39.8%; /* centro do recorte do Figma */
-  opacity: 0.6;
+  object-position: 50% 50%;
+  opacity: 0.9;
 }
 .banner--dignidade .banner__shade {
   position: absolute;
@@ -260,7 +263,8 @@
   transform: scaleY(calc(max(1194, var(--vh-u, 900) + 400) / 794)); /* degradês do quadro esticados até a altura do banner */
   background:
     linear-gradient(228.11deg, rgba(0, 174, 239, 0.3) -0.005%, rgba(0, 174, 239, 0) 52.807%),
-    linear-gradient(237.239deg, rgba(0, 0, 0, 0) 44.948%, rgba(0, 0, 0, 0.9) 100.011%);
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 47.648%, rgba(0, 0, 0, 0.7) 95.948%),
+    linear-gradient(233.84deg, rgba(0, 0, 0, 0) 36.179%, rgba(0, 0, 0, 0.9) 94.843%);
 }
 .banner__giant {
   position: absolute;
@@ -815,14 +819,16 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
 /* banner Dignidade: composição de 640 com 100 de respiro em cima e embaixo */
 .is-mobile .banner--dignidade { height: calc(840 * var(--u)); min-height: 0; }
 .is-mobile .banner--dignidade .banner__frame { top: calc(100 * var(--u)); height: calc(640 * var(--u)); }
-.is-mobile .banner--dignidade .banner__img { object-position: 69.7% 50%; } /* centro do recorte mobile do Figma */
+/* mobile: a foto inteira com 1100 de altura e o rosto entre a palavra e o título (recorte do Figma Mobile) */
+.is-mobile .banner--dignidade .banner__img { --pt: 0.1929; --pb: 0.1167; object-position: 65.5% 0; }
 .is-mobile .banner--dignidade .banner__shade {
   top: calc(-100 * var(--u));
   bottom: calc(-100 * var(--u));
   transform: none;
   background:
-    linear-gradient(255.177deg, rgba(0, 174, 239, 0.3) 0%, rgba(0, 174, 239, 0) 52.806%),
-    linear-gradient(245.986deg, rgba(0, 0, 0, 0) 28.883%, rgba(0, 0, 0, 0.9) 75.507%);
+    linear-gradient(258.601deg, rgba(0, 174, 239, 0.3) -0.005%, rgba(0, 174, 239, 0) 52.807%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 47.648%, rgba(0, 0, 0, 0.7) 95.948%),
+    linear-gradient(251.251deg, rgba(0, 0, 0, 0) 28.884%, rgba(0, 0, 0, 0.9) 75.508%);
 }
 .is-mobile .banner__giant {
   top: calc(40 * var(--u));
