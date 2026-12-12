@@ -78,7 +78,9 @@
       let index = 0;
       lines.forEach((line) => {
         const words = line.textContent.trim().split(/\s+/);
-        line.setAttribute('aria-label', line.textContent.trim());
+        // o texto continua legível para leitores de tela: no grupo (quando ele já tem aria-label) ou na própria linha
+        if (group.hasAttribute('aria-label')) line.setAttribute('aria-hidden', 'true');
+        else line.setAttribute('aria-label', line.textContent.trim());
         line.textContent = '';
         words.forEach((word, wi) => {
           const w = document.createElement('span');
