@@ -824,7 +824,8 @@ html.is-mobile { --tu: var(--u); --tm: var(--u); --tl: var(--u); } /* no mobile 
 
 /* =========================================================
    AVISO DE COOKIES (Banner/Cookie consent — GAR-POR-01.01A_AvisoCookies)
-   Fixo no rodapé da tela, sobre o conteúdo; abaixo do menu. Opacidade 80% (como o componente).
+   Fixo no rodapé da tela, sobre o conteúdo; abaixo do menu. Só o fundo tem 80% de opacidade
+   (como o componente); texto e botões ficam inteiros.
    Entra subindo 24 (0,53s) e só sai depois da escolha, descendo 24 (0,38s).
    ========================================================= */
 .cookie {
@@ -838,7 +839,7 @@ html.is-mobile { --tu: var(--u); --tm: var(--u); --tl: var(--u); } /* no mobile 
   justify-content: space-between;
   gap: calc(40 * var(--u));
   padding: calc(30 * var(--u)) calc(100 * var(--u));
-  background: rgba(246, 246, 246, 1); /* surface/subtle */
+  background: rgba(246, 246, 246, 0.8); /* surface/subtle a 80% */
   -webkit-backdrop-filter: blur(calc(7.5 * var(--u)));
   backdrop-filter: blur(calc(7.5 * var(--u)));
   opacity: 0;
@@ -847,7 +848,7 @@ html.is-mobile { --tu: var(--u); --tm: var(--u); --tl: var(--u); } /* no mobile 
   pointer-events: none;
 }
 .cookie.is-in {
-  opacity: 0.8;
+  opacity: 1;
   transform: none;
   visibility: visible;
   pointer-events: auto;
