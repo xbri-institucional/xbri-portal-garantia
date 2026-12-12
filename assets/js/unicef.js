@@ -435,6 +435,29 @@
   })();
 
   /* =========================================================
+     LINHAS DOS DESTAQUES: cada linha cresce de 0 até a largura do bloco enquanto ele sobe
+     pela tela (da base até 45% da altura), acompanhando a escada
+     ========================================================= */
+  (() => {
+    const lines = [...document.querySelectorAll('[data-grow-line]')].map((el) => ({ el, top: 0, last: -1 }));
+    if (!lines.length) return;
+    modules.push({
+      read() { lines.forEach((l) => { l.top = l.el.getBoundingClientRect().top; }); },
+      write() {
+        const H = vh();
+        lines.forEach((l) => {
+          if (l.top > H + 40 || l.top < -H) return;
+          const t = X.ease.cubicOut(clamp((H * 0.95 - l.top) / (H * 0.5)));
+          const v = Math.round(t * 1000) / 1000;
+          if (v === l.last) return;
+          l.last = v;
+          l.el.style.setProperty('--line', String(v));
+        });
+      },
+    });
+  })();
+
+  /* =========================================================
      DERIVA: a palavra grande do banner desliza de leve com o scroll
      ========================================================= */
   (() => {

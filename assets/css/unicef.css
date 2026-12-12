@@ -520,8 +520,8 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
 .numbers__row { display: flex; align-items: flex-start; gap: calc(50 * var(--u)); }
 .number { width: calc(421.333 * var(--u)); flex-shrink: 0; will-change: transform; }
 .number:first-child { width: calc(421 * var(--u)); }
-.number:nth-child(2) { padding-top: calc(120 * var(--u)); }
-.number:nth-child(3) { padding-top: calc(240 * var(--u)); }
+.number:nth-child(2) { padding-top: calc(160 * var(--u)); }
+.number:nth-child(3) { padding-top: calc(320 * var(--u)); }
 .number__box { display: flex; flex-direction: column; gap: calc(10 * var(--u)); padding-top: calc(40 * var(--u)); }
 .number__value {
   height: calc(88 * var(--u));
@@ -595,11 +595,22 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
   width: calc(1360 * var(--u));
 }
 .highlight { width: calc(419 * var(--u)); flex-shrink: 0; will-change: transform; }
-.highlight:nth-child(2) { padding-top: calc(120 * var(--u)); }
-.highlight:nth-child(3) { padding-top: calc(240 * var(--u)); }
+.highlight:nth-child(2) { padding-top: calc(160 * var(--u)); }
+.highlight:nth-child(3) { padding-top: calc(320 * var(--u)); }
+.highlight__box { position: relative; padding-top: calc(40 * var(--u)); }
+/* linha do destaque (stroke por dentro no Figma): cresce da esquerda com o scroll */
+.highlight__line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--white);
+  transform: scaleX(var(--line, 1));
+  transform-origin: left center;
+  will-change: transform;
+}
 .highlight__text {
-  border-top: 1px solid var(--white);
-  padding-top: calc(40 * var(--u) - 1px); /* stroke por dentro, como no Figma */
   font-family: var(--font-display);
   font-weight: 400;
   font-size: calc(18 * var(--u)); /* Headline/03/Regular */
