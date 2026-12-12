@@ -92,14 +92,18 @@
 /* =========================================================
    PALAVRA "UNICEF" → BANNER CUIDAR (palco fixo)
    ========================================================= */
+/* blocos de cor: 200 a mais de respiro onde o esfumaçado entra/sai, para o véu pegar a imagem
+   e não a área de leitura (no palco do Cuidar só na saída, porque a entrada é o zoom) */
+:root { --smoke-room: calc(200 * var(--u)); }
+
 .zoom {
   position: relative;
-  height: calc(100vh + 150vh); /* 100vh de palco + 1,5 tela de percurso */
+  height: calc(100vh + var(--smoke-room) + 150vh); /* palco + respiro de saída + 1,5 tela de percurso */
 }
 .zoom__sticky {
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: calc(100vh + var(--smoke-room)); /* a primeira tela fica fixa; o respiro aparece ao soltar */
   overflow: hidden;
   background: var(--white);
 }
@@ -167,7 +171,7 @@
 
 /* Cuidar: palco de 100vh com a composição do Figma (1640×794) centralizada */
 .banner--cuidar .banner__img {
-  top: calc(50% - 749.6 * var(--u)); /* 397 (meio do quadro) + 352,6 (recorte) */
+  top: calc(50vh - 749.6 * var(--u)); /* meio da primeira tela − 397 (meio do quadro) − 352,6 (recorte) */
   height: calc(1498.4 * var(--u));
   opacity: 0.7;
   transform-origin: 50% 50%;
@@ -181,10 +185,11 @@
   height: calc(794 * var(--u));
   margin-top: calc(-397 * var(--u));
 }
+.zoom .banner__frame { top: 50vh; } /* composição no meio da primeira tela */
 .banner--cuidar .banner__shade {
   position: absolute;
   inset: 0;
-  transform: scaleY(calc(var(--vh-u, 900) / 794)); /* degradês do quadro esticados até a altura da tela */
+  transform: scaleY(calc((var(--vh-u, 900) + 400) / 794)); /* degradês do quadro esticados até cobrir a tela e o respiro */
   background:
     linear-gradient(228.11deg, rgba(0, 174, 239, 0.3) -0.005%, rgba(0, 174, 239, 0) 52.807%),
     linear-gradient(232.767deg, rgba(0, 0, 0, 0) 36.552%, rgba(0, 0, 0, 0.7) 81.522%);
@@ -236,17 +241,23 @@
 .banner--cuidar.is-in .banner__text--cuidar { opacity: 1; transform: none; transition-delay: 0.35s; }
 .banner--cuidar.is-in .banner__credit { opacity: 1; transition-delay: 0.6s; }
 
-/* Dignidade: bloco de 794 no fluxo da página */
-.banner--dignidade { height: calc(794 * var(--u)); }
+/* Dignidade: altura da tela + respiro de 200 em cima e embaixo (como o palco do Cuidar),
+   com a composição do Figma (1640×794) centralizada */
+.banner--dignidade {
+  height: calc(100vh + 2 * var(--smoke-room));
+  min-height: calc(1194 * var(--u));
+}
 .banner__parallax { position: absolute; inset: 0; }
 .banner--dignidade .banner__img {
   top: calc(var(--pt) * -100%);
   height: calc((1 + var(--pt) + var(--pb)) * 100%);
+  object-position: 50% 39.8%; /* centro do recorte do Figma */
   opacity: 0.6;
 }
 .banner--dignidade .banner__shade {
   position: absolute;
   inset: 0;
+  transform: scaleY(calc(max(1194, var(--vh-u, 900) + 400) / 794)); /* degradês do quadro esticados até a altura do banner */
   background:
     linear-gradient(228.11deg, rgba(0, 174, 239, 0.3) -0.005%, rgba(0, 174, 239, 0) 52.807%),
     linear-gradient(237.239deg, rgba(0, 0, 0, 0) 44.948%, rgba(0, 0, 0, 0.9) 100.011%);
@@ -581,7 +592,7 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: calc(120 * var(--u)) 0;
+  padding: calc(120 * var(--u) + var(--smoke-room)) 0;
   background:
     linear-gradient(249.352deg, rgba(0, 174, 239, 0.2) -0.005%, rgba(0, 174, 239, 0) 52.807%),
     var(--blue-unicef);

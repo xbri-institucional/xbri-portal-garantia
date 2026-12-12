@@ -247,7 +247,7 @@
       m.cx = ir.left - sr.left + stemC;
       m.cy = y - xh / 2;
       const W = sticky.clientWidth;
-      const H = sticky.clientHeight;
+      const H = vh(); // área visível do palco (o respiro de baixo só aparece depois que ele solta)
       m.sMax = 1.06 * Math.max(2 * Math.max(m.cx, W - m.cx) / stem, 2 * Math.max(m.cy, H - m.cy) / (xh * 0.9));
       m.len = Math.max(1, zoom.offsetHeight - sticky.offsetHeight);
       st.s = -1;
@@ -501,10 +501,10 @@
      DERIVA: a palavra grande do banner desliza de leve com o scroll
      ========================================================= */
   (() => {
-    const els = [...document.querySelectorAll('[data-drift]')].map((el) => ({ el, spans: [...el.children], top: 0, h: 0 }));
+    const els = [...document.querySelectorAll('[data-drift]')].map((el) => ({ el, box: el.closest('.banner') || el.parentElement, spans: [...el.children], top: 0, h: 0 }));
     if (!els.length) return;
     modules.push({
-      read() { els.forEach((d) => { const r = d.el.parentElement.getBoundingClientRect(); d.top = r.top; d.h = r.height; }); },
+      read() { els.forEach((d) => { const r = d.box.getBoundingClientRect(); d.top = r.top; d.h = r.height; }); },
       write() {
         const H = vh();
         els.forEach((d) => {
