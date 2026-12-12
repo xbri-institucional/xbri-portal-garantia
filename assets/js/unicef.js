@@ -93,25 +93,27 @@
   })();
 
   /* =========================================================
-     CITAÇÕES: a cor escura (text/default) preenche as letras do cinza claro (text/soft)
-     acompanhando o scroll, como uma leitura. Começa no estado do Figma (abertura já escura)
-     e termina com a citação inteira escura quando ela chega a 35% da tela.
+     CITAÇÕES: a cor escura (text/default) preenche o cinza claro (text/soft) como uma máscara
+     em Z, acompanhando a leitura: varre cada linha da esquerda para a direita, em velocidade
+     constante e com borda suave, e desce para a linha de baixo. Começa no estado do Figma
+     (abertura já escura) e termina com a citação inteira escura quando ela chega a 30% da tela.
      ========================================================= */
   (() => {
     const FROM = [148, 148, 148]; // text/soft
     const TO = [51, 51, 51]; // text/default
-    const EDGE = 6; // letras na transição (borda suave do preenchimento)
+    const EDGE = 90; // largura da borda suave da máscara, em px do Figma
     const quotes = [...document.querySelectorAll('[data-fill]')].map((p) => {
-      const chars = [];
       const lead = p.querySelector('.testimonial__lead');
-      const leadLen = lead ? lead.textContent.length : 0;
+      const leadText = lead ? lead.textContent : '';
       const text = p.textContent;
       p.setAttribute('aria-label', text.trim());
       p.textContent = '';
-      // palavras inteiras em blocos sem quebra; cada letra num span para receber a cor
+      const chars = [];
+      let idx = 0;
+      // palavras inteiras sem quebra; cada letra num span para receber a cor
       text.split(/(\s+)/).forEach((part) => {
         if (!part) return;
-        if (/^\s+$/.test(part)) { p.appendChild(document.createTextNode(part)); chars.push(null); return; }
+        if (/^\s+$/.test(part)) { p.appendChild(document.createTextNode(part)); idx += part.length; return; }
         const w = document.createElement('span');
         w.className = 'fill__word';
         w.setAttribute('aria-hidden', 'true');
@@ -119,33 +121,59 @@
           const c = document.createElement('span');
           c.textContent = ch;
           w.appendChild(c);
-          chars.push(c);
+          chars.push({ el: c, lead: idx < leadText.length, pos: 0, t: -1 });
+          idx += 1;
         });
         p.appendChild(w);
       });
-      const list = chars.filter(Boolean);
-      // posição de cada letra no texto (os espaços contam para a abertura, como no Figma)
-      const startIdx = (() => { let n = 0; for (let i = 0; i < leadLen; i += 1) if (!/\s/.test(text[i])) n += 1; return n; })();
-      return { p, list, start: startIdx, last: -1, top: 0, h: 0 };
+      return { p, chars, start: 0, total: 1, top: 0, h: 0, last: -1 };
     });
     if (!quotes.length) return;
     const mix = (t) => `rgb(${FROM.map((f, i) => Math.round(f + (TO[i] - f) * t)).join(',')})`;
+
+    // posição de cada letra no "percurso em Z": soma das larguras das linhas anteriores + x na linha
+    const measure = () => {
+      quotes.forEach((q) => {
+        const lines = [];
+        q.chars.forEach((c) => {
+          const top = c.el.offsetTop;
+          let line = lines.find((l) => Math.abs(l.top - top) < 4);
+          if (!line) { line = { top, left: Infinity, right: -Infinity }; lines.push(line); }
+          line.left = Math.min(line.left, c.el.offsetLeft);
+          line.right = Math.max(line.right, c.el.offsetLeft + c.el.offsetWidth);
+          c.line = line;
+        });
+        lines.sort((x, y) => x.top - y.top);
+        let acc = 0;
+        lines.forEach((l) => { l.offset = acc; acc += l.right - l.left; });
+        q.total = Math.max(1, acc);
+        q.chars.forEach((c) => { c.pos = c.line.offset + (c.el.offsetLeft - c.line.left) + c.el.offsetWidth / 2; });
+        const firstRest = q.chars.find((c) => !c.lead);
+        q.start = firstRest ? firstRest.pos - firstRest.el.offsetWidth / 2 : q.total;
+        q.last = -1;
+      });
+    };
+
     modules.push({
+      measure,
       read() { quotes.forEach((q) => { const r = q.p.getBoundingClientRect(); q.top = r.top; q.h = r.height; }); },
       write() {
         const H = vh();
+        const edge = EDGE * u();
         quotes.forEach((q) => {
           if (q.top > H + 40 || q.top + q.h < -40) return;
-          const p = clamp((H * 0.85 - q.top) / (H * 0.5));
-          const n = q.list.length;
-          // frente do preenchimento: do fim da abertura até depois da última letra
-          const front = q.start + (n - q.start + EDGE) * p;
-          const key = Math.round(front * 4);
+          const p = clamp((H * 0.8 - q.top) / (H * 0.5));
+          // frente da máscara: do fim da abertura até depois da última letra (com a borda)
+          const front = q.start + (q.total - q.start + edge) * p;
+          const key = Math.round(front);
           if (key === q.last) return;
           q.last = key;
-          q.list.forEach((c, i) => {
-            const t = i < q.start ? 1 : clamp((front - i) / EDGE);
-            c.style.color = t >= 1 ? 'var(--gray-800)' : (t <= 0 ? '' : mix(t));
+          q.chars.forEach((c) => {
+            const t = c.lead ? 1 : clamp((front - c.pos) / edge);
+            const tq = Math.round(t * 50) / 50;
+            if (tq === c.t) return;
+            c.t = tq;
+            c.el.style.color = tq >= 1 ? 'var(--gray-800)' : (tq <= 0 ? '' : mix(tq));
           });
         });
       },
