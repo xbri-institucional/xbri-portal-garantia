@@ -852,6 +852,14 @@ html.is-mobile { --tu: var(--u); --tm: var(--u); --tl: var(--u); } /* no mobile 
   transform: none;
   visibility: visible;
   pointer-events: auto;
+  transition: opacity 0.53s cubic-bezier(0.22, 1, 0.36, 1), transform 0.53s cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-backdrop-filter 0.4s ease-out, backdrop-filter 0.4s ease-out;
+}
+/* durante a rolagem o fundo fica sem desfoque (o desfoque refeito a cada quadro pesa na rolagem);
+   volta em 0,4s quando a página para */
+.cookie.is-in.is-scrolling {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   transition: opacity 0.53s cubic-bezier(0.22, 1, 0.36, 1), transform 0.53s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .cookie.is-out {

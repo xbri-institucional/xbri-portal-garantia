@@ -418,6 +418,15 @@
     const menuEl = document.querySelector('[data-menu]');
     if (menuEl) body.insertBefore(box, menuEl); else body.appendChild(box);
     requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('is-in')));
+    // o desfoque do fundo é refeito a cada quadro em que a página corre por baixo do aviso e pesa na
+    // rolagem: durante a rolagem ele sai e volta suave quando a página para
+    let idle = 0;
+    scrollHandlers.push(() => {
+      if (!box.isConnected) return;
+      if (!idle) box.classList.add('is-scrolling');
+      clearTimeout(idle);
+      idle = setTimeout(() => { idle = 0; box.classList.remove('is-scrolling'); }, 160);
+    });
     box.querySelectorAll('[data-cookie-choice]').forEach((btn) => {
       btn.addEventListener('click', () => {
         consent = { choice: btn.dataset.cookieChoice, date: new Date().toISOString(), version: POLICY_VERSION };
