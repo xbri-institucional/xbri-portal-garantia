@@ -345,17 +345,18 @@
   })();
 
   /* =========================================================
-     ESCADA: blocos em degraus (0 / 120 / 240) que se alinham na mesma linha com o scroll;
-     os primeiros percorrem mais, em ritmos diferentes, até todos chegarem à linha do último
+     ESCADA: blocos em degraus (0 / 120 / 240) com parallax contínuo enquanto o grupo
+     atravessa a tela. Cada degrau anda num ritmo (os primeiros percorrem mais) e eles se
+     aproximam sem chegar a alinhar: a escada continua visível do começo ao fim.
      ========================================================= */
   (() => {
+    const APPROACH = 0.75; // fração do degrau percorrida até o grupo sair por cima (no meio da tela, ~25% mais perto; no topo, ~50%)
     const groups = [...document.querySelectorAll('[data-stairs]')].map((g) => ({
       g,
       items: [...g.querySelectorAll('[data-stair]')].map((el) => ({ el, off: parseFloat(el.dataset.stair) || 0 })),
       top: 0, h: 0,
     }));
     if (!groups.length) return;
-    const curve = X.ease.cubicInOut;
     modules.push({
       read() { groups.forEach((gr) => { const r = gr.g.getBoundingClientRect(); gr.top = r.top; gr.h = r.height; }); },
       write() {
@@ -363,10 +364,10 @@
         groups.forEach((gr) => {
           if (gr.top > H + 40 || gr.top + gr.h < -40) return;
           const max = Math.max(...gr.items.map((i) => i.off));
-          // de quando o grupo entra pela base até o topo dele chegar a 35% da tela
-          const p = curve(clamp((H - gr.top) / (H * 0.65)));
+          // linear com o scroll, de quando o grupo entra pela base até sair pelo topo
+          const p = clamp((H - gr.top) / (H + gr.h));
           gr.items.forEach((i) => {
-            i.el.style.transform = `translate3d(0, ${((max - i.off) * u() * p).toFixed(2)}px, 0)`;
+            i.el.style.transform = `translate3d(0, ${((max - i.off) * u() * APPROACH * p).toFixed(2)}px, 0)`;
           });
         });
       },
