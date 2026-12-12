@@ -12,6 +12,10 @@
 
   const root = document.documentElement;
   root.classList.add('js');
+  // raiz do site (a partir do endereço deste script: <raiz>/assets/js/main.js), para links entre páginas
+  const SITE_ROOT = (() => {
+    try { return new URL('../../', document.currentScript.src).href; } catch (e) { return '/'; }
+  })();
   const body = document.body;
   // Desktop: frames de 1640×900. Mobile (até 767px de largura): frames de 390×844, quando o CSS da
   // página já traz o layout mobile (--mobile-layout: 1); senão a página segue o desktop em escala.
@@ -401,14 +405,13 @@
     box.className = 'cookie';
     box.setAttribute('role', 'region');
     box.setAttribute('aria-label', 'Aviso de cookies');
-    box.innerHTML = '<p class="cookie__text">Este site utiliza cookies necessários ao funcionamento e, com consentimento, cookies de análise. Consulte a <a class="cookie__link" href="#">Política de Cookies</a>.</p>'
+    box.innerHTML = '<p class="cookie__text">Este site utiliza cookies necessários ao funcionamento e, com consentimento, cookies de análise. Consulte a <a class="cookie__link" href="' + SITE_ROOT + 'politica-de-cookies/">Política de Cookies</a>.</p>'
       + '<div class="cookie__actions">'
       + '<button class="btn-core btn-core--secondary" type="button" data-cookie-choice="rejected">Rejeitar</button>'
       + '<button class="btn-core btn-core--primary" type="button" data-cookie-choice="accepted">Aceitar</button>'
       + '</div>';
     const menuEl = document.querySelector('[data-menu]');
     if (menuEl) body.insertBefore(box, menuEl); else body.appendChild(box);
-    box.querySelector('.cookie__link').addEventListener('click', (e) => e.preventDefault()); // a página da política ainda não existe no site
     requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('is-in')));
     box.querySelectorAll('[data-cookie-choice]').forEach((btn) => {
       btn.addEventListener('click', () => {
