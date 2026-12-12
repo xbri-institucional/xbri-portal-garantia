@@ -472,13 +472,13 @@
 
   /* =========================================================
      LINHAS DOS DESTAQUES: cada linha cresce de 0 até a largura do bloco e ganha opacidade
-     (de 25% a 100%) enquanto o grupo sobe pela tela. Cada uma tem o seu tempo: começa bem
-     depois da anterior (cerca de um quarto de tela) e cresce um pouco mais devagar; a seguinte
-     começa quando a anterior passou da metade, então as três se sobrepõem em cascata nítida.
+     (de 25% a 100%) enquanto o grupo sobe pela tela. Cada uma tem o seu tempo: começa um pouco
+     depois da anterior (16% de tela) e cresce um pouco mais devagar, então as três se sobrepõem
+     em cascata, com ritmos distintos.
      ========================================================= */
   (() => {
     const START = 0.25; // a primeira linha começa com o grupo a 73% da tela (já na área de leitura)
-    const DELAY = 0.24; // atraso entre linhas (fração da altura da tela percorrida pelo grupo)
+    const DELAY = 0.16; // atraso entre linhas (fração da altura da tela percorrida pelo grupo)
     const SPAN = 0.42; // percurso da primeira linha até completar
     const SPAN_STEP = 0.03; // cada linha seguinte cresce um pouco mais devagar
     const groups = [...document.querySelectorAll('[data-stairs]')]

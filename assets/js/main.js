@@ -203,9 +203,11 @@
   document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
 
   // idioma (visual)
+  // (o seletor aparece na nav no desktop e dentro do menu no mobile: os dois ficam sincronizados)
   document.querySelectorAll('.lang').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.lang').forEach((b) => { b.classList.toggle('is-selected', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
+      const code = btn.textContent.trim();
+      document.querySelectorAll('.lang').forEach((b) => { const on = b.textContent.trim() === code; b.classList.toggle('is-selected', on); b.setAttribute('aria-pressed', String(on)); });
     });
   });
 

@@ -679,6 +679,140 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
 .menu__socials svg { width: 100%; height: 100%; }
 
 /* =========================================================
+   MOBILE — frames de 390 (GAR-POR-01.01_Homepage e GAR-POR-02.01_Aberto, versões Mobile)
+   html.is-mobile: até 767px de largura, nas páginas com layout mobile (--mobile-layout: 1).
+   --u passa a ser 1px do frame de 390.
+   ========================================================= */
+@media (max-width: 767px) {
+  :root { --mobile-layout: 1; }
+}
+.br-mobile { display: none; }
+.is-mobile .br-mobile { display: inline; }
+.is-mobile body { min-width: 0; }
+
+/* nav: logo à esquerda (100 × 18,248) e botão menu à direita, 64 de altura; idiomas vão para o menu */
+.is-mobile .nav {
+  align-items: center;
+  height: calc(64 * var(--u));
+  padding: 0 calc(30 * var(--u));
+}
+.is-mobile .nav__langs { display: none; }
+.is-mobile .nav__logo {
+  position: static;
+  transform: none;
+  width: calc(100 * var(--u));
+  height: calc(18.248 * var(--u));
+}
+.is-mobile .nav__logo img { object-fit: contain; }
+
+/* header: 560 de altura, título Headline/01/Light 28/38 */
+.is-mobile .hero { height: calc(560 * var(--u)); min-height: 0; }
+.is-mobile .hero__shade {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0) 30.09%),
+    linear-gradient(96.894deg, rgba(0, 0, 0, 0.8) 32.93%, rgba(0, 0, 0, 0) 50.595%);
+}
+.is-mobile .hero__title {
+  left: calc(30 * var(--u));
+  margin-top: calc(-50 * var(--u));
+  font-size: calc(28 * var(--u));
+  line-height: calc(38 * var(--u));
+  letter-spacing: 0;
+}
+
+/* conteúdo: links de 160 e card do manual 330 × 240 */
+.is-mobile .home { padding: calc(20 * var(--u)) calc(30 * var(--u)) calc(60 * var(--u)); }
+.is-mobile .home__grid { flex-direction: column; align-items: stretch; gap: calc(40 * var(--u)); }
+.is-mobile .home__links { width: 100%; }
+.is-mobile .home-link { flex: none; height: calc(160 * var(--u)); }
+.is-mobile .home-link__title {
+  flex: 1 0 0;
+  width: auto;
+  font-size: calc(18 * var(--u)); /* Headline/03/Regular 18/28 */
+  line-height: calc(28 * var(--u));
+}
+.is-mobile .card-manual { width: 100%; height: calc(240 * var(--u)); }
+.is-mobile .card-manual__title {
+  left: 50%;
+  width: calc(290 * var(--u));
+  height: calc(58 * var(--u));
+  font-size: calc(18 * var(--u));
+  line-height: calc(28 * var(--u));
+}
+.is-mobile .card-manual__l1 { left: calc(33.93 * var(--u)); top: calc(7.37 * var(--u)); }
+.is-mobile .card-manual__l2 { left: calc(87.07 * var(--u)); top: calc(30.63 * var(--u)); }
+/* logo X: mesma arte do desktop na escala do mobile (278 de largura do X), centro 1,73 abaixo do meio */
+.is-mobile .card-manual__logo {
+  top: calc(50% + 1.73 * var(--u));
+  width: calc(384.23 * var(--u));
+  height: calc(208.43 * var(--u));
+}
+.is-mobile .card-manual__pdf {
+  left: calc(288.71 * var(--u));
+  width: calc(24.289 * var(--u));
+  height: calc(26 * var(--u));
+}
+.is-mobile .card-manual__pdf span {
+  left: calc(50% - 10.32 * var(--u));
+  top: calc(50% + 1.56 * var(--u));
+  font-size: calc(7.429 * var(--u));
+}
+
+/* footer: tudo empilhado, 60 de espaçamento; linha divisória acima dos parceiros */
+.is-mobile .footer { padding: calc(60 * var(--u)) calc(30 * var(--u)); gap: calc(60 * var(--u)); }
+.is-mobile .footer__container { flex-direction: column; align-items: stretch; gap: calc(60 * var(--u)); }
+.is-mobile .footer__claim { width: calc(330.231 * var(--u)); height: calc(94.934 * var(--u)); }
+.is-mobile .footer__side { justify-content: space-between; }
+.is-mobile .footer__bottom {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(60 * var(--u));
+  padding-top: calc(60 * var(--u) - 1px); /* linha por dentro, como no Figma */
+  border-top: 1px solid #e4e4e4; /* border/default */
+}
+.is-mobile .footer__partners { gap: calc(80 * var(--u)); }
+.is-mobile .footer__legal {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  width: 100%;
+  gap: calc(40 * var(--u)) 0;
+}
+.is-mobile .footer__copy { flex-basis: 100%; }
+
+/* menu: sobreposição escura sem a coluna de fotos; idiomas e fechar na faixa de 64 do topo,
+   lista centralizada na altura e Responsabilidade Social + redes 60 acima da base */
+.menu__langs { display: none; }
+.is-mobile .menu__media { display: none; }
+.is-mobile .menu__langs {
+  position: absolute;
+  z-index: 3;
+  left: calc(30 * var(--u));
+  top: 0;
+  height: calc(64 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+}
+.is-mobile .menu__langs .lang { font-size: calc(12 * var(--u)); } /* Button/Medium 12/22 */
+.is-mobile .menu__close { left: calc(336 * var(--u)); top: calc(20 * var(--u)); }
+.is-mobile .menu__content {
+  left: calc(30 * var(--u));
+  right: calc(30 * var(--u));
+  top: calc(64 * var(--u));
+  bottom: calc(60 * var(--u));
+  width: auto;
+  transform: none;
+  gap: 0;
+}
+.is-mobile .menu__list {
+  flex: 1 0 0;
+  min-height: 0;
+  justify-content: center;
+  gap: calc(20 * var(--u));
+}
+.is-mobile .menu__socials { gap: calc(30 * var(--u)); }
+
+/* =========================================================
    AVISO DE COOKIES (Banner/Cookie consent — GAR-POR-01.01A_AvisoCookies)
    Fixo no rodapé da tela, sobre o conteúdo; abaixo do menu. Opacidade 85% (como o componente).
    Entra subindo 24 (0,53s) e só sai depois da escolha, descendo 24 (0,38s).
@@ -800,7 +934,7 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
 }
 .is-mobile .cookie__text { flex: none; width: 100%; }
 .is-mobile .cookie__actions { width: 100%; justify-content: center; }
-.is-mobile .cookie__actions .btn-core { flex: 1 1 50%; min-width: 0; } /* metades iguais, como no Figma (o padding do Aceitar não entra na divisão) */
+.is-mobile .cookie__actions .btn-core { flex: 0 0 calc((100% - 40 * var(--u)) / 2); min-width: 0; } /* metades iguais, como no Figma */
 
 @media (prefers-reduced-motion: reduce) {
   .split__char { transition-duration: 0.01s; }

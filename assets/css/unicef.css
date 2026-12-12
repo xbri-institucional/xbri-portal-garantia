@@ -432,7 +432,8 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
    DEPOIMENTO (Card/Testimonial)
    ========================================================= */
 .quote { display: flex; justify-content: center; }
-.quote--01 { padding: calc(120 * var(--u)) 0 calc(140 * var(--u)); }
+.quote--01 { padding: calc(120 * var(--u)) 0 calc(180 * var(--u)); }
+.quote--02 { padding: calc(180 * var(--u)) 0; } /* Figma: section/quote-02 com 180 em cima e embaixo, sem espaço extra entre os blocos */
 .testimonial {
   display: flex;
   flex-direction: column;
@@ -684,13 +685,11 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(100 * var(--u));
-  padding-top: calc(100 * var(--u));
 }
 .opportunities { display: flex; flex-direction: column; gap: calc(40 * var(--u)); width: calc(1360 * var(--u)); }
 .disclaimer {
   width: calc(1360 * var(--u));
-  margin-top: calc(-20 * var(--u)); /* 80 entre oportunidades e aviso (gap do bloco: 100) */
+  margin-top: calc(80 * var(--u)); /* 80 entre oportunidades e aviso */
   padding: calc(60 * var(--u) - 1px) 0 calc(60 * var(--u)); /* stroke por dentro, como no Figma */
   border-top: 1px solid var(--gray-200);
   display: flex;
