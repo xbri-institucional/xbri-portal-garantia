@@ -97,12 +97,18 @@
      CITAÇÕES: a cor escura (text/default) preenche o cinza claro (text/muted) como uma máscara
      em Z, acompanhando a leitura: varre cada linha da esquerda para a direita, em velocidade
      constante e com borda suave, e desce para a linha de baixo. Começa com a citação inteira
-     em cinza claro e termina com ela inteira escura quando chega a 20% da tela.
+     em cinza claro e termina com ela inteira escura quando chega a 5% da tela, sem passar de
+     40 letras por segundo (a leitura aparece mesmo numa rolagem rápida).
      ========================================================= */
   (() => {
     const FROM = [188, 188, 188]; // text/muted
     const TO = [51, 51, 51]; // text/default
     const EDGE = 90; // largura da borda suave da máscara, em px do Figma
+    const START = 0.65; // começa com a citação a 65% da altura da tela
+    const END = 0.05; // termina com ela a 5% (antes 20%): mais rolagem para o mesmo texto
+    const CPS = 40; // e nunca mais rápido que 40 letras por segundo, mesmo numa rolagem rápida
+    let fdt = 1 / 60;
+    X.onFrame((d) => { fdt = d || 1 / 60; });
     const quotes = [...document.querySelectorAll('[data-fill]')].map((p) => {
       const text = p.textContent;
       p.setAttribute('aria-label', text.trim());
@@ -123,7 +129,7 @@
         });
         p.appendChild(w);
       });
-      return { p, chars, total: 1, top: 0, h: 0, last: -1 };
+      return { p, chars, total: 1, top: 0, h: 0, last: -1, shown: 0 };
     });
     if (!quotes.length) return;
     const mix = (t) => `rgb(${FROM.map((f, i) => Math.round(f + (TO[i] - f) * t)).join(',')})`;
@@ -157,9 +163,12 @@
         const edge = EDGE * u();
         quotes.forEach((q) => {
           if (q.top > H + 40 || q.top + q.h < -40) return;
-          const p = clamp((H * 0.65 - q.top) / (H * 0.45)); // começa com a citação a 65% da tela e termina a 20%
+          const target = clamp((H * START - q.top) / (H * (START - END)));
+          // a máscara segue a rolagem, limitada a CPS letras por segundo (nos dois sentidos)
+          const maxStep = (CPS * fdt) / Math.max(1, q.chars.length);
+          q.shown += Math.max(-maxStep, Math.min(maxStep, target - q.shown));
           // frente da máscara: do início da primeira letra até depois da última (com a borda)
-          const front = (q.total + edge) * p;
+          const front = (q.total + edge) * q.shown;
           const key = Math.round(front);
           if (key === q.last) return;
           q.last = key;
@@ -302,9 +311,14 @@
     let visible = true;
     modules.push({
       measure() {
-        m.travel = Math.max(0, track.scrollWidth - track.clientWidth);
+        // --hs-extra: o trilho corre além do último card até os últimos cards começarem na margem
+        // esquerda da coluna (como no início); --hs-hold: rolagem com o trilho parado no fim
+        const cs = getComputedStyle(sec);
+        const extra = (parseFloat(cs.getPropertyValue('--hs-extra')) || 0) * u();
+        const hold = (parseFloat(cs.getPropertyValue('--hs-hold')) || 0) * u();
+        m.travel = Math.max(0, track.scrollWidth - track.clientWidth) + extra;
         hs.travel = m.travel;
-        m.dist = Math.max(1, sec.offsetHeight - sticky.offsetHeight);
+        m.dist = Math.max(1, sec.offsetHeight - sticky.offsetHeight - hold);
         m.top = parseFloat(getComputedStyle(sticky).top) || 0;
       },
       read() {

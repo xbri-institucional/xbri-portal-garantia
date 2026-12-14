@@ -375,7 +375,11 @@
    ========================================================= */
 .areas {
   position: relative;
-  height: calc(1868 * var(--u)); /* 802 do bloco + 1066 de percurso do trilho */
+  /* o trilho corre 1066 até o último card chegar à margem direita da coluna e mais 349, até o
+     penúltimo card começar na margem esquerda (140), como no início; depois fica 120 parado */
+  --hs-extra: 349;
+  --hs-hold: 120;
+  height: calc((802 + 1066 + var(--hs-extra) + var(--hs-hold)) * var(--u));
 }
 .areas__sticky {
   position: sticky;
@@ -786,7 +790,8 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
 .is-mobile .banner--cuidar .banner__credit { top: calc(646 * var(--u)); }
 
 /* áreas: trilho de 5 cards (280) fixo enquanto anda 1240 para a esquerda */
-.is-mobile .areas { height: calc((658 + 1240) * var(--u)); }
+/* mobile: o último card termina na margem esquerda da coluna (30), como o primeiro */
+.is-mobile .areas { --hs-extra: 80; height: calc((658 + 1240 + var(--hs-extra) + var(--hs-hold)) * var(--u)); }
 .is-mobile .areas__sticky {
   top: max(0px, calc(50vh - 329 * var(--u)));
   align-items: flex-start;
