@@ -97,16 +97,17 @@
      CITAÇÕES: a cor escura (text/default) preenche o cinza claro (text/muted) como uma máscara
      em Z, acompanhando a leitura: varre cada linha da esquerda para a direita, em velocidade
      constante e com borda suave, e desce para a linha de baixo. Começa com a citação inteira
-     em cinza claro e termina com ela inteira escura quando chega a 5% da tela, sem passar de
-     40 letras por segundo (a leitura aparece mesmo numa rolagem rápida).
+     em cinza claro e termina com ela inteira escura quando chega a 15% da tela, seguindo a rolagem
+     com um leve atraso (a leitura aparece mesmo numa rolagem rápida).
      ========================================================= */
   (() => {
     const FROM = [188, 188, 188]; // text/muted
     const TO = [51, 51, 51]; // text/default
     const EDGE = 90; // largura da borda suave da máscara, em px do Figma
     const START = 0.65; // começa com a citação a 65% da altura da tela
-    const END = 0.05; // termina com ela a 5% (antes 20%): mais rolagem para o mesmo texto
-    const CPS = 40; // e nunca mais rápido que 40 letras por segundo, mesmo numa rolagem rápida
+    const END = 0.15; // termina com ela a 15% da tela, ainda bem visível (no início 20%)
+    const LAG = 0.2; // a máscara segue a rolagem com um leve atraso (s): numa rolagem rápida a leitura
+    // ainda aparece como uma varredura curta, e ela alcança a rolagem logo em seguida
     let fdt = 1 / 60;
     X.onFrame((d) => { fdt = d || 1 / 60; });
     const quotes = [...document.querySelectorAll('[data-fill]')].map((p) => {
@@ -162,11 +163,11 @@
         const H = vh();
         const edge = EDGE * u();
         quotes.forEach((q) => {
-          if (q.top > H + 40 || q.top + q.h < -40) return;
           const target = clamp((H * START - q.top) / (H * (START - END)));
-          // a máscara segue a rolagem, limitada a CPS letras por segundo (nos dois sentidos)
-          const maxStep = (CPS * fdt) / Math.max(1, q.chars.length);
-          q.shown += Math.max(-maxStep, Math.min(maxStep, target - q.shown));
+          // fora da tela a máscara já fica no ponto da rolagem
+          if (q.top > H + 40 || q.top + q.h < -40) { q.shown = target; return; }
+          q.shown += (target - q.shown) * (1 - Math.exp(-fdt / LAG));
+          if (Math.abs(target - q.shown) < 0.002) q.shown = target;
           // frente da máscara: do início da primeira letra até depois da última (com a borda)
           const front = (q.total + edge) * q.shown;
           const key = Math.round(front);
