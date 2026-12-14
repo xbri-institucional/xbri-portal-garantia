@@ -375,9 +375,9 @@
    ========================================================= */
 .areas {
   position: relative;
-  /* o trilho corre 1066 até o último card chegar à margem direita da coluna e mais 349, até o
-     penúltimo card começar na margem esquerda (140), como no início; depois fica 120 parado */
-  --hs-extra: 349;
+  /* o trilho corre 1066 até o último card chegar à margem direita da coluna e mais 289: o penúltimo
+     card termina 60 à direita da margem esquerda (200) e o último perto do centro; depois fica 120 parado */
+  --hs-extra: 289;
   --hs-hold: 120;
   height: calc((802 + 1066 + var(--hs-extra) + var(--hs-hold)) * var(--u));
 }
