@@ -403,35 +403,42 @@ html:not(.is-mobile) .topic:focus-visible { flex-grow: 1.92; outline: none; }
 }
 .newsletter__form { display: flex; flex-direction: column; align-items: flex-end; gap: calc(10 * var(--u)); }
 .field { position: relative; display: block; width: 100%; height: calc(55 * var(--u)); }
+/* Input/Text (Figma): Default com o rótulo no meio do campo; ao clicar (Focus) o rótulo sobe para o topo (y 7),
+   o contorno passa a #c3d4ee e o cursor de texto pisca no início do valor (x 17, y 23); com texto (Filled) o rótulo
+   continua no topo. Transição de 0,3 s ease-out, como o Smart Animate do protótipo. */
 .field__input {
   width: 100%;
   height: 100%;
-  padding: calc(16 * var(--u)) calc(16 * var(--u)) 0;
+  padding: calc(22 * var(--u)) calc(16 * var(--u)) calc(7 * var(--u)) calc(16 * var(--u));
   border: 1px solid var(--form-border);
   border-radius: 0;
   background: var(--form-bg);
   font-family: var(--font-body);
   font-size: calc(14 * var(--tu)); /* Body Copy/03 */
   line-height: calc(24 * var(--tu));
-  color: var(--gray-800);
+  color: #181818; /* text/strong, valor digitado */
+  caret-color: #181818;
   outline: none;
-  transition: border-color var(--dissolve);
+  transition: border-color 0.3s ease-out;
   -webkit-appearance: none;
   appearance: none;
 }
-.field__input:focus { border-color: var(--gray-800); }
+.field__input::placeholder { color: transparent; }
+.field__input:focus { border-color: #c3d4ee; }
 .field__label {
   position: absolute;
   left: calc(16 * var(--u));
-  top: calc(16.5 * var(--u));
+  top: calc(18 * var(--u));
   font-size: calc(12 * var(--tu)); /* Body Copy/04, caixa alta */
   line-height: calc(22 * var(--tu));
   text-transform: uppercase;
   color: var(--gray-800);
   pointer-events: none;
-  transition: opacity 0.2s;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.3s ease-out;
 }
-.field__input:focus + .field__label, .field__input:not(:placeholder-shown) + .field__label { opacity: 0; }
+.field__input:focus + .field__label,
+.field__input:not(:placeholder-shown) + .field__label { transform: translate3d(0, calc(-11 * var(--u)), 0); }
 .newsletter__msg { align-self: flex-start; font-size: calc(12 * var(--tu)); line-height: calc(22 * var(--tu)); color: var(--gray-500); min-height: 0; }
 .newsletter__msg:empty { display: none; }
 .newsletter__msg.is-error { color: #c94701; }
