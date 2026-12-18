@@ -936,13 +936,13 @@ html.is-mobile { --tu: var(--u); --tm: var(--u); --tl: var(--u); } /* no mobile 
   height: 1px;
   background: currentColor;
   transform: scaleX(0);
-  transform-origin: right;
+  transform-origin: left; /* cresce da esquerda e, ao sair, recolhe de volta para a esquerda */
   transition: transform 1.3s cubic-bezier(0.19, 1, 0.22, 1);
 }
 .btn-core--secondary:hover,
 .btn-core--secondary:focus-visible { color: var(--red-500); outline: none; }
 .btn-core--secondary:hover::after,
-.btn-core--secondary:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+.btn-core--secondary:focus-visible::after { transform: scaleX(1); }
 
 /* mobile (html.is-mobile: até 1023px, nas páginas que já têm o layout mobile) */
 .is-mobile .cookie {
