@@ -272,7 +272,9 @@ html.js .topics .topic[data-reveal] {
 .topic__media::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); transition: background-color 0.9s cubic-bezier(0.33, 0, 0.2, 1); }
 html:not(.is-mobile) .topic.is-active { flex-grow: 1.92; }
 html:not(.is-mobile) .topic.is-active .topic__zoom { transform: scale(1); }
-html:not(.is-mobile) .topic.is-active .topic__media::after { background: rgba(0, 0, 0, 0.8); }
+/* destaque invertido: com um card ativo, ele clareia (véu de 60% para 30%) e os outros escurecem (80%) */
+html:not(.is-mobile) .has-active .topic .topic__media::after { background: rgba(0, 0, 0, 0.8); }
+html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { background: rgba(0, 0, 0, 0.3); }
 .topic__title {
   position: absolute;
   white-space: nowrap;
