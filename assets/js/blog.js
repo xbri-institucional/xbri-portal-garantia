@@ -266,13 +266,16 @@
         last = key;
         layer.style.clipPath = `inset(${ct.toFixed(2)}px ${cr.toFixed(2)}px ${cb.toFixed(2)}px ${cl.toFixed(2)}px)`;
         media.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
-        // o texto e as barras ficam na base do recorte; na horizontal, o texto não sai do lugar
+        // o texto e as barras ficam na base do recorte. Na horizontal, enquanto o quadro cresce, o texto
+        // desliza do recuo do quadro (117 no desktop, 30 no mobile) até a margem da página (150 / 30), e na
+        // tela inteira fica alinhado à esquerda com o conteúdo de baixo
+        const padNow = m.pad * (1 - g);
         ui.style.left = `${cl.toFixed(2)}px`;
         ui.style.width = `${(W - cl - cr).toFixed(2)}px`;
         ui.style.top = `${(ct - T).toFixed(2)}px`;
         ui.style.height = `${(H - ct - cb).toFixed(2)}px`;
-        content.style.left = `${(m.pad + bx - cl).toFixed(2)}px`;
-        content.style.right = `${(m.pad + right - cr).toFixed(2)}px`;
+        content.style.left = `${(padNow + bx - cl).toFixed(2)}px`;
+        content.style.right = `${(padNow + right - cr).toFixed(2)}px`;
       },
     });
   })();
