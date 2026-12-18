@@ -390,8 +390,8 @@
      por cima; aqui 125, pela proximidade entre as linhas). Vale para os 7 primeiros posts depois do
      destaque (linhas de 2, 2 e 3 cards).
      - Linhas de 2: o primeiro card fica para trás e o segundo acompanha a página.
-     - Linha de 3: ritmo invertido. "Tipos de pneu" fica mais para trás, "Quantos km dura um pneu?" no meio
-       e "Pneus novos" acompanha a página.
+     - Linha de 3: "Pneus novos" fica mais para trás (desce mais), "Quantos km dura um pneu?" no meio e
+       "Tipos de pneu" acompanha a página (fica mais para cima).
      - Para o título "Explore por assunto" não chegar perto do card do meio (o mais alto), tudo o que vem
        depois dos posts acompanha o deslocamento desse card: a distância até o título fica fixa no scroll.
        O espaço extra no fim da página (igual ao deslocamento máximo) mantém o rodapé inteiro visível.
@@ -404,7 +404,7 @@
       return {
         g,
         items: [...g.querySelectorAll('[data-stair]')].map((el) => ({ el })),
-        reverse: last,
+        reverse: false,
         follow: last ? 1 : -1, // índice do card que o restante da página acompanha
         top: 0, h: 0, flat: false,
       };
