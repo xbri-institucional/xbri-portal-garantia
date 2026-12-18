@@ -392,29 +392,28 @@
 
   /* =========================================================
      AVISO DE COOKIES
-     - abre no primeiro acesso a qualquer página, fixo no rodapé, sobre o conteúdo
+     - abre uma vez por login: aparece na primeira página depois de entrar com login e senha e não volta
+       nas páginas seguintes nem ao atualizar; só reaparece num novo login (nova aba ou janela)
+     - a marca de "já exibido" e a escolha ficam no sessionStorage, que dura o mesmo que o acesso
+       (a tela de login também guarda o acesso no sessionStorage da aba)
      - Aceitar grava os cookies de análise; Rejeitar (ou navegar sem escolher) mantém só os necessários
-     - a escolha vale 12 meses (escolha, data e versão da Política de Cookies); o aviso volta ao fim
-       do prazo, se os dados do site forem apagados ou se a versão da política mudar
      - sem botão de fechar e sem preferências
      ========================================================= */
   const CONSENT_KEY = 'xbri-cookies';
   const POLICY_VERSION = '1';
-  const YEAR = 365 * 24 * 60 * 60 * 1000;
-  // EM TESTE (pedido de 12/12/2026): a escolha não fica guardada, o aviso volta a cada página.
-  // Para religar a regra dos 12 meses, troque para true.
-  const REMEMBER_CHOICE = false;
   const readConsent = () => {
-    if (!REMEMBER_CHOICE) return null;
     try {
-      const c = JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null');
-      if (!c || c.version !== POLICY_VERSION || !(Date.now() - Date.parse(c.date) < YEAR)) return null;
-      return c;
+      const c = JSON.parse(sessionStorage.getItem(CONSENT_KEY) || 'null');
+      return c && c.version === POLICY_VERSION ? c : null;
     } catch (e) { return null; }
   };
+  const saveConsent = (c) => { try { sessionStorage.setItem(CONSENT_KEY, JSON.stringify(c)); } catch (e) {} };
   let consent = readConsent();
   const cookieBanner = () => {
     if (consent) return;
+    // exibido: não volta mais neste acesso, mesmo sem escolha (vale "navegar sem escolher")
+    consent = { choice: null, date: new Date().toISOString(), version: POLICY_VERSION };
+    saveConsent(consent);
     const box = document.createElement('div');
     box.className = 'cookie';
     box.setAttribute('role', 'region');
@@ -439,7 +438,7 @@
     box.querySelectorAll('[data-cookie-choice]').forEach((btn) => {
       btn.addEventListener('click', () => {
         consent = { choice: btn.dataset.cookieChoice, date: new Date().toISOString(), version: POLICY_VERSION };
-        if (REMEMBER_CHOICE) { try { localStorage.setItem(CONSENT_KEY, JSON.stringify(consent)); } catch (e) {} }
+        saveConsent(consent);
         document.dispatchEvent(new CustomEvent('xbri:consent', { detail: consent }));
         box.classList.add('is-out');
         box.classList.remove('is-in');
@@ -463,6 +462,6 @@
     onFrame: (fn) => { frameHandlers.push(fn); },
     onResize: (fn) => { resizeHandlers.push(fn); },
     onReady: (fn) => { if (isReady) fn(); else readyHandlers.push(fn); },
-    get consent() { return consent; }, // { choice: 'accepted' | 'rejected', date, version } ou null
+    get consent() { return consent; }, // { choice: 'accepted' | 'rejected' | null (exibido, sem escolha), date, version } ou null
   };
 })();
