@@ -104,9 +104,9 @@ html.js .is-ready .intro__label { opacity: 1; transform: none; }
 }
 .hl__content {
   position: absolute;
-  left: calc(117 * var(--u));
-  right: calc(116 * var(--u));
-  bottom: calc(58 * var(--u));
+  left: calc(60 * var(--u)); /* Banner/Blog highlight Desktop (Figma 18/12): padding 60 nos quatro lados */
+  right: calc(60 * var(--u));
+  bottom: calc(60 * var(--u));
   display: flex;
   flex-direction: column;
   gap: calc(19 * var(--u));
