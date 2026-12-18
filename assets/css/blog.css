@@ -193,14 +193,14 @@ html.js .is-ready .intro__label { opacity: 1; transform: none; }
 html.js .post__text[data-reveal] { transition-delay: 0.08s; }
 html.js .post--a2 [data-reveal], html.js .post--b2 [data-reveal], html.js .post--c2 [data-reveal] { transition-delay: 0.1s; }
 html.js .post--c3 [data-reveal] { transition-delay: 0.18s; }
-/* hover: a imagem escurece 20% (camada preta) junto com o título em vermelho, em dissolve de 0,3 s */
+/* hover: a imagem escurece 20% (camada preta) junto com o título em vermelho, em dissolve de 0,7 s (igual ao Explore por assunto) */
 .post__media::after {
   content: "";
   position: absolute;
   inset: 0;
   background: var(--black);
   opacity: 0;
-  transition: opacity 0.3s cubic-bezier(0.33, 0, 0.2, 1);
+  transition: opacity var(--dissolve);
   pointer-events: none;
 }
 .post:hover .post__media::after, .post:focus-visible .post__media::after { opacity: 0.2; }
@@ -212,7 +212,7 @@ html.js .post--c3 [data-reveal] { transition-delay: 0.18s; }
   font-size: calc(18 * var(--tu)); /* Headline/03/Regular 18/28 */
   line-height: calc(28 * var(--tu));
   text-transform: uppercase;
-  transition: color 0.3s cubic-bezier(0.33, 0, 0.2, 1); /* State=Hover em Dissolve 0,3 s */
+  transition: color var(--dissolve); /* State=Hover em Dissolve 0,7 s, mesma curva do Explore por assunto */
 }
 .post:hover .post__title, .post:focus-visible .post__title { color: var(--red-500); }
 .post:focus-visible { outline: none; }
