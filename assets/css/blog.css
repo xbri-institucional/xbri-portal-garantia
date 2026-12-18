@@ -240,10 +240,10 @@ html.js .post--c3 [data-reveal] { transition-delay: 0.18s; }
   color: var(--gray-800);
 }
 .topics__title { text-align: center; }
-/* sanfona (Desktop): o card ativo abre de 410 para 640 e os outros fecham para 333, todos juntos. A curva sai
-   devagar, ganha velocidade no meio e assenta suave (1,2 s), sem salto no começo. A foto fica centrada e com a
+/* sanfona (Desktop): o card ativo abre de 410 para 640 e os outros fecham para 333, todos juntos. A curva parte
+   já em movimento e desacelera longa no final (0,95 s, ease-out), sem trava no começo. A foto fica centrada e com a
    largura do card aberto: ao abrir, o card revela mais da imagem pelas laterais (parallax horizontal), e a foto do
-   card ativo sai de um leve zoom (108% → 100%) mais devagar que a abertura, dando profundidade.
+   card ativo sai de um leve zoom (108% → 100%) um pouco mais devagar que a abertura, dando profundidade.
    O card ativo é escolhido no blog.js pela faixa do mouse (classe .is-active). */
 .topics__cards { display: flex; margin-top: calc(40 * var(--u)); }
 .topic {
@@ -254,11 +254,11 @@ html.js .post--c3 [data-reveal] { transition-delay: 0.18s; }
   height: calc(500 * var(--u));
   overflow: hidden;
   color: var(--white);
-  transition: flex-grow 1.2s cubic-bezier(0.7, 0, 0.2, 1);
+  transition: flex-grow 0.95s cubic-bezier(0.22, 1, 0.36, 1);
 }
 /* o card também tem o reveal de entrada (main.css), que define a própria transition: aqui as duas convivem */
 html.js .topics .topic[data-reveal] {
-  transition: opacity 1s var(--ease-out-quart), transform 1.2s var(--ease-out-quart), flex-grow 1.2s cubic-bezier(0.7, 0, 0.2, 1);
+  transition: opacity 1s var(--ease-out-quart), transform 1.2s var(--ease-out-quart), flex-grow 0.95s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .topic:focus-visible { outline: none; }
 .topic__media { position: absolute; inset: 0; overflow: hidden; background: var(--black); }
@@ -266,7 +266,7 @@ html.js .topics .topic[data-reveal] {
   position: absolute;
   inset: 0;
   transform: scale(1.08);
-  transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 .topic__media::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); transition: background-color 0.9s cubic-bezier(0.33, 0, 0.2, 1); }
