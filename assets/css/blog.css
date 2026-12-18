@@ -240,9 +240,11 @@ html.js .post--c3 [data-reveal] { transition-delay: 0.18s; }
   color: var(--gray-800);
 }
 .topics__title { text-align: center; }
-/* sanfona: o card com o mouse abre de 410 para 640 e os outros fecham para 333, todos juntos, no easing longo do site.
-   A imagem tem a largura do card aberto e fica centrada: o card funciona como janela e revela mais da foto ao abrir
-   (os vizinhos escondem as laterais), o que dá o parallax horizontal da transição. */
+/* sanfona (Desktop): o card ativo abre de 410 para 640 e os outros fecham para 333, todos juntos. A curva sai
+   devagar, ganha velocidade no meio e assenta suave (1,2 s), sem salto no começo. A foto fica centrada e com a
+   largura do card aberto: ao abrir, o card revela mais da imagem pelas laterais (parallax horizontal), e a foto do
+   card ativo sai de um leve zoom (108% → 100%) mais devagar que a abertura, dando profundidade.
+   O card ativo é escolhido no blog.js pela faixa do mouse (classe .is-active). */
 .topics__cards { display: flex; margin-top: calc(40 * var(--u)); }
 .topic {
   position: relative;
@@ -252,15 +254,25 @@ html.js .post--c3 [data-reveal] { transition-delay: 0.18s; }
   height: calc(500 * var(--u));
   overflow: hidden;
   color: var(--white);
-  transition: flex-grow 1.3s var(--ease-long);
+  transition: flex-grow 1.2s cubic-bezier(0.7, 0, 0.2, 1);
 }
+/* o card também tem o reveal de entrada (main.css), que define a própria transition: aqui as duas convivem */
+html.js .topics .topic[data-reveal] {
+  transition: opacity 1s var(--ease-out-quart), transform 1.2s var(--ease-out-quart), flex-grow 1.2s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.topic:focus-visible { outline: none; }
 .topic__media { position: absolute; inset: 0; overflow: hidden; background: var(--black); }
-.topic__media::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); transition: background-color var(--dissolve); }
-.topic:hover .topic__media::after, .topic:focus-visible .topic__media::after { background: rgba(0, 0, 0, 0.8); }
-@media (hover: hover) {
-  html:not(.is-mobile) .topic:hover { flex-grow: 1.92; }
+.topic__zoom {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.08);
+  transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
-html:not(.is-mobile) .topic:focus-visible { flex-grow: 1.92; outline: none; }
+.topic__media::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); transition: background-color 0.9s cubic-bezier(0.33, 0, 0.2, 1); }
+html:not(.is-mobile) .topic.is-active { flex-grow: 1.92; }
+html:not(.is-mobile) .topic.is-active .topic__zoom { transform: scale(1); }
+html:not(.is-mobile) .topic.is-active .topic__media::after { background: rgba(0, 0, 0, 0.8); }
 .topic__title {
   position: absolute;
   white-space: nowrap;
@@ -341,10 +353,10 @@ html:not(.is-mobile) .topic:focus-visible { flex-grow: 1.92; outline: none; }
 .model:hover .model__details, .model:focus-visible .model__details { opacity: 1; transform: none; }
 /* parallax do hover: o pneu sobe junto com o bloco, mais devagar e com leve aproximação; os textos do bloco
    entram em cascata atrás dele. Na saída tudo volta junto, sem atraso. */
-.model__img { transition: transform 1.6s var(--ease-long); will-change: transform; }
+.model__img { transition: transform 2.2s var(--ease-long); will-change: transform; } /* bloco 1,3 s; o pneu sobe mais devagar */
 .model:hover .model__img, .model:focus-visible .model__img {
-  transform: translate3d(0, calc(-24 * var(--u)), 0) scale(1.03);
-  transition-delay: 0.04s;
+  transform: translate3d(0, calc(-24 * var(--u)), 0);
+  transition-delay: 0.06s;
 }
 .model__text { transition: opacity 0.5s cubic-bezier(0.33, 0, 0.2, 1); }
 .model:hover .model__text, .model:focus-visible .model__text { opacity: 0; }
@@ -476,6 +488,7 @@ html:not(.is-mobile) .topic:focus-visible { flex-grow: 1.92; outline: none; }
 .is-mobile .topics__title, .is-mobile .see__title { font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); } /* Headline/02/Light */
 .is-mobile .topics__cards { flex-direction: column; }
 .is-mobile .topic { flex: none; height: calc(240 * var(--u)); }
+.is-mobile .topic__zoom { transform: none; }
 .is-mobile .topic__img { left: 0; width: 100%; }
 
 .is-mobile .models { padding: calc(120 * var(--u)) 0; }
@@ -511,7 +524,7 @@ html:not(.is-mobile) .topic:focus-visible { flex-grow: 1.92; outline: none; }
 .is-mobile .newsletter__form { align-items: stretch; gap: calc(20 * var(--u)); }
 
 @media (prefers-reduced-motion: reduce) {
-  .lines__inner, .hl__img, .model__details, .model__details > *, .model__img, .intro__label, .topic { transition-duration: 0.01s; }
+  .lines__inner, .hl__img, .model__details, .model__details > *, .model__img, .intro__label, .topic, .topic__zoom { transition-duration: 0.01s; }
 }
 .is-mobile .hl__ui { left: calc(30 * var(--u) + var(--gx)); }
 .topic__img { --pt: 0.16; --pb: 0.16; left: calc(50% - 320 * var(--u)); width: calc(640 * var(--u)); }

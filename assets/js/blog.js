@@ -35,6 +35,44 @@
   const modules = [];
   let addParallax = () => {};
 
+  /* =========================================================
+     EXPLORE POR ASSUNTO — sanfona (Desktop com mouse)
+     O card ativo é escolhido pela posição do mouse nas 4 faixas iguais da linha (não pelo card sob o cursor):
+     como o card aberto sempre cobre a própria faixa, o mouse nunca "cai" no vizinho durante a transição e a
+     sanfona não trepida. A foto ganha um invólucro (.topic__zoom) para o zoom de profundidade, separado do
+     parallax vertical da imagem.
+     ========================================================= */
+  (() => {
+    const wrap = document.querySelector('.topics__cards');
+    if (!wrap) return;
+    const cards = [...wrap.querySelectorAll('.topic')];
+    cards.forEach((c) => {
+      const img = c.querySelector('.topic__img');
+      if (!img || img.parentElement.classList.contains('topic__zoom')) return;
+      const z = document.createElement('span');
+      z.className = 'topic__zoom';
+      img.parentNode.insertBefore(z, img);
+      z.appendChild(img);
+    });
+    let active = -1;
+    const set = (i) => {
+      if (i === active) return;
+      active = i;
+      cards.forEach((c, k) => c.classList.toggle('is-active', k === i));
+      wrap.classList.toggle('has-active', i >= 0);
+    };
+    wrap.addEventListener('pointermove', (e) => {
+      if (X.mobile || e.pointerType !== 'mouse') return;
+      const r = wrap.getBoundingClientRect();
+      set(Math.min(cards.length - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * cards.length))));
+    });
+    wrap.addEventListener('pointerleave', () => set(-1));
+    cards.forEach((c, i) => {
+      c.addEventListener('focus', () => { if (!X.mobile) set(i); });
+      c.addEventListener('blur', () => set(-1));
+    });
+  })();
+
   /* ---------------- abertura ---------------- */
   X.onReady(() => {
     document.querySelectorAll('[data-intro]').forEach((el) => el.classList.add('is-split-in'));
