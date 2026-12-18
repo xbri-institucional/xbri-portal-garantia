@@ -379,6 +379,9 @@ html:not(.is-mobile) .topic:focus-visible { flex-grow: 1.92; outline: none; }
 .post--h .post__text { margin-top: 0; }
 .post--h .post__title { font-weight: 300; font-size: calc(22 * var(--tu)); line-height: calc(32 * var(--tu)); } /* Headline/02/Light */
 .latest__actions { display: flex; justify-content: center; margin-top: calc(60 * var(--u)); }
+/* Carregar mais publicações: cada bloco repete 3 cards lado a lado + 3 horizontais */
+.more { margin-top: calc(120 * var(--u)); }
+.more__list { margin-top: calc(120 * var(--u)); }
 
 /* =========================================================
    NEWSLETTER (Section/Newsletter)

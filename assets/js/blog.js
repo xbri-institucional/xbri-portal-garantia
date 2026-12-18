@@ -33,6 +33,7 @@
   });
 
   const modules = [];
+  let addParallax = () => {};
 
   /* ---------------- abertura ---------------- */
   X.onReady(() => {
@@ -243,19 +244,22 @@
      deslocamento = A × altura × (2p − 1), p de 0 (entra por baixo) a 1 (sai por cima)
      ========================================================= */
   (() => {
-    const items = [...document.querySelectorAll('[data-parallax]')].map((el) => {
+    const toItem = (el) => {
       const img = el.querySelector('img');
       return img ? { el, img, A: parseFloat(el.dataset.parallax) || 0, pt: 0, pb: 0, top: 0, h: 0 } : null;
-    }).filter(Boolean);
-    if (!items.length) return;
+    };
+    const items = [...document.querySelectorAll('[data-parallax]')].map(toItem).filter(Boolean);
+    const measureItem = (it) => {
+      const cs = getComputedStyle(it.img);
+      it.pt = parseFloat(cs.getPropertyValue('--pt')) || 0;
+      it.pb = parseFloat(cs.getPropertyValue('--pb')) || 0;
+      it.img.style.transformOrigin = `50% ${(((it.pt + 0.5) / (1 + it.pt + it.pb)) * 100).toFixed(3)}%`;
+    };
+    // imagens que chegam depois (Carregar mais publicações)
+    addParallax = (els) => els.forEach((el) => { const it = toItem(el); if (it) { measureItem(it); items.push(it); } });
     modules.push({
       measure() {
-        items.forEach((it) => {
-          const cs = getComputedStyle(it.img);
-          it.pt = parseFloat(cs.getPropertyValue('--pt')) || 0;
-          it.pb = parseFloat(cs.getPropertyValue('--pb')) || 0;
-          it.img.style.transformOrigin = `50% ${(((it.pt + 0.5) / (1 + it.pt + it.pb)) * 100).toFixed(3)}%`;
-        });
+        items.forEach(measureItem);
       },
       read() {
         items.forEach((it) => { const r = it.el.getBoundingClientRect(); it.top = r.top; it.h = r.height; });
@@ -401,8 +405,80 @@
     });
   })();
 
+  /* =========================================================
+     CARREGAR MAIS PUBLICAÇÕES
+     Cada clique acrescenta 6 publicações repetindo a diagramação do fim da página: 3 cards lado a lado
+     (como Veja também) e 3 horizontais (como Últimas publicações). As publicações seguem em ciclo,
+     continuando a ordem da página (as 11 publicações cadastradas, na ordem em que aparecem pela primeira vez).
+     Os cards novos entram com o mesmo reveal e parallax dos demais.
+     ========================================================= */
+  (() => {
+    const btn = document.querySelector('[data-load-more], .latest__actions .btn-core');
+    const list = document.querySelector('.latest__list');
+    if (!btn || !list) return;
+    const all = [...document.querySelectorAll('.posts .post, .see .post, .latest .post')];
+    const posts = [];
+    const seen = new Set();
+    all.forEach((a) => {
+      const img = a.querySelector('.post__img');
+      const key = img && img.getAttribute('src');
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      posts.push({ href: a.getAttribute('href'), img: key, category: a.querySelector('.post__category').textContent, title: a.querySelector('.post__title').textContent });
+    });
+    if (!posts.length) return;
+    let next = all.length % posts.length;
+    const revealIO = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); revealIO.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    const card = (p, layout, cls) => {
+      const a = document.createElement('a');
+      a.className = `post post--${layout} ${cls}`;
+      a.href = p.href;
+      const fig = document.createElement('figure');
+      fig.className = 'post__media';
+      fig.setAttribute('data-parallax', '');
+      fig.setAttribute('data-reveal', '');
+      const img = document.createElement('img');
+      img.className = 'post__img';
+      img.src = p.img;
+      img.alt = '';
+      img.decoding = 'async';
+      fig.appendChild(img);
+      const text = document.createElement('span');
+      text.className = 'post__text';
+      text.setAttribute('data-reveal', '');
+      const cat = document.createElement('span');
+      cat.className = 'post__category';
+      cat.textContent = p.category;
+      const title = document.createElement('span');
+      title.className = 'post__title';
+      title.textContent = p.title;
+      text.append(cat, title);
+      a.append(fig, text);
+      return a;
+    };
+    const take = () => { const p = posts[next]; next = (next + 1) % posts.length; return p; };
+    btn.addEventListener('click', () => {
+      const block = document.createElement('div');
+      block.className = 'more';
+      const row = document.createElement('div');
+      row.className = 'see__cards more__row';
+      const hlist = document.createElement('div');
+      hlist.className = 'latest__list more__list';
+      for (let i = 0; i < 3; i += 1) row.appendChild(card(take(), 'v', 'post--s'));
+      for (let i = 0; i < 3; i += 1) hlist.appendChild(card(take(), 'h', 'post--l'));
+      block.append(row, hlist);
+      list.parentNode.insertBefore(block, btn.closest('.latest__actions'));
+      addParallax([...block.querySelectorAll('[data-parallax]')]);
+      block.querySelectorAll('[data-reveal]').forEach((el) => revealIO.observe(el));
+      measureAll();
+      if (X.lenis && X.lenis.resize) X.lenis.resize();
+    });
+  })();
+
   /* ---------------- ciclo ---------------- */
-  const measureAll = () => modules.forEach((mod) => mod.measure && mod.measure());
+  function measureAll() { modules.forEach((mod) => mod.measure && mod.measure()); }
   const tick = () => {
     modules.forEach((mod) => mod.read && mod.read());
     modules.forEach((mod) => mod.write && mod.write());
