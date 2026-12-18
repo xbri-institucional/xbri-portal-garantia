@@ -384,15 +384,18 @@
   })();
 
   /* =========================================================
-     ESCADA (alinhamento assíncrono): o card mais baixo sobe um pouco mais rápido que o vizinho
-     enquanto a linha atravessa a tela e os dois se aproximam sem chegar a alinhar.
+     ESCADA (alinhamento assíncrono), mesma lógica dos números da UNICEF
+     ("Compromisso de longo prazo com a infância"): enquanto a linha atravessa a tela, cada card sobe
+     num ritmo próprio. O primeiro da linha fica mais para trás, o do meio um pouco menos e o último
+     acompanha a página, como os degraus 0 / 200 / 400 da UNICEF (150 de diferença entre vizinhos ao
+     sair por cima; aqui 125, pela proximidade entre as linhas). Vale para os 7 primeiros posts depois do destaque (linhas de 2, 2 e 3 cards).
      No mobile os cards ficam empilhados, sem escada.
      ========================================================= */
   (() => {
-    const APPROACH = 0.75;
+    const STEP = 125; // diferença de percurso entre cards vizinhos (UNICEF: 150); um pouco menor para os cards não encostarem na linha seguinte
     const groups = [...document.querySelectorAll('[data-stairs]')].map((g) => ({
       g,
-      items: [...g.querySelectorAll('[data-stair]')].map((el) => ({ el, off: parseFloat(el.dataset.stair) || 0 })),
+      items: [...g.querySelectorAll('[data-stair]')].map((el) => ({ el })),
       top: 0, h: 0, flat: false,
     }));
     if (!groups.length) return;
@@ -407,10 +410,11 @@
           }
           gr.flat = false;
           if (gr.top > H + 40 || gr.top + gr.h < -40) return;
-          const max = Math.max(...gr.items.map((i) => i.off));
+          // linear com o scroll, de quando a linha entra pela base até sair pelo topo
           const p = clamp((H - gr.top) / (H + gr.h));
-                    gr.items.forEach((i) => {
-            i.el.style.transform = `translate3d(0, ${((max - i.off) * u() * APPROACH * p).toFixed(2)}px, 0)`;
+          const n = gr.items.length;
+          gr.items.forEach((i, k) => {
+            i.el.style.transform = `translate3d(0, ${((n - 1 - k) * STEP * u() * p).toFixed(2)}px, 0)`;
           });
         });
       },
