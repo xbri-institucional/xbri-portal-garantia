@@ -396,6 +396,8 @@
     const groups = [...document.querySelectorAll('[data-stairs]')].map((g) => ({
       g,
       items: [...g.querySelectorAll('[data-stair]')].map((el) => ({ el })),
+      // fileira de 3: ritmo invertido (o último card fica mais para trás e o primeiro acompanha a página)
+      reverse: g.classList.contains('posts__row--c'),
       top: 0, h: 0, flat: false,
     }));
     if (!groups.length) return;
@@ -414,7 +416,8 @@
           const p = clamp((H - gr.top) / (H + gr.h));
           const n = gr.items.length;
           gr.items.forEach((i, k) => {
-            i.el.style.transform = `translate3d(0, ${((n - 1 - k) * STEP * u() * p).toFixed(2)}px, 0)`;
+            const lag = gr.reverse ? k : n - 1 - k;
+            i.el.style.transform = `translate3d(0, ${(lag * STEP * u() * p).toFixed(2)}px, 0)`;
           });
         });
       },
