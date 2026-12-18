@@ -193,6 +193,17 @@ html.js .is-ready .intro__label { opacity: 1; transform: none; }
 html.js .post__text[data-reveal] { transition-delay: 0.08s; }
 html.js .post--a2 [data-reveal], html.js .post--b2 [data-reveal], html.js .post--c2 [data-reveal] { transition-delay: 0.1s; }
 html.js .post--c3 [data-reveal] { transition-delay: 0.18s; }
+/* hover: a imagem escurece 20% (camada preta) junto com o título em vermelho, em dissolve de 0,3 s */
+.post__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--black);
+  opacity: 0;
+  transition: opacity 0.3s cubic-bezier(0.33, 0, 0.2, 1);
+  pointer-events: none;
+}
+.post:hover .post__media::after, .post:focus-visible .post__media::after { opacity: 0.2; }
 .post__text { display: flex; flex-direction: column; gap: calc(8 * var(--u)); margin-top: calc(20 * var(--u)); }
 .post__category { color: var(--gray-500); }
 .post__title {
