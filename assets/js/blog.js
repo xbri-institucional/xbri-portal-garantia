@@ -453,6 +453,45 @@
   })();
 
   /* =========================================================
+     MODELOS EM DESTAQUE — arrastar para os lados (mobile/tablet)
+     No toque a rolagem horizontal é a nativa. Com o mouse, clicar e arrastar move o trilho; ao soltar,
+     o card mais próximo encaixa com a rolagem suave do encaixe (scroll-snap). Um arraste não abre o card.
+     ========================================================= */
+  (() => {
+    const track = document.querySelector('[data-models-scroll], .models__cards');
+    if (!track) return;
+    let down = false;
+    let moved = false;
+    let x0 = 0;
+    let s0 = 0;
+    const end = () => {
+      if (!down) return;
+      down = false;
+      track.classList.remove('is-dragging');
+      // devolve o encaixe: o navegador leva o trilho ao card mais próximo
+      const left = track.scrollLeft;
+      track.scrollLeft = left;
+    };
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || track.scrollWidth <= track.clientWidth + 1) return;
+      down = true;
+      moved = false;
+      x0 = e.clientX;
+      s0 = track.scrollLeft;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - x0;
+      if (!moved && Math.abs(dx) > 4) { moved = true; track.classList.add('is-dragging'); }
+      if (moved) { track.scrollLeft = s0 - dx; e.preventDefault(); }
+    });
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    track.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    track.addEventListener('dragstart', (e) => e.preventDefault());
+  })();
+
+  /* =========================================================
      NEWSLETTER (visual: valida o e-mail e confirma o envio)
      ========================================================= */
   (() => {
