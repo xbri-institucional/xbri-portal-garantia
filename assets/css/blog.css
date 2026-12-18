@@ -291,7 +291,7 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
 /* =========================================================
    MODELOS EM DESTAQUE (letreiro + Card/Featured tire)
    ========================================================= */
-.models { padding: calc(120 * var(--u)) calc(150 * var(--u)); background: var(--red-700); color: var(--white); overflow: hidden; }
+.models { padding: calc(140 * var(--u)) calc(150 * var(--u)); /* Figma 18/12: 140 em cima e embaixo */ background: var(--red-700); color: var(--white); overflow: hidden; }
 .mq { margin: 0 calc(-150 * var(--u)); height: calc(100 * var(--u)); overflow: hidden; }
 .marquee__track { display: flex; width: max-content; will-change: transform; }
 .marquee__set { display: flex; align-items: center; gap: calc(30 * var(--u)); padding-right: calc(30 * var(--u)); flex-shrink: 0; }
@@ -311,7 +311,7 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
   text-transform: uppercase;
   white-space: nowrap;
 }
-.models__cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(50 * var(--u)); margin-top: calc(60 * var(--u)); }
+.models__cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(50 * var(--u)); margin-top: calc(140 * var(--u)); } /* 140 do letreiro aos cards */
 .model {
   position: relative;
   display: flex;
@@ -371,7 +371,7 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
 .model:hover .model__details .model__name, .model:focus-visible .model__details .model__name { transition-delay: 0.12s; }
 .model:hover .model__details .model__summary, .model:focus-visible .model__details .model__summary { transition-delay: 0.2s; }
 .model:focus-visible { outline: none; }
-.models__actions { display: flex; justify-content: center; margin-top: calc(60 * var(--u)); }
+.models__actions { display: flex; justify-content: center; margin-top: 0; } /* botão logo abaixo dos cards, como no Figma */
 /* Button/Core Secondary (contorno) no tema escuro: contorno e texto brancos; hover preenche de branco */
 .btn-core--outline {
   height: calc(40 * var(--u));
@@ -506,11 +506,12 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
   scroll-padding-left: calc(30 * var(--u) + var(--gx));
   padding: 0 calc(30 * var(--u) + var(--gx));
   scrollbar-width: none;
+  margin-top: calc(60 * var(--u));
 }
 .is-mobile .models__cards::-webkit-scrollbar { display: none; }
 .is-mobile .model { flex: 0 0 calc(280 * var(--u)); scroll-snap-align: start; }
 .is-mobile .model__media { height: calc(260 * var(--u)); }
-.is-mobile .models__actions { padding: 0 calc(30 * var(--u) + var(--gx)); }
+.is-mobile .models__actions { padding: 0 calc(30 * var(--u) + var(--gx)); margin-top: calc(60 * var(--u)); }
 .is-mobile .models__actions .btn-core { width: 100%; }
 
 .is-mobile .see { padding: calc(120 * var(--u)) calc(30 * var(--u) + var(--gx)); }
