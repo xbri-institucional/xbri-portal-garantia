@@ -351,11 +351,11 @@ html:not(.is-mobile) .topic.is-active .topic__media::after { background: rgba(0,
   pointer-events: none;
 }
 .model:hover .model__details, .model:focus-visible .model__details { opacity: 1; transform: none; }
-/* parallax do hover: o pneu sobe junto com o bloco, mais devagar e com leve aproximação; os textos do bloco
+/* parallax do hover: o pneu desce, mais devagar que o bloco que sobe; os textos do bloco
    entram em cascata atrás dele. Na saída tudo volta junto, sem atraso. */
 .model__img { transition: transform 2.2s var(--ease-long); will-change: transform; } /* bloco 1,3 s; o pneu sobe mais devagar */
 .model:hover .model__img, .model:focus-visible .model__img {
-  transform: translate3d(0, calc(-24 * var(--u)), 0);
+  transform: translate3d(0, calc(24 * var(--u)), 0); /* o pneu desce enquanto o bloco sobe */
   transition-delay: 0.06s;
 }
 .model__text { transition: opacity 0.5s cubic-bezier(0.33, 0, 0.2, 1); }
