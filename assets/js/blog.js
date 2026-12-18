@@ -1,0 +1,417 @@
+/* =========================================================
+   XBRI · Blog — página inicial (GAR-BLG-01.01_Inicio)
+   Depende de main.js (window.XBRI: escala, Lenis, easings, quadro a quadro).
+   - abertura com o título letra a letra
+   - destaque rotativo: barras com tempo (6 s), troca automática e por clique;
+     com o scroll o quadro prende no meio da tela, cresce até a tela inteira e
+     depois solta, com a imagem subindo num parallax leve
+   - parallax das imagens dos cards
+   - cards em escada (alinhamento assíncrono) que se aproximam com o scroll
+   - títulos que sobem por linha
+   - letreiro horizontal "Modelos em destaque"
+   Cada módulo lê as medidas (read) e depois escreve os estilos (write), quadro a quadro.
+   ========================================================= */
+(() => {
+  'use strict';
+
+  const X = window.XBRI;
+  if (!X) return;
+
+  const root = document.documentElement;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const vw = () => root.clientWidth;
+  const vh = () => window.innerHeight;
+  const u = () => X.unit;
+
+  /* ---------------- sentido do scroll ---------------- */
+  let scrollDir = 1;
+  let lastY = X.scrollY();
+  X.onScroll((y) => {
+    if (y > lastY + 0.5) scrollDir = 1;
+    else if (y < lastY - 0.5) scrollDir = -1;
+    lastY = y;
+  });
+
+  const modules = [];
+
+  /* ---------------- abertura ---------------- */
+  X.onReady(() => {
+    document.querySelectorAll('[data-intro]').forEach((el) => el.classList.add('is-split-in'));
+  });
+
+  /* =========================================================
+     TÍTULOS EM LINHAS: cada palavra sobe dentro de uma máscara; cascata por linha
+     ========================================================= */
+  (() => {
+    const els = [...document.querySelectorAll('[data-lines]')];
+    els.forEach((el) => {
+      const text = el.textContent.trim().replace(/\s+/g, ' ');
+      el.setAttribute('aria-label', text);
+      el.textContent = '';
+      text.split(' ').forEach((w, i, arr) => {
+        const mask = document.createElement('span');
+        mask.className = 'lines__word';
+        mask.setAttribute('aria-hidden', 'true');
+        const inner = document.createElement('span');
+        inner.className = 'lines__inner';
+        inner.textContent = w;
+        mask.appendChild(inner);
+        el.appendChild(mask);
+        if (i < arr.length - 1) el.appendChild(document.createTextNode(' '));
+      });
+    });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const el = e.target;
+        let line = -1;
+        let top = null;
+        el.querySelectorAll('.lines__word').forEach((w) => {
+          if (top === null || Math.abs(w.offsetTop - top) > 2) { top = w.offsetTop; line += 1; }
+          w.firstChild.style.transitionDelay = (0.2 + line * 0.1).toFixed(2) + 's';
+        });
+        el.classList.add('is-in');
+        io.unobserve(el);
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    els.forEach((el) => io.observe(el));
+  })();
+
+  /* =========================================================
+     DESTAQUE ROTATIVO — barras, troca automática e por clique
+     A barra ativa enche em vermelho (primary-hover) em 6 s; ao completar, passa para o próximo
+     destaque. Clicar numa barra mostra aquele destaque e reinicia o tempo.
+     ========================================================= */
+  (() => {
+    const hl = document.querySelector('[data-hl]');
+    if (!hl) return;
+    const TIME = 6000;
+    const imgs = [...hl.querySelectorAll('[data-hl-img]')];
+    const slides = [...hl.querySelectorAll('[data-hl-slide]')];
+    const bars = [...hl.querySelectorAll('[data-hl-bar]')];
+    if (!slides.length) return;
+    hl.style.setProperty('--hl-time', `${TIME / 1000}s`);
+    let current = 0;
+    let timer = 0;
+    let started = false;
+    let inView = true;
+    let paused = false; // fora da tela ou aba escondida: o tempo para e recomeça na volta
+
+    const restartBar = (i) => {
+      bars.forEach((b, k) => {
+        b.classList.remove('is-active');
+        b.setAttribute('aria-current', k === i ? 'true' : 'false');
+      });
+      void bars[i].offsetWidth; // recomeça a transição da barra
+      bars[i].classList.add('is-active');
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      if (paused || X.reduceMotion) return;
+      timer = setTimeout(() => show((current + 1) % slides.length), TIME);
+    };
+    const show = (i) => {
+      if (i !== current) {
+        imgs.forEach((im, k) => im.classList.toggle('is-active', k === i));
+        slides.forEach((s, k) => {
+          const on = k === i;
+          s.classList.toggle('is-active', on);
+          s.classList.toggle('is-split-in', on);
+          s.setAttribute('aria-hidden', on ? 'false' : 'true');
+          s.tabIndex = on ? 0 : -1;
+        });
+        current = i;
+      }
+      restartBar(i);
+      schedule();
+    };
+    bars.forEach((b, i) => b.addEventListener('click', () => { if (started) show(i); }));
+
+    const setPaused = (p) => {
+      if (p === paused) return;
+      paused = p;
+      if (!started) return;
+      if (paused) {
+        clearTimeout(timer);
+        bars.forEach((b) => b.classList.remove('is-active'));
+      } else {
+        restartBar(current);
+        schedule();
+      }
+    };
+    new IntersectionObserver((entries) => {
+      inView = entries[0].isIntersecting;
+      setPaused(!inView || document.hidden);
+    }, { threshold: 0.2 }).observe(hl);
+    document.addEventListener('visibilitychange', () => setPaused(!inView || document.hidden));
+
+    X.onReady(() => {
+      started = true;
+      slides[0].classList.add('is-split-in');
+      if (X.reduceMotion) { bars[0].classList.add('is-active'); return; }
+      if (!paused) { restartBar(0); schedule(); }
+    });
+  })();
+
+  /* =========================================================
+     DESTAQUE ROTATIVO — crescimento com o scroll
+     1. aproximação: o quadro (1340 × 670 no desktop, 330 × 550 no mobile) sobe com a página e a
+        imagem anda um pouco mais devagar dentro dele;
+     2. com o quadro no meio da tela, o palco prende e o recorte da imagem cresce até a tela inteira
+        (curva suave); o texto e as barras acompanham a base do quadro;
+     3. a tela inteira segura um instante e o palco solta: a imagem sobe com a página, num parallax
+        leve (anda 18% mais devagar), e os cards seguintes entram por cima dela.
+     ========================================================= */
+  (() => {
+    const hl = document.querySelector('[data-hl]');
+    if (!hl) return;
+    const track = hl.querySelector('[data-hl-track]');
+    const stage = hl.querySelector('[data-hl-stage]');
+    const frame = hl.querySelector('[data-hl-frame]');
+    const layer = hl.querySelector('[data-hl-layer]');
+    const media = hl.querySelector('[data-hl-media]');
+    const ui = hl.querySelector('[data-hl-ui]');
+    const content = ui.querySelector('.hl__content');
+    const GROW = 0.85; // rolagem do crescimento (fração da altura da tela)
+    const HOLD = 0.3; // rolagem com a tela inteira parada antes de soltar
+    const APPROACH = 0.1; // parallax da imagem na aproximação
+    const RELEASE = 0.18; // parallax da imagem ao soltar
+    const curve = X.ease.cubicInOut;
+    const m = { T: 0, H: 0, W: 0, bx: 0, bw: 0, bh: 0, G: 1, D: 0, pad: 117, padNow: 117 };
+    let tr = 0;
+    let visible = true;
+    let last = '';
+
+    modules.push({
+      measure() {
+        m.H = vh();
+        m.W = vw();
+        m.bx = frame.offsetLeft;
+        m.bw = frame.offsetWidth;
+        m.bh = frame.offsetHeight;
+        m.T = Math.max(0, (m.H - m.bh) / 2);
+        const still = X.reduceMotion;
+        m.G = still ? 0 : GROW * m.H;
+        m.D = still ? 0 : m.G + HOLD * m.H;
+        m.pad = parseFloat(getComputedStyle(content).left) || 0;
+        track.style.height = `${(m.bh + m.D).toFixed(1)}px`;
+        stage.style.top = `${m.T.toFixed(1)}px`;
+        layer.style.top = `${(-m.T).toFixed(1)}px`;
+        layer.style.height = `${m.H}px`;
+        // a imagem em tela inteira passa da base do palco: o espaço abaixo segura a sobra
+        hl.style.paddingBottom = still ? '' : `${m.T.toFixed(1)}px`;
+        last = '';
+      },
+      read() {
+        const r = track.getBoundingClientRect();
+        tr = r.top;
+        visible = r.bottom + m.T + m.H > 0 && r.top - m.T < m.H;
+      },
+      write() {
+        if (!visible) return;
+        const { T, H, W, bx, bw, bh, G, D } = m;
+        // 0 → 1 enquanto o palco está preso no meio da tela
+        const g = G ? curve(clamp((T - tr) / G)) : 0;
+        const right = W - bx - bw;
+        const bottom = H - T - bh;
+        const ct = T * (1 - g);
+        const cr = right * (1 - g);
+        const cb = bottom * (1 - g);
+        const cl = bx * (1 - g);
+        // parallax da imagem: mais devagar que o quadro na aproximação e ao soltar
+        let y = 0;
+        if (tr > T) y = -(tr - T) * APPROACH;
+        else if (tr < T - D) y = (T - D - tr) * RELEASE;
+        const key = `${g.toFixed(4)}|${y.toFixed(1)}`;
+        if (key === last) return;
+        last = key;
+        layer.style.clipPath = `inset(${ct.toFixed(2)}px ${cr.toFixed(2)}px ${cb.toFixed(2)}px ${cl.toFixed(2)}px)`;
+        media.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+        // o texto e as barras ficam na base do recorte; na horizontal, o texto não sai do lugar
+        ui.style.left = `${cl.toFixed(2)}px`;
+        ui.style.width = `${(W - cl - cr).toFixed(2)}px`;
+        ui.style.top = `${(ct - T).toFixed(2)}px`;
+        ui.style.height = `${(H - ct - cb).toFixed(2)}px`;
+        content.style.left = `${(m.pad + bx - cl).toFixed(2)}px`;
+        content.style.right = `${(m.pad + right - cr).toFixed(2)}px`;
+      },
+    });
+  })();
+
+  /* =========================================================
+     PARALLAX DAS IMAGENS (mesma regra da página UNICEF)
+     deslocamento = A × altura × (2p − 1), p de 0 (entra por baixo) a 1 (sai por cima)
+     ========================================================= */
+  (() => {
+    const items = [...document.querySelectorAll('[data-parallax]')].map((el) => {
+      const img = el.querySelector('img');
+      return img ? { el, img, A: parseFloat(el.dataset.parallax) || 0, pt: 0, pb: 0, top: 0, h: 0 } : null;
+    }).filter(Boolean);
+    if (!items.length) return;
+    modules.push({
+      measure() {
+        items.forEach((it) => {
+          const cs = getComputedStyle(it.img);
+          it.pt = parseFloat(cs.getPropertyValue('--pt')) || 0;
+          it.pb = parseFloat(cs.getPropertyValue('--pb')) || 0;
+          it.img.style.transformOrigin = `50% ${(((it.pt + 0.5) / (1 + it.pt + it.pb)) * 100).toFixed(3)}%`;
+        });
+      },
+      read() {
+        items.forEach((it) => { const r = it.el.getBoundingClientRect(); it.top = r.top; it.h = r.height; });
+      },
+      write() {
+        const H = vh();
+        items.forEach((it) => {
+          if (it.top > H + 40 || it.top + it.h < -40 || !it.h) return;
+          const A = it.A || (it.h / u() < 300 ? 0.12 : 0.2);
+          const p = clamp((H - it.top) / (H + it.h));
+          const ty = A * it.h * (2 * p - 1);
+          const e = it.h < H ? (A * (H - it.h)) / (H + it.h) : 0;
+          const s = Math.max(1, (e + 0.5) / (it.pt + 0.5), (e + 0.5) / (it.pb + 0.5));
+          it.img.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
+        });
+      },
+    });
+  })();
+
+  /* =========================================================
+     LETREIRO HORIZONTAL (mesma regra da página UNICEF)
+     ========================================================= */
+  (() => {
+    const els = [...document.querySelectorAll('[data-marquee]')];
+    if (!els.length) return;
+    const rows = els.map((el) => {
+      const track = el.querySelector('[data-marquee-track]');
+      const set = el.querySelector('[data-marquee-set]');
+      return {
+        el, track, set,
+        sign: parseFloat(el.dataset.marqueeDir || '1'),
+        start: 0,
+        startD: parseFloat(el.dataset.marqueeStart || '0'),
+        startM: parseFloat(el.dataset.marqueeStartM || el.dataset.marqueeStart || '0'),
+        seconds: parseFloat(el.dataset.marqueeSeconds || '25'),
+        shift: parseFloat(el.dataset.marqueeShift || '0.15'),
+        tau: parseFloat(el.dataset.marqueeEase || '0.12'),
+        dir: 1, pos: 0, setW: 1, top: 0, h: 0, visible: false,
+      };
+    });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { const r = rows.find((x) => x.el === e.target); if (r) r.visible = e.isIntersecting; });
+    }, { rootMargin: '10% 0px' });
+    rows.forEach((r) => io.observe(r.el));
+    let dt = 0;
+    X.onFrame((d) => { dt = d; });
+    modules.push({
+      measure() {
+        rows.forEach((r) => {
+          r.start = X.mobile ? r.startM : r.startD;
+          r.track.querySelectorAll('[data-marquee-clone]').forEach((c) => c.remove());
+          r.setW = Math.max(1, r.set.getBoundingClientRect().width);
+          const need = vw() - r.start * u() + r.setW + r.shift * vw();
+          const copies = Math.max(2, Math.ceil(need / r.setW) + 1);
+          for (let i = 1; i < copies; i += 1) {
+            const c = r.set.cloneNode(true);
+            c.setAttribute('data-marquee-clone', '');
+            c.removeAttribute('data-marquee-set');
+            c.setAttribute('aria-hidden', 'true');
+            r.track.appendChild(c);
+          }
+          r.pos = -((((-r.pos) % r.setW) + r.setW) % r.setW);
+        });
+      },
+      read() {
+        rows.forEach((r) => { if (r.visible) { const b = r.el.getBoundingClientRect(); r.top = b.top; r.h = b.height; } });
+      },
+      write() {
+        const W = vw();
+        const H = vh();
+        const k = X.reduceMotion ? 0 : 1;
+        rows.forEach((r) => {
+          if (!r.visible) return;
+          r.dir += (scrollDir - r.dir) * (1 - Math.exp(-dt / r.tau));
+          r.pos -= r.sign * r.dir * (W / r.seconds) * dt * k;
+          if (r.pos <= -r.setW) r.pos += r.setW;
+          else if (r.pos > 0) r.pos -= r.setW;
+          const p = clamp((H - r.top) / (H + r.h));
+          const shift = r.sign * (0.5 - p) * r.shift * W * k;
+          r.track.style.transform = `translate3d(${(r.start * u() + r.pos + shift).toFixed(2)}px, 0, 0)`;
+        });
+      },
+    });
+  })();
+
+  /* =========================================================
+     ESCADA (alinhamento assíncrono): o card mais baixo sobe um pouco mais rápido que o vizinho
+     enquanto a linha atravessa a tela e os dois se aproximam sem chegar a alinhar.
+     No mobile os cards ficam empilhados, sem escada.
+     ========================================================= */
+  (() => {
+    const APPROACH = 0.75;
+    const groups = [...document.querySelectorAll('[data-stairs]')].map((g) => ({
+      g,
+      items: [...g.querySelectorAll('[data-stair]')].map((el) => ({ el, off: parseFloat(el.dataset.stair) || 0 })),
+      top: 0, h: 0, flat: false,
+    }));
+    if (!groups.length) return;
+    modules.push({
+      read() { groups.forEach((gr) => { const r = gr.g.getBoundingClientRect(); gr.top = r.top; gr.h = r.height; }); },
+      write() {
+        const H = vh();
+        groups.forEach((gr) => {
+          if (X.mobile || X.reduceMotion) {
+            if (!gr.flat) { gr.items.forEach((i) => { i.el.style.transform = ''; }); gr.flat = true; }
+            return;
+          }
+          gr.flat = false;
+          if (gr.top > H + 40 || gr.top + gr.h < -40) return;
+          const max = Math.max(...gr.items.map((i) => i.off));
+          const p = clamp((H - gr.top) / (H + gr.h));
+                    gr.items.forEach((i) => {
+            i.el.style.transform = `translate3d(0, ${((max - i.off) * u() * APPROACH * p).toFixed(2)}px, 0)`;
+          });
+        });
+      },
+    });
+  })();
+
+  /* =========================================================
+     NEWSLETTER (visual: valida o e-mail e confirma o envio)
+     ========================================================= */
+  (() => {
+    const form = document.querySelector('[data-newsletter]');
+    if (!form) return;
+    const input = form.querySelector('input');
+    const field = form.querySelector('.field');
+    const msg = form.querySelector('.newsletter__msg');
+    const ok = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+    input.addEventListener('input', () => { field.classList.remove('is-error'); msg.classList.remove('is-error'); msg.textContent = ''; });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = input.value.trim();
+      if (!ok(v)) {
+        field.classList.add('is-error');
+        msg.classList.add('is-error');
+        msg.textContent = 'Insira um e-mail válido.';
+        input.focus();
+        return;
+      }
+      msg.textContent = 'Inscrição recebida. Em breve as novidades chegam ao seu e-mail.';
+      form.reset();
+    });
+  })();
+
+  /* ---------------- ciclo ---------------- */
+  const measureAll = () => modules.forEach((mod) => mod.measure && mod.measure());
+  const tick = () => {
+    modules.forEach((mod) => mod.read && mod.read());
+    modules.forEach((mod) => mod.write && mod.write());
+  };
+  measureAll();
+  X.onFrame(tick);
+  let rz = 0;
+  X.onResize(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(measureAll); });
+  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  fontsReady.then(measureAll);
+  window.addEventListener('load', measureAll);
+})();

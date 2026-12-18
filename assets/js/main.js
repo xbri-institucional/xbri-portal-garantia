@@ -208,6 +208,15 @@
     if (p && p.catch) p.catch(() => {});
   });
 
+  // páginas já publicadas: os itens do menu apontam para elas (o HTML das páginas protegidas não precisa ser refeito)
+  const PAGE_LINKS = { Blog: 'blog/' };
+  document.querySelectorAll('.menu__link').forEach((a) => {
+    const path = PAGE_LINKS[a.textContent.trim()];
+    if (!path || a.getAttribute('href') !== '#') return;
+    a.setAttribute('href', SITE_ROOT + path);
+    if (location.pathname.replace(/\/index\.html$/, '/').endsWith('/' + path)) a.setAttribute('aria-current', 'page');
+  });
+
   // links internos ainda não existem: evita salto para o topo
   document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
 
