@@ -386,44 +386,66 @@
   /* =========================================================
      ESCADA (alinhamento assíncrono), mesma lógica dos números da UNICEF
      ("Compromisso de longo prazo com a infância"): enquanto a linha atravessa a tela, cada card sobe
-     num ritmo próprio. O primeiro da linha fica mais para trás, o do meio um pouco menos e o último
-     acompanha a página, como os degraus 0 / 200 / 400 da UNICEF (150 de diferença entre vizinhos ao
-     sair por cima; aqui 125, pela proximidade entre as linhas). Vale para os 7 primeiros posts depois do destaque (linhas de 2, 2 e 3 cards).
+     num ritmo próprio, como os degraus 0 / 200 / 400 da UNICEF (150 de diferença entre vizinhos ao sair
+     por cima; aqui 125, pela proximidade entre as linhas). Vale para os 7 primeiros posts depois do
+     destaque (linhas de 2, 2 e 3 cards).
+     - Linhas de 2: o primeiro card fica para trás e o segundo acompanha a página.
+     - Linha de 3: ritmo invertido. "Tipos de pneu" fica mais para trás, "Quantos km dura um pneu?" no meio
+       e "Pneus novos" acompanha a página.
+     - Para o título "Explore por assunto" não chegar perto do card do meio (o mais alto), tudo o que vem
+       depois dos posts acompanha o deslocamento desse card: a distância até o título fica fixa no scroll.
+       O espaço extra no fim da página (igual ao deslocamento máximo) mantém o rodapé inteiro visível.
      No mobile os cards ficam empilhados, sem escada.
      ========================================================= */
   (() => {
-    const STEP = 125; // diferença de percurso entre cards vizinhos (UNICEF: 150); um pouco menor para os cards não encostarem na linha seguinte
-    const groups = [...document.querySelectorAll('[data-stairs]')].map((g) => ({
-      g,
-      items: [...g.querySelectorAll('[data-stair]')].map((el) => ({ el })),
-      // fileira de 3: ritmo invertido (o último card fica mais para trás e o primeiro adianta). O card do meio,
-      // o mais alto e o mais perto do título "Explore por assunto", é a âncora e não sai do lugar: assim a
-      // distância até o título se mantém no scroll; os outros dois andam em relação a ele (a escada é a mesma).
-      reverse: g.classList.contains('posts__row--c'),
-      anchor: g.classList.contains('posts__row--c') ? 1 : -1,
-      // na fileira de 3 o degrau é menor (75): o primeiro card adianta e não pode encostar na fileira de cima
-      step: g.classList.contains('posts__row--c') ? 75 : STEP,
-      top: 0, h: 0, flat: false,
-    }));
+    const STEP = 125; // diferença de percurso entre cards vizinhos (UNICEF: 150)
+    const groups = [...document.querySelectorAll('[data-stairs]')].map((g) => {
+      const last = g.classList.contains('posts__row--c');
+      return {
+        g,
+        items: [...g.querySelectorAll('[data-stair]')].map((el) => ({ el })),
+        reverse: last,
+        follow: last ? 1 : -1, // índice do card que o restante da página acompanha
+        top: 0, h: 0, flat: false,
+      };
+    });
     if (!groups.length) return;
+    const followers = [...document.querySelectorAll('.topics, .models, .see, .latest, .newsletter, .footer')];
+    const off = () => X.mobile || X.reduceMotion;
+    let lastFollow = '';
     modules.push({
+      measure() {
+        const lead = groups.find((gr) => gr.follow >= 0);
+        const n = lead ? lead.items.length : 0;
+        const maxFollow = lead ? (lead.reverse ? lead.follow : n - 1 - lead.follow) * STEP * u() : 0;
+        document.body.style.paddingBottom = off() || !lead ? '' : `${maxFollow.toFixed(1)}px`;
+        lastFollow = '';
+      },
       read() { groups.forEach((gr) => { const r = gr.g.getBoundingClientRect(); gr.top = r.top; gr.h = r.height; }); },
       write() {
         const H = vh();
         groups.forEach((gr) => {
-          if (X.mobile || X.reduceMotion) {
-            if (!gr.flat) { gr.items.forEach((i) => { i.el.style.transform = ''; }); gr.flat = true; }
+          if (off()) {
+            if (!gr.flat) {
+              gr.items.forEach((i) => { i.el.style.transform = ''; });
+              if (gr.follow >= 0) followers.forEach((f) => { f.style.transform = ''; });
+              lastFollow = '';
+              gr.flat = true;
+            }
             return;
           }
           gr.flat = false;
-          if (gr.top > H + 40 || gr.top + gr.h < -40) return;
           // linear com o scroll, de quando a linha entra pela base até sair pelo topo
           const p = clamp((H - gr.top) / (H + gr.h));
           const n = gr.items.length;
+          const lagOf = (k) => (gr.reverse ? k : n - 1 - k) * STEP * u() * p;
+          if (gr.follow >= 0) {
+            const v = `translate3d(0, ${lagOf(gr.follow).toFixed(2)}px, 0)`;
+            if (v !== lastFollow) { followers.forEach((f) => { f.style.transform = v; }); lastFollow = v; }
+          }
+          if (gr.top > H + 40 || gr.top + gr.h < -40) return;
           gr.items.forEach((i, k) => {
-            const lagOf = (j) => (gr.reverse ? j : n - 1 - j);
-            const lag = lagOf(k) - (gr.anchor >= 0 ? lagOf(gr.anchor) : 0);
-            i.el.style.transform = `translate3d(0, ${(lag * gr.step * u() * p).toFixed(2)}px, 0)`;
+            i.el.style.transform = `translate3d(0, ${lagOf(k).toFixed(2)}px, 0)`;
           });
         });
       },
