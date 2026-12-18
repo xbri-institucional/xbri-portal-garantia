@@ -396,8 +396,13 @@
     const groups = [...document.querySelectorAll('[data-stairs]')].map((g) => ({
       g,
       items: [...g.querySelectorAll('[data-stair]')].map((el) => ({ el })),
-      // fileira de 3: ritmo invertido (o último card fica mais para trás e o primeiro acompanha a página)
+      // fileira de 3: ritmo invertido (o último card fica mais para trás e o primeiro adianta). O card do meio,
+      // o mais alto e o mais perto do título "Explore por assunto", é a âncora e não sai do lugar: assim a
+      // distância até o título se mantém no scroll; os outros dois andam em relação a ele (a escada é a mesma).
       reverse: g.classList.contains('posts__row--c'),
+      anchor: g.classList.contains('posts__row--c') ? 1 : -1,
+      // na fileira de 3 o degrau é menor (75): o primeiro card adianta e não pode encostar na fileira de cima
+      step: g.classList.contains('posts__row--c') ? 75 : STEP,
       top: 0, h: 0, flat: false,
     }));
     if (!groups.length) return;
@@ -416,8 +421,9 @@
           const p = clamp((H - gr.top) / (H + gr.h));
           const n = gr.items.length;
           gr.items.forEach((i, k) => {
-            const lag = gr.reverse ? k : n - 1 - k;
-            i.el.style.transform = `translate3d(0, ${(lag * STEP * u() * p).toFixed(2)}px, 0)`;
+            const lagOf = (j) => (gr.reverse ? j : n - 1 - j);
+            const lag = lagOf(k) - (gr.anchor >= 0 ? lagOf(gr.anchor) : 0);
+            i.el.style.transform = `translate3d(0, ${(lag * gr.step * u() * p).toFixed(2)}px, 0)`;
           });
         });
       },
