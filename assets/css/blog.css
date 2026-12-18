@@ -543,3 +543,10 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
 /* arrastar com o mouse no trilho dos modelos (blog.js) */
 .models__cards.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
 .models__cards.is-dragging .model { pointer-events: none; }
+
+/* Mobile: os cards de Modelos em destaque já ficam ativos (Card/Featured tire em State=Hover no Figma mobile):
+   bloco escuro com nome e resumo sempre visível, 29 abaixo da base do card; pneu parado; sem animação de toque */
+.is-mobile .model .model__details,
+.is-mobile .model .model__details > * { opacity: 1; transform: none; transition: none; }
+.is-mobile .model .model__text { opacity: 0; transition: none; }
+.is-mobile .model .model__img { transform: none; transition: none; }
