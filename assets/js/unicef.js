@@ -191,6 +191,7 @@
      a mesma imagem do banner). Com o palco fixo, a palavra amplia a partir da haste do "i"
      (curva lenta no início e rápida no fim) até o banner ocupar a tela; os textos do banner
      sobem no fim do zoom. A foto segue num zoom out leve até o palco soltar, sem pausa parada.
+     O zoom começa quando a palavra está centralizada na vertical da tela.
      ========================================================= */
   (() => {
     const zoom = document.querySelector('[data-zoom]');
@@ -214,7 +215,7 @@
     base.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
     probe.insertBefore(base, probe.firstChild);
 
-    const m = { cx: 0, cy: 0, sMax: 40, len: 1 };
+    const m = { cx: 0, cy: 0, sMax: 40, len: 1, off: 0 };
     const st = { p: 0, top: 0, bottom: 0, textIn: false, s: -1 };
 
     const measure = () => {
@@ -255,6 +256,12 @@
       const H = vh(); // área visível do palco (o respiro de baixo só aparece depois que ele solta)
       m.sMax = 1.06 * Math.max(2 * Math.max(m.cx, W - m.cx) / stem, 2 * Math.max(m.cy, H - m.cy) / (xh * 0.9));
       m.len = Math.max(1, zoom.offsetHeight - sticky.offsetHeight);
+      // o zoom começa quando o meio da palavra (altura das minúsculas) chega ao meio da tela:
+      // se a palavra ainda está abaixo do meio quando o palco prende, o palco prende mais acima (top negativo);
+      // se já passou do meio, o zoom começa um pouco antes de o palco prender
+      // (sem subir mais do que o respiro de baixo do palco, para ele continuar cobrindo a tela)
+      m.off = Math.max(H / 2 - m.cy, H - sticky.offsetHeight);
+      sticky.style.top = `${Math.min(0, m.off).toFixed(2)}px`;
       st.s = -1;
     };
 
@@ -271,7 +278,7 @@
         const r = zoom.getBoundingClientRect();
         st.top = r.top;
         st.bottom = r.bottom;
-        st.p = clamp(-r.top / m.len);
+        st.p = clamp((m.off - r.top) / m.len);
       },
       write() {
         if (st.bottom < -10 || st.top > vh() + 10) return;
