@@ -418,10 +418,10 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
 .newsletter__form { display: flex; flex-direction: column; align-items: flex-end; gap: calc(10 * var(--u)); }
 .field { position: relative; display: block; width: 100%; height: calc(55 * var(--u)); }
 /* Campo de e-mail com rótulo flutuante (mesma lógica do Input/Textarea do Figma e dos campos do Material, do Google):
-   vazio e sem foco, o rótulo fica grande no meio do campo (14/24, Body Copy/03); ao clicar, ele sobe para o topo e
-   diminui ao mesmo tempo para 12 (Body Copy/04, y 7), o contorno passa a #c3d4ee e o cursor de texto pisca no
-   início do valor (y 23); com texto, o rótulo continua pequeno no topo. Subida e redução no mesmo movimento
-   (transform: translate + scale a partir do canto esquerdo), 0,3 s ease-out como o Smart Animate do protótipo. */
+   vazio e sem foco, o rótulo fica no meio do campo em 12/22 (Body Copy/04, caixa alta, y 18, Input/Text Default);
+   ao clicar, ele sobe para o topo (y 7, Input/Text Focus) no mesmo tamanho, o contorno passa a #c3d4ee e o cursor
+   de texto pisca no início do valor (y 23); com texto, o rótulo continua no topo. 0,3 s ease-out como o Smart
+   Animate do protótipo. (Até 19/12 o rótulo vazio era 14/24 e diminuía para 12 no foco.) */
 .field__input {
   width: 100%;
   height: 100%;
@@ -444,9 +444,9 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
 .field__label {
   position: absolute;
   left: calc(16 * var(--u));
-  top: calc(15.5 * var(--u)); /* centrado no campo de 55 */
-  font-size: calc(14 * var(--tu)); /* Body Copy/03, caixa alta */
-  line-height: calc(24 * var(--tu));
+  top: calc(18 * var(--u)); /* Input/Text Default: y 18 */
+  font-size: calc(12 * var(--tu)); /* Body Copy/04, caixa alta */
+  line-height: calc(22 * var(--tu));
   transform-origin: 0 0;
   white-space: nowrap;
   text-transform: uppercase;
@@ -456,7 +456,7 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
   transition: transform 0.3s ease-out;
 }
 .field__input:focus + .field__label,
-.field__input:not(:placeholder-shown) + .field__label { transform: translate3d(0, calc(-7.8 * var(--u)), 0) scale(0.857); } /* 14 → 12, topo em y 7 */
+.field__input:not(:placeholder-shown) + .field__label { transform: translate3d(0, calc(-11 * var(--u)), 0); } /* topo em y 7 (Input/Text Focus) */
 .newsletter__msg { align-self: flex-start; font-size: calc(12 * var(--tu)); line-height: calc(22 * var(--tu)); color: var(--gray-500); min-height: 0; }
 .newsletter__msg:empty { display: none; }
 .newsletter__msg.is-error { color: #c94701; }

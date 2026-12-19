@@ -79,7 +79,7 @@
   width: calc(992 * var(--u));
   display: flex;
   flex-direction: column;
-  gap: calc(40 * var(--u));
+  gap: calc(60 * var(--u)); /* Figma 19/12: 60 entre as seções (antes 40) */
 }
 .doc__opening { display: flex; flex-direction: column; gap: calc(20 * var(--u)); }
 .doc__lead {
