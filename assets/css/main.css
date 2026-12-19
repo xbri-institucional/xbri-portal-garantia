@@ -699,6 +699,13 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
 .is-mobile .br-mobile { display: inline; }
 html.is-mobile { --tu: var(--u); --tm: var(--u); --tl: var(--u); } /* no mobile o grid de 390 já tem os tamanhos de leitura */
 .is-mobile body { min-width: 0; }
+/* sem rolagem lateral no celular: o iOS ignora o overflow-x do body levado à janela e deixa arrastar
+   para o lado qualquer coisa que passe da largura. A janela fica presa no html e o body recorta (clip,
+   que não vira área de rolagem e mantém o sticky do destaque do blog e dos palcos da UNICEF). */
+@supports (overflow: clip) {
+  html.is-mobile { overflow-x: hidden; }
+  html.is-mobile body { overflow-x: clip; }
+}
 
 /* nav: logo à esquerda (100 × 18,248) e botão menu à direita, 64 de altura; idiomas vão para o menu */
 .is-mobile .nav {

@@ -218,7 +218,10 @@
   });
 
   // links internos ainda não existem: evita salto para o topo
-  document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  // (confere o href na hora do clique: links que ganham destino depois, como o banner do Manual, seguem normalmente)
+  document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    if (a.getAttribute('href') === '#') e.preventDefault();
+  }));
 
   // idioma (visual)
   // (o seletor aparece na nav no desktop e dentro do menu no mobile: os dois ficam sincronizados)
@@ -459,6 +462,8 @@
       link.href = MANUAL_PDF;
       link.target = '_blank';
       link.rel = 'noopener';
+      link.removeAttribute('download');
+      link.setAttribute('aria-label', 'Manual de Uso e Garantia (PDF, abre em nova aba)');
       return;
     }
     const openPdf = () => window.open(MANUAL_PDF, '_blank', 'noopener');
