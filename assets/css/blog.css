@@ -141,7 +141,7 @@ html.js .is-ready .intro__label { opacity: 1; transform: none; }
   position: relative;
   display: flex;
   align-items: center;
-  width: calc(60 * var(--u));
+  width: calc(100 * var(--u)); /* Figma 18/12: barras do Nav/Slider Desktop com 100 */
   height: calc(24 * var(--u));
   padding: 0;
   border: 0;

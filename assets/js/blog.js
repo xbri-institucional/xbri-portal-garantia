@@ -120,6 +120,8 @@
      DESTAQUE ROTATIVO — barras, troca automática e por clique
      A barra ativa enche em vermelho (primary-hover) em 6 s; ao completar, passa para o próximo
      destaque. Clicar numa barra mostra aquele destaque e reinicia o tempo.
+     Desktop: com o mouse sobre as barras (Nav/Slider) o destaque pausa para leitura; ao tirar o
+     mouse, a barra continua de onde parou e passa para o próximo no tempo que faltava.
      ========================================================= */
   (() => {
     const hl = document.querySelector('[data-hl]');
@@ -135,9 +137,15 @@
     let started = false;
     let inView = true;
     let paused = false; // fora da tela ou aba escondida: o tempo para e recomeça na volta
+    let hold = false; // mouse sobre as barras (desktop): o tempo congela e continua ao sair
+    let remaining = TIME;
+    const progressOf = (i) => bars[i].querySelector('.hl__progress');
 
     const restartBar = (i) => {
+      remaining = TIME;
       bars.forEach((b, k) => {
+        const p = b.querySelector('.hl__progress');
+        if (p) { p.style.transition = ''; p.style.transform = ''; }
         b.classList.remove('is-active');
         b.setAttribute('aria-current', k === i ? 'true' : 'false');
       });
@@ -146,9 +154,30 @@
     };
     const schedule = () => {
       clearTimeout(timer);
-      if (paused || X.reduceMotion) return;
-      timer = setTimeout(() => show((current + 1) % slides.length), TIME);
+      if (paused || hold || X.reduceMotion) return;
+      timer = setTimeout(() => show((current + 1) % slides.length), remaining);
     };
+    // congela a barra ativa onde ela está e guarda o tempo que falta
+    const freeze = () => {
+      clearTimeout(timer);
+      const p = progressOf(current);
+      if (!p) return;
+      const v = Math.min(1, Math.max(0, new DOMMatrixReadOnly(getComputedStyle(p).transform).a || 0));
+      p.style.transition = 'none';
+      p.style.transform = `scaleX(${v})`;
+      remaining = Math.max(0, TIME * (1 - v));
+    };
+    // a barra volta a encher do ponto em que parou, no tempo restante
+    const resume = () => {
+      const p = progressOf(current);
+      if (p) {
+        void p.offsetWidth;
+        p.style.transition = `transform ${remaining}ms linear`;
+        p.style.transform = 'scaleX(1)';
+      }
+      schedule();
+    };
+    const run = () => { if (hold) freeze(); else schedule(); };
     const show = (i) => {
       if (i !== current) {
         imgs.forEach((im, k) => im.classList.toggle('is-active', k === i));
@@ -162,9 +191,23 @@
         current = i;
       }
       restartBar(i);
-      schedule();
+      run();
     };
     bars.forEach((b, i) => b.addEventListener('click', () => { if (started) show(i); }));
+
+    const nav = hl.querySelector('.hl__nav');
+    if (nav && !X.reduceMotion) {
+      nav.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse' || X.mobile) return;
+        hold = true;
+        if (started && !paused) freeze();
+      });
+      nav.addEventListener('pointerleave', (e) => {
+        if (!hold) return;
+        hold = false;
+        if (started && !paused) resume();
+      });
+    }
 
     const setPaused = (p) => {
       if (p === paused) return;
@@ -175,7 +218,7 @@
         bars.forEach((b) => b.classList.remove('is-active'));
       } else {
         restartBar(current);
-        schedule();
+        run();
       }
     };
     new IntersectionObserver((entries) => {
@@ -188,7 +231,7 @@
       started = true;
       slides[0].classList.add('is-split-in');
       if (X.reduceMotion) { bars[0].classList.add('is-active'); return; }
-      if (!paused) { restartBar(0); schedule(); }
+      if (!paused) { restartBar(0); run(); }
     });
   })();
 
