@@ -194,7 +194,7 @@
 
   /* =========================================================
      DESTAQUE ROTATIVO — crescimento com o scroll
-     1. aproximação: o quadro (1340 × 670 no desktop, 330 × 550 no mobile) sobe com a página e a
+     1. aproximação: o quadro (1460 × 670 no desktop, 330 × 550 no mobile) sobe com a página e a
         imagem anda um pouco mais devagar dentro dele;
      2. com o quadro no meio da tela, o palco prende e o recorte da imagem cresce até a tela inteira
         (curva suave); o texto e as barras acompanham a base do quadro;

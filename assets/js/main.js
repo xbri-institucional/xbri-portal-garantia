@@ -449,6 +449,27 @@
   // entra depois da abertura da página (o título do header já em cena)
   const scheduleCookie = () => setTimeout(cookieBanner, reduceMotion ? 0 : 900);
 
+  /* ---------------- Banner do Manual de Uso e Garantia: abre o PDF em nova aba ---------------- */
+  // caminho a partir do próprio main.js, para funcionar na home e nas páginas internas (menu)
+  const mainSrc = [...document.scripts].map((s) => s.src).find((src) => /assets\/js\/main\.js/.test(src)) || location.href;
+  const MANUAL_PDF = new URL('../docs/Manual-de-Uso-e-Garantia-XBRI-VR02.pdf', mainSrc).href;
+  document.querySelectorAll('.card-manual').forEach((card) => {
+    const link = card.closest('a');
+    if (link) {
+      link.href = MANUAL_PDF;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      return;
+    }
+    const openPdf = () => window.open(MANUAL_PDF, '_blank', 'noopener');
+    card.setAttribute('role', 'link');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', 'Manual de Uso e Garantia (PDF, abre em nova aba)');
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', openPdf);
+    card.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); openPdf(); } });
+  });
+
   /* ---------------- API para os scripts de cada página ---------------- */
   window.XBRI = {
     get unit() { return unit; },

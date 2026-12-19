@@ -50,11 +50,11 @@ html.js .is-ready .intro__label { opacity: 1; transform: none; }
 
 /* =========================================================
    DESTAQUE ROTATIVO (Banner/Blog highlight)
-   O destaque começa no quadro do Figma (1340 × 670). Quando ele chega ao meio da tela, o palco prende
+   O destaque começa no quadro do Figma (1460 × 670, x 90: com o padding 60, o texto já nasce alinhado ao conteúdo em 150). Quando ele chega ao meio da tela, o palco prende
    e o quadro cresce até a tela inteira (recorte da foto aumentando); depois o palco solta e a foto
    sobe com um leve parallax. Medidas do palco, do recorte e do percurso vêm do blog.js.
    ========================================================= */
-.hl { --bx: 150; --bw: 1340; --bh: 670; position: relative; }
+.hl { --bx: 90; --bw: 1460; --bh: 670; position: relative; } /* Figma 18/12: Banner/Blog highlight Desktop com 1460 */
 /* quadro do destaque no layout (referência de medida para o JS) */
 .hl__frame { position: absolute; top: 0; left: calc(var(--bx) * var(--u)); right: calc(var(--bx) * var(--u)); height: calc(var(--bh) * var(--u)); visibility: hidden; pointer-events: none; }
 .hl__track { position: relative; height: calc(var(--bh) * var(--u)); }
