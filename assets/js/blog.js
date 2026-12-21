@@ -632,6 +632,37 @@
     });
   })();
 
+  /* =========================================================
+     ESFUMAÇADO DE SAÍDA DO BLOCO VERMELHO (Modelos em destaque)
+     Igual ao header e aos blocos de cor da UNICEF: o véu branco da base cresce
+     nos 320 px em que a base do bloco sobe. O véu é criado aqui (o HTML fica protegido).
+     ========================================================= */
+  (() => {
+    const blocks = [...document.querySelectorAll('.models')].map((b) => {
+      let v = b.querySelector('[data-smoke-bottom]');
+      if (!v) {
+        v = document.createElement('div');
+        v.className = 'smoke smoke--bottom';
+        v.setAttribute('data-smoke-bottom', '');
+        v.setAttribute('aria-hidden', 'true');
+        b.appendChild(v);
+      }
+      return { b, v, rt: 0, rb: 0 };
+    });
+    if (!blocks.length) return;
+    modules.push({
+      read() { blocks.forEach((x) => { const r = x.b.getBoundingClientRect(); x.rt = r.top; x.rb = r.bottom; }); },
+      write() {
+        const H = vh();
+        const D = 320 * u();
+        blocks.forEach((x) => {
+          if (x.rb < -10 || x.rt > H + 10) return;
+          x.v.style.opacity = clamp((H - x.rb) / D).toFixed(3);
+        });
+      },
+    });
+  })();
+
   /* ---------------- ciclo ---------------- */
   function measureAll() { modules.forEach((mod) => mod.measure && mod.measure()); }
   const tick = () => {

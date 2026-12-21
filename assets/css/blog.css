@@ -291,7 +291,19 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
 /* =========================================================
    MODELOS EM DESTAQUE (letreiro + Card/Featured tire)
    ========================================================= */
-.models { padding: calc(140 * var(--u)) calc(150 * var(--u)); /* Figma 18/12: 140 em cima e embaixo */ background: var(--red-700); color: var(--white); overflow: hidden; }
+.models { position: relative; padding: calc(140 * var(--u)) calc(150 * var(--u)) calc(320 * var(--u)); /* 140 em cima; embaixo 320 (120 + 200 de respiro), como o bloco do letreiro da UNICEF, para o esfumaçado de saída pegar só o vermelho (21/12) */ background: var(--red-700); color: var(--white); overflow: hidden; }
+/* esfumaçado de saída para o branco (mesmo véu do header e dos blocos de cor da UNICEF):
+   cresce nos 320 px em que a base do bloco sobe */
+.smoke {
+  position: absolute;
+  left: 0; right: 0;
+  height: min(45%, 45vh);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 4;
+  will-change: opacity;
+}
+.smoke--bottom { bottom: -1px; background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 55%, #fff 96%); }
 .mq { margin: 0 calc(-150 * var(--u)); height: calc(100 * var(--u)); overflow: hidden; }
 .marquee__track { display: flex; width: max-content; will-change: transform; }
 .marquee__set { display: flex; align-items: center; gap: calc(30 * var(--u)); padding-right: calc(30 * var(--u)); flex-shrink: 0; }
@@ -497,7 +509,8 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
 .is-mobile .topic__zoom { transform: none; }
 .is-mobile .topic__img { left: 0; width: 100%; }
 
-.is-mobile .models { padding: calc(120 * var(--u)) 0; }
+.is-mobile .models { padding: calc(120 * var(--u)) 0 calc(200 * var(--u)); } /* 200 embaixo, como o bloco azul da UNICEF no Mobile */
+.is-mobile .smoke { height: calc(140 * var(--u)); }
 .is-mobile .mq { margin: 0; height: calc(48 * var(--u)); }
 .is-mobile .mq__big { font-size: calc(48 * var(--u)); line-height: calc(48 * var(--u)); }
 /* cards em rolagem horizontal: o próximo aparece na borda direita */
