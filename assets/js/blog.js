@@ -36,6 +36,22 @@
   let addParallax = () => {};
 
   /* =========================================================
+     LINKS PARA AS PÁGINAS INTERNAS DE EXEMPLO (o HTML protegido da página inicial não precisa ser refeito)
+     - toda publicação (destaque rotativo, cards e "Carregar mais") abre a publicação de exemplo: Calibragem;
+     - todo assunto do "Explore por assunto" abre o assunto de exemplo: Dicas e Cuidados.
+     Só troca links ainda sem destino (href="#").
+     ========================================================= */
+  (() => {
+    let base = '';
+    try { base = new URL('../../blog/', document.currentScript.src).href; } catch (e) { return; }
+    const POST = base + 'calibragem-de-pneu/';
+    const TOPIC = base + 'dicas-e-cuidados/';
+    const route = (sel, href) => document.querySelectorAll(sel).forEach((a) => { if (a.getAttribute('href') === '#') a.setAttribute('href', href); });
+    route('a.post, a.hl__slide', POST);
+    route('a.topic', TOPIC);
+  })();
+
+  /* =========================================================
      EXPLORE POR ASSUNTO — sanfona (Desktop com mouse)
      O card ativo é escolhido pela posição do mouse nas 4 faixas iguais da linha (não pelo card sob o cursor):
      como o card aberto sempre cobre a própria faixa, o mouse nunca "cai" no vizinho durante a transição e a
