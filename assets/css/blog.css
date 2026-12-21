@@ -76,6 +76,7 @@ html.js .is-ready .intro__label { opacity: 1; transform: none; }
   clip-path: inset(0 calc(var(--bx) * var(--u)) calc(100vh - var(--bh) * var(--u)) calc(var(--bx) * var(--u)));
   pointer-events: none;
 }
+.hl__layer.is-linked { pointer-events: auto; cursor: pointer; } /* bloco todo clicável (o recorte limita a área de clique); as barras continuam só navegando */
 .hl__media { position: absolute; inset: 0; will-change: transform; }
 .hl__img {
   position: absolute;

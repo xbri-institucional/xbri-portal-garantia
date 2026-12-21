@@ -148,6 +148,19 @@
     const bars = [...hl.querySelectorAll('[data-hl-bar]')];
     if (!slides.length) return;
     hl.style.setProperty('--hl-time', `${TIME / 1000}s`);
+    /* o bloco todo leva à publicação do destaque ativo, menos as barras de navegação (21/12) */
+    const layer = hl.querySelector('[data-hl-layer]');
+    if (layer) {
+      layer.classList.add('is-linked');
+      layer.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.target.closest('a, button, .hl__nav')) return;
+        const a = slides.find((s) => s.classList.contains('is-active')) || slides[0];
+        const href = a && a.href;
+        if (!href || a.getAttribute('href') === '#') return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(href, '_blank');
+        else window.location.href = href;
+      });
+    }
     let current = 0;
     let timer = 0;
     let started = false;
