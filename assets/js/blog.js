@@ -647,7 +647,9 @@
         v.setAttribute('aria-hidden', 'true');
         b.appendChild(v);
       }
-      return { b, v, rt: 0, rb: 0 };
+      const seam = b.nextElementSibling;
+      if (seam) seam.classList.add('smoke-seam');
+      return { b, v, seam, rt: 0, rb: 0 };
     });
     if (!blocks.length) return;
     modules.push({
@@ -657,7 +659,9 @@
         const D = 320 * u();
         blocks.forEach((x) => {
           if (x.rb < -10 || x.rt > H + 10) return;
-          x.v.style.opacity = clamp((H - x.rb) / D).toFixed(3);
+          const o = clamp((H - x.rb) / D).toFixed(3);
+          x.v.style.opacity = o;
+          if (x.seam) x.seam.style.setProperty('--smoke', o);
         });
       },
     });

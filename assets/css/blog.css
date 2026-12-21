@@ -291,7 +291,7 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
 /* =========================================================
    MODELOS EM DESTAQUE (letreiro + Card/Featured tire)
    ========================================================= */
-.models { position: relative; padding: calc(140 * var(--u)) calc(150 * var(--u)) calc(320 * var(--u)); /* 140 em cima; embaixo 320 (120 + 200 de respiro), como o bloco do letreiro da UNICEF, para o esfumaçado de saída pegar só o vermelho (21/12) */ background: var(--red-700); color: var(--white); overflow: hidden; }
+.models { position: relative; padding: calc(140 * var(--u)) calc(150 * var(--u)) calc(320 * var(--u)); /* 140 em cima; embaixo 320 (120 + 200 de respiro), como o bloco do letreiro da UNICEF, para o esfumaçado de saída pegar só o vermelho (21/12; só no site, o Figma fica com 140) */ background: var(--red-700); color: var(--white); overflow: hidden; }
 /* esfumaçado de saída para o branco (mesmo véu do header e dos blocos de cor da UNICEF):
    cresce nos 320 px em que a base do bloco sobe */
 .smoke {
@@ -302,6 +302,20 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
   opacity: 0;
   z-index: 4;
   will-change: opacity;
+}
+/* emenda: o bloco seguinte cobre os últimos px do vermelho com branco enquanto o véu aparece
+   (sem isso fica uma linha vermelha de 1px na base, pelo deslocamento fracionado dos blocos) */
+.smoke-seam { position: relative; }
+.smoke-seam::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  top: -3px;
+  height: 3px;
+  background: var(--white);
+  opacity: var(--smoke, 0);
+  pointer-events: none;
+  z-index: 5;
 }
 .smoke--bottom { bottom: -1px; background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 55%, #fff 96%); }
 .mq { margin: 0 calc(-150 * var(--u)); height: calc(100 * var(--u)); overflow: hidden; }
