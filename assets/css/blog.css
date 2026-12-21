@@ -636,6 +636,8 @@ html.js .is-ready .intro__search { opacity: 1; transform: none; }
 }
 .is-mobile .hl__ui { left: calc(30 * var(--u) + var(--gx)); }
 .topic__img { --pt: 0.16; --pb: 0.16; left: calc(50% - 320 * var(--u)); width: calc(640 * var(--u)); }
+/* Mais assuntos (3 cards): o card aberto chega a ~803 de largura, então a foto fica com 820 para cobrir o card inteiro no hover */
+html:not(.is-mobile) .more-topics .topic__img { left: calc(50% - 410 * var(--u)); width: calc(820 * var(--u)); }
 
 /* arrastar com o mouse no trilho dos modelos (blog.js) */
 .models__cards.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
