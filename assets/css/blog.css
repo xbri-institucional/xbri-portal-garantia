@@ -241,7 +241,8 @@ html.js .post--c3 [data-reveal] { transition-delay: 0.18s; }
   text-transform: uppercase;
   color: var(--gray-800);
 }
-.topics__title { text-align: center; }
+.topics__title { text-align: left; padding: 0 calc(150 * var(--u)); } /* alinhado à esquerda na margem do grid (Figma 21/12) */
+.topics.more-topics { padding-top: 0; } /* Mais assuntos (página do assunto): 120 até o Carregar mais, sem o respiro extra da home */
 /* sanfona (Desktop): o card ativo abre de 410 para 640 e os outros fecham para 333, todos juntos. A curva parte
    já em movimento e desacelera longa no final (1,3 s, ease-out), sem trava no começo. A foto fica centrada e com a
    largura do card aberto: ao abrir, o card revela mais da imagem pelas laterais (parallax horizontal), e a foto do
@@ -586,6 +587,7 @@ html.js .is-ready .intro__search { opacity: 1; transform: none; }
 .is-mobile .post--a2, .is-mobile .post--b2, .is-mobile .post--c3 { margin-top: 0; }
 
 .is-mobile .topics__title, .is-mobile .see__title { font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); } /* Headline/02/Light */
+.is-mobile .topics__title { padding: 0 calc(30 * var(--u) + var(--gx)); }
 .is-mobile .topics__cards { flex-direction: column; }
 .is-mobile .topic { flex: none; height: calc(240 * var(--u)); }
 .is-mobile .topic__zoom { transform: none; }
