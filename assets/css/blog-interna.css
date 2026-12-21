@@ -19,9 +19,8 @@
   color: var(--gray-800);
   transition: color var(--dissolve);
 }
-.btn-back__icon { width: calc(20 * var(--tu)); height: calc(22 * var(--tu)); flex-shrink: 0; transition: transform 1.3s var(--ease-long, cubic-bezier(0.19, 1, 0.22, 1)); }
+.btn-back__icon { width: calc(20 * var(--tu)); height: calc(22 * var(--tu)); flex-shrink: 0; } /* seta parada: no hover só a cor muda (21/12) */
 .btn-back:hover, .btn-back:focus-visible { color: var(--red-500); outline: none; }
-.btn-back:hover .btn-back__icon, .btn-back:focus-visible .btn-back__icon { transform: translate3d(calc(-4 * var(--u)), 0, 0); }
 
 /* =========================================================
    PUBLICAÇÃO — header (Banner/Blog post)
