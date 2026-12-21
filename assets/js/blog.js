@@ -63,6 +63,19 @@
   })();
 
   /* =========================================================
+     BUSCA (Input/Search): Enter ou lupa leva aos resultados (blog/busca/?q=termo);
+     com o campo vazio, a lupa não faz nada. Nos resultados, o campo volta vazio.
+     ========================================================= */
+  document.querySelectorAll('[data-search]').forEach((form) => {
+    const input = form.querySelector('input[name="q"]');
+    if (!input) return;
+    form.addEventListener('submit', (e) => {
+      input.value = input.value.trim();
+      if (!input.value) { e.preventDefault(); input.focus(); }
+    });
+  });
+
+  /* =========================================================
      EXPLORE POR ASSUNTO — sanfona (Desktop com mouse)
      O card ativo é escolhido pela posição do mouse nas 4 faixas iguais da linha (não pelo card sob o cursor):
      como o card aberto sempre cobre a própria faixa, o mouse nunca "cai" no vizinho durante a transição e a
