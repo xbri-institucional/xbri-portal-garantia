@@ -417,7 +417,7 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
 .latest__list { display: flex; flex-direction: column; gap: calc(80 * var(--u)); }
 .post--h { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(50 * var(--u)); align-items: center; }
 .post--h .post__text { margin-top: 0; }
-.post--h .post__title { font-weight: 300; font-size: calc(22 * var(--tu)); line-height: calc(32 * var(--tu)); } /* Headline/02/Light */
+/* título do card horizontal: Headline/03/Regular 18/28, igual ao vertical (Figma 21/12; antes Headline/02/Light) */
 .latest__actions { display: flex; justify-content: center; margin-top: calc(60 * var(--u)); }
 /* Carregar mais publicações: cada bloco repete 3 cards lado a lado + 3 horizontais */
 .more { margin-top: calc(120 * var(--u)); }
@@ -555,7 +555,7 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
 .is-mobile .latest__list { gap: calc(80 * var(--u)); }
 .is-mobile .post--h { display: flex; align-items: stretch; }
 .is-mobile .post--h .post__text { margin-top: calc(20 * var(--u)); }
-.is-mobile .post--h .post__title { font-weight: 400; font-size: calc(18 * var(--u)); line-height: calc(28 * var(--u)); } /* Headline/03/Regular (Layout=Vertical) */
+
 .is-mobile .latest__actions { justify-content: flex-start; } /* botão hug, alinhado à esquerda (Figma mobile) */
 
 .is-mobile .newsletter { grid-template-columns: 1fr; row-gap: calc(40 * var(--u)); padding: calc(120 * var(--u)) calc(30 * var(--u) + var(--gx)); }
