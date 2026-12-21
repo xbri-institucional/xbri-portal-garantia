@@ -272,6 +272,7 @@ html.js .is-ready .article__aside > :nth-child(3) { transition-delay: 0.16s; }
 
 /* ---------- conteúdos relacionados (Section/Related posts: fundo branco, 40 embaixo) ---------- */
 .related { padding: 0 calc(150 * var(--u)) calc(40 * var(--u)); }
+.related__title { font-size: calc(22 * var(--tm)); line-height: calc(32 * var(--tm)); } /* Conteúdos relacionados: Headline/02/Light 22/32 (Figma 21/12; antes Headline/01) */
 .related__cards { margin-top: calc(40 * var(--u)); }
 
 /* =========================================================

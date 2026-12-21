@@ -118,6 +118,12 @@
     document.querySelectorAll('[data-intro]').forEach((el) => el.classList.add('is-split-in'));
   });
 
+  // título dos Conteúdos relacionados (Figma 21/12): "Conteúdos relacionados", antes das animações dos títulos
+  // (troca o texto das páginas já publicadas sem refazer o HTML protegido; o conteúdo novo já vem certo)
+  document.querySelectorAll('.related__title').forEach((el) => {
+    if (/^veja mais/i.test(el.textContent.trim())) el.textContent = 'Conteúdos relacionados';
+  });
+
   /* =========================================================
      TÍTULOS EM LINHAS: cada palavra sobe dentro de uma máscara; cascata por linha
      ========================================================= */
