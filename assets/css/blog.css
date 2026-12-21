@@ -217,6 +217,11 @@ html.js .post--c3 [data-reveal] { transition-delay: 0.18s; }
 }
 .post:hover .post__title, .post:focus-visible .post__title { color: var(--red-500); }
 .post:focus-visible { outline: none; }
+/* nome do assunto clicável (leva à página do assunto; 21/12): vermelho no hover, e o card não acende enquanto o mouse está nele */
+.is-cat-link { cursor: pointer; transition: color var(--dissolve); }
+.post__category.is-cat-link:hover, .hl__label.is-cat-link:hover { color: var(--red-500); }
+.post:has(.is-cat-link:hover) .post__title { color: inherit; }
+.post:has(.is-cat-link:hover) .post__media::after { opacity: 0; }
 
 /* destaques em escada (a segunda coluna começa mais abaixo; o parallax aproxima as colunas) */
 .posts { padding: 0 calc(150 * var(--u)) calc(120 * var(--u)); }
