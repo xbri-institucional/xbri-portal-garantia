@@ -50,27 +50,8 @@
     route('a.post, a.hl__slide', POST);
     route('a.topic', TOPIC);
 
-    /* nome do assunto (nos cards, no destaque rotativo e no topo da publicação) leva ao assunto de exemplo (21/12).
-       Nos cards o nome fica dentro do link da publicação: o clique nele vai para o assunto, no resto do card para a publicação. */
-    const here = location.href.split('#')[0].split('?')[0];
-    if (here === TOPIC || here === TOPIC + 'index.html') return; // já está no assunto
-    const CAT = '.post__category, .hl__label';
-    const mark = (root) => {
-      if (!root.querySelectorAll) return;
-      if (root.matches && root.matches(CAT)) root.classList.add('is-cat-link');
-      root.querySelectorAll(CAT).forEach((el) => { el.classList.add('is-cat-link'); el.title = 'Ver ' + el.textContent.trim(); });
-    };
-    mark(document);
-    new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach(mark))).observe(document.body, { childList: true, subtree: true });
-    document.addEventListener('click', (e) => {
-      const el = e.target.closest && e.target.closest('.is-cat-link');
-      if (!el || e.button !== 0) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(TOPIC, '_blank');
-      else window.location.href = TOPIC;
-    }, true);
-    // topo da publicação: o assunto vira um link de verdade
+    /* nome do assunto: só o do topo da publicação é link (leva ao assunto de exemplo). Nos cards e no destaque
+       rotativo ele é só informação, sem link: o card inteiro leva à publicação (21/12). */
     document.querySelectorAll('.hero__kicker').forEach((k) => {
       if (k.querySelector('a')) return;
       const a = document.createElement('a');
