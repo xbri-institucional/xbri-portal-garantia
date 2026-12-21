@@ -310,8 +310,8 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
   content: "";
   position: absolute;
   left: 0; right: 0;
-  top: -3px;
-  height: 3px;
+  top: -4px;
+  height: 8px; /* passa 4 px para cada lado da emenda: com a borda em posição fracionada (zoom, tela Retina), bloco e faixa cobrem só parte do mesmo pixel e o vermelho vazava a ~25% (21/12) */
   background: var(--white);
   opacity: var(--smoke, 0);
   pointer-events: none;
