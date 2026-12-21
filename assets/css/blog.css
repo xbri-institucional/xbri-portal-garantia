@@ -446,8 +446,8 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
 .newsletter__form { display: flex; flex-direction: column; align-items: flex-end; gap: calc(10 * var(--u)); }
 .field { position: relative; display: block; width: 100%; height: calc(55 * var(--u)); }
 /* Campo de e-mail com rótulo flutuante (mesma lógica do Input/Textarea do Figma e dos campos do Material, do Google):
-   vazio e sem foco, o rótulo fica no meio do campo em 12/22 (Body Copy/04, caixa alta, y 18, Input/Text Default);
-   ao clicar, ele sobe para o topo (y 7, Input/Text Focus) no mesmo tamanho, o contorno passa a #c3d4ee e o cursor
+   vazio e sem foco, o rótulo fica no meio do campo em 14/24 (caixa alta); ao clicar, ele sobe para o topo
+   (y 7, Input/Text Focus) e diminui para 12 (Body Copy/04) no mesmo movimento (21/12), o contorno passa a #c3d4ee e o cursor
    de texto pisca no início do valor (y 23); com texto, o rótulo continua no topo. 0,3 s ease-out como o Smart
    Animate do protótipo. (Até 19/12 o rótulo vazio era 14/24 e diminuía para 12 no foco.) */
 .field__input {
@@ -472,9 +472,9 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
 .field__label {
   position: absolute;
   left: calc(16 * var(--u));
-  top: calc(18 * var(--u)); /* Input/Text Default: y 18 */
-  font-size: calc(12 * var(--tu)); /* Body Copy/04, caixa alta */
-  line-height: calc(22 * var(--tu));
+  top: calc(15.5 * var(--u)); /* vazio: no meio do campo */
+  font-size: calc(14 * var(--tu)); /* vazio 14/24, caixa alta; no topo diminui para 12 (Body Copy/04) */
+  line-height: calc(24 * var(--tu));
   transform-origin: 0 0;
   white-space: nowrap;
   text-transform: uppercase;
@@ -484,7 +484,7 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
   transition: transform 0.3s ease-out;
 }
 .field__input:focus + .field__label,
-.field__input:not(:placeholder-shown) + .field__label { transform: translate3d(0, calc(-11 * var(--u)), 0); } /* topo em y 7 (Input/Text Focus) */
+.field__input:not(:placeholder-shown) + .field__label { transform: translate3d(0, calc(-8.5 * var(--u)), 0) scale(0.857); } /* sobe para o topo (y 7, Input/Text Focus) diminuindo de 14 para 12, num único movimento */
 /* =========================================================
    BUSCA (Input/Search): rótulo flutuante como o .field, lupa vermelha à direita (34 × 34, 10 da borda);
    o texto termina 12 antes da lupa e, sem foco, é cortado com reticências (Figma 21/12)
@@ -514,9 +514,10 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
 .search__label {
   position: absolute;
   left: calc(16 * var(--u));
-  top: calc(17 * var(--u)); /* State=Default: y 17 */
-  font-size: calc(12 * var(--tu)); /* Body Copy/04, caixa alta */
-  line-height: calc(22 * var(--tu));
+  top: calc(15.5 * var(--u)); /* vazio: no meio do campo */
+  font-size: calc(14 * var(--tu)); /* vazio 14/24, caixa alta; no topo diminui para 12 (Body Copy/04) */
+  line-height: calc(24 * var(--tu));
+  transform-origin: 0 0;
   white-space: nowrap;
   text-transform: uppercase;
   color: var(--gray-800);
@@ -525,7 +526,7 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
   transition: transform 0.3s ease-out;
 }
 .search__input:focus + .search__label,
-.search__input:not(:placeholder-shown) + .search__label { transform: translate3d(0, calc(-12 * var(--u)), 0); } /* topo em y 5 (State=Focus/Typing) */
+.search__input:not(:placeholder-shown) + .search__label { transform: translate3d(0, calc(-10.5 * var(--u)), 0) scale(0.857); } /* sobe para o topo (y 5, State=Focus/Typing) diminuindo de 14 para 12, num único movimento */
 .search__btn {
   position: absolute;
   top: 50%;
