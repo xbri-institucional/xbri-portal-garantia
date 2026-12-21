@@ -473,9 +473,9 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
 .field__label {
   position: absolute;
   left: calc(16 * var(--u));
-  top: calc(15.5 * var(--u)); /* vazio: no meio do campo */
-  font-size: calc(14 * var(--tu)); /* vazio 14/24, caixa alta; no topo diminui para 12 (Body Copy/04) */
-  line-height: calc(24 * var(--tu));
+  top: calc(18 * var(--u)); /* vazio: no meio do campo (Input/Text Default, y 18) */
+  font-size: calc(12 * var(--tu)); /* vazio 12/22, caixa alta (Body Copy/04, máximo 12); no topo diminui para 10 */
+  line-height: calc(22 * var(--tu));
   transform-origin: 0 0;
   white-space: nowrap;
   text-transform: uppercase;
@@ -485,7 +485,7 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
   transition: transform 0.3s ease-out;
 }
 .field__input:focus + .field__label,
-.field__input:not(:placeholder-shown) + .field__label { transform: translate3d(0, calc(-8.5 * var(--u)), 0) scale(0.857); } /* sobe para o topo (y 7, Input/Text Focus) diminuindo de 14 para 12, num único movimento */
+.field__input:not(:placeholder-shown) + .field__label { transform: translate3d(0, calc(-11 * var(--u)), 0) scale(0.834); } /* sobe para o topo (y 7, Input/Text Focus) diminuindo de 12 para 10, num único movimento */
 /* =========================================================
    BUSCA (Input/Search): rótulo flutuante como o .field, lupa vermelha à direita (34 × 34, 10 da borda);
    o texto termina 12 antes da lupa e, sem foco, é cortado com reticências (Figma 21/12)
@@ -515,9 +515,9 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
 .search__label {
   position: absolute;
   left: calc(16 * var(--u));
-  top: calc(15.5 * var(--u)); /* vazio: no meio do campo */
-  font-size: calc(14 * var(--tu)); /* vazio 14/24, caixa alta; no topo diminui para 12 (Body Copy/04) */
-  line-height: calc(24 * var(--tu));
+  top: calc(17 * var(--u)); /* vazio: no meio do campo (Input/Search Default, y 17) */
+  font-size: calc(12 * var(--tu)); /* vazio 12/22, caixa alta (Body Copy/04, máximo 12); no topo diminui para 10 */
+  line-height: calc(22 * var(--tu));
   transform-origin: 0 0;
   white-space: nowrap;
   text-transform: uppercase;
@@ -527,7 +527,7 @@ html:not(.is-mobile) .has-active .topic.is-active .topic__media::after { backgro
   transition: transform 0.3s ease-out;
 }
 .search__input:focus + .search__label,
-.search__input:not(:placeholder-shown) + .search__label { transform: translate3d(0, calc(-10.5 * var(--u)), 0) scale(0.857); } /* sobe para o topo (y 5, State=Focus/Typing) diminuindo de 14 para 12, num único movimento */
+.search__input:not(:placeholder-shown) + .search__label { transform: translate3d(0, calc(-12 * var(--u)), 0) scale(0.834); } /* sobe para o topo (y 5, State=Focus/Typing) diminuindo de 12 para 10, num único movimento */
 .search__btn {
   position: absolute;
   top: 50%;
