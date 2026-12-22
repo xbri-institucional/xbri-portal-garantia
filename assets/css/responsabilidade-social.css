@@ -1,0 +1,216 @@
+/* =========================================================
+   XBRI · Responsabilidade Social — página inicial (GAR-RSO-01.01_Inicio)
+   Usa a base de main.css (tokens, nav, menu, footer, aviso de cookies).
+   Desktop no grid de 1640; mobile (html.is-mobile) no grid de 390.
+   Sem JS (ou com movimento reduzido) os banners ficam como no Figma: 1640 × 794 (mobile 390 × 720),
+   um embaixo do outro. Com movimento, o responsabilidade-social.js liga .rso.is-motion:
+   o banner da UNICEF nasce no quadro do destaque do blog (1460 × 670; mobile 330 × 550), cresce até
+   a tela inteira e fica preso enquanto o banner do McDia Feliz sobe por cima dele.
+   ========================================================= */
+:root {
+  --mobile-layout: 1;
+  --gray-900: #181818; /* text/strong */
+  --gray-200: #e4e4e4; /* text/inverse-subtle */
+}
+body { background: var(--white); }
+
+/* =========================================================
+   HEADER (Nav/Header claro) + ABERTURA — mesma abertura do blog
+   ========================================================= */
+.rso-header {
+  position: relative;
+  background: var(--white);
+  padding-top: calc(50 * var(--u)); /* altura da Nav/Header */
+}
+.nav--light .lang { font-size: calc(12 * var(--tu)); color: var(--gray-800); } /* Button/Medium */
+.nav--light .lang:hover { background: rgba(51, 51, 51, 0.08); }
+.nav--light .lang.is-selected { color: var(--white); background: rgba(185, 0, 4, 0.75); }
+
+.intro { padding: calc(140 * var(--u)) calc(150 * var(--u)); }
+.intro__label {
+  margin-bottom: calc(20 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(12 * var(--tu)); /* Descriptive/01/Regular 12/22, 15% */
+  line-height: calc(22 * var(--tu));
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gray-900);
+}
+.intro__title {
+  font-family: var(--font-display);
+  font-weight: 200;
+  font-size: calc(42 * var(--tl)); /* Display/03/Extra Light 42/52 */
+  line-height: calc(52 * var(--tl));
+  text-transform: uppercase;
+  color: var(--gray-900);
+}
+.intro__line { display: block; }
+/* parceiros: 20 de espaço da coluna + 20 de respiro (partners pt 20), logos centralizados na linha */
+.intro__partners {
+  display: flex;
+  align-items: center;
+  gap: calc(47.109 * var(--u));
+  margin-top: calc(40 * var(--u));
+}
+.intro__partner { display: block; height: auto; }
+.intro__partner--unicef { width: calc(101 * var(--u)); }
+.intro__partner--mcdia { width: calc(72 * var(--u)); }
+
+/* entradas: o rótulo sobe junto com o título (como no blog); os logos entram logo depois */
+html.js .intro__label { opacity: 0; transform: translate3d(0, calc(20 * var(--u)), 0); transition: opacity 1s var(--ease-out-quart) 0.15s, transform 1.2s var(--ease-out-quart) 0.15s; }
+html.js .is-ready .intro__label { opacity: 1; transform: none; }
+html.js .intro__partners { opacity: 0; transform: translate3d(0, calc(20 * var(--u)), 0); transition: opacity 1s var(--ease-out-quart) 0.75s, transform 1.2s var(--ease-out-quart) 0.75s; }
+html.js .is-ready .intro__partners { opacity: 1; transform: none; }
+
+/* =========================================================
+   BANNERS (section/banners)
+   ========================================================= */
+.rso { position: relative; background: var(--white); }
+.rso__frame { display: none; }
+.rso__stage { position: relative; height: calc(794 * var(--u)); }
+.rso__layer.rso-banner { position: absolute; inset: 0; }
+.rso__ui { position: absolute; inset: 0; pointer-events: none; }
+
+.rso-banner {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--black); /* surface/media */
+  color: var(--white);
+}
+.rso-banner--mcdia { z-index: 2; height: calc(794 * var(--u)); }
+.rso-banner:focus-visible { outline-offset: calc(-4 * var(--u)); }
+.rso-banner__media { position: absolute; inset: 0; overflow: hidden; }
+.rso-banner__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+/* Domar-21: largura da tela, foto deslocada para cima (Figma: altura 137,78%, topo −24%) e 50% de opacidade */
+.rso-banner--unicef .rso-banner__img { object-position: 50% 63.5%; opacity: 0.5; }
+.rso-banner--mcdia .rso-banner__img { opacity: 0.4; }
+.rso-banner__media[data-parallax] .rso-banner__img { --pt: 0; --pb: 0; will-change: transform; }
+
+/* máscaras do Figma (fills do frame): luz da marca no canto superior direito + escuro na base à esquerda */
+.rso-banner__shade { position: absolute; inset: 0; pointer-events: none; }
+.rso-banner--unicef .rso-banner__shade {
+  background:
+    linear-gradient(228.108deg, rgba(0, 174, 239, 0.3) 0%, rgba(0, 174, 239, 0) 52.806%),
+    linear-gradient(236.51deg, rgba(0, 0, 0, 0) 31.059%, rgba(0, 0, 0, 0.7) 82.253%);
+}
+.rso-banner--mcdia .rso-banner__shade {
+  background:
+    linear-gradient(228.108deg, rgba(239, 0, 4, 0.1) 0%, rgba(239, 0, 4, 0) 52.806%),
+    linear-gradient(232.766deg, rgba(0, 0, 0, 0) 36.551%, rgba(0, 0, 0, 0.7) 81.521%);
+}
+
+.rso-banner__title {
+  position: absolute;
+  left: calc(140 * var(--u));
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(54 * var(--tl)); /* Display/02/Light 54/64 */
+  line-height: calc(64 * var(--tl));
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--white);
+}
+/* crédito: Body Copy/04/Regular, text/inverse-subtle, 140 da direita e 54 da base */
+.rso-banner__credit {
+  position: absolute;
+  right: calc(140 * var(--u));
+  bottom: calc(54 * var(--u));
+  font-family: var(--font-body);
+  font-size: calc(12 * var(--tu));
+  line-height: calc(22 * var(--tu));
+  color: var(--gray-200);
+  white-space: nowrap;
+  text-align: right;
+}
+html.js .rso-banner__credit { opacity: 0; transition: opacity 1s var(--ease-out-quart) 0.6s; }
+html.js [data-rso-watch].is-in .rso-banner__credit { opacity: 1; }
+
+/* ---------------- com movimento (responsabilidade-social.js) ----------------
+   Mesma montagem do destaque do blog: o quadro (referência de medida) fica no lugar do banner;
+   o palco prende com o quadro no meio da tela e a camada de tela inteira é recortada (clip-path)
+   do tamanho do quadro até a tela toda. O espaço depois do palco segura o crescimento e a pausa;
+   em seguida o McDia Feliz sobe por cima da UNICEF, que continua presa. */
+.rso.is-motion { --bx: 90; --bh: 670; }
+.rso.is-motion .rso__frame {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: calc(var(--bx) * var(--u));
+  right: calc(var(--bx) * var(--u));
+  height: calc(var(--bh) * var(--u));
+  visibility: hidden;
+  pointer-events: none;
+}
+.rso.is-motion .rso__stage {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: calc(var(--bh) * var(--u));
+}
+.rso.is-motion .rso__layer.rso-banner {
+  inset: auto;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  /* recorte inicial (o JS assume a partir da primeira medida) */
+  clip-path: inset(0 calc(var(--bx) * var(--u)) calc(100vh - var(--bh) * var(--u)) calc(var(--bx) * var(--u)));
+}
+.rso.is-motion .rso__ui { inset: auto; left: 0; top: 0; width: 100%; height: calc(var(--bh) * var(--u)); }
+.rso.is-motion .rso-banner--unicef .rso-banner__media { will-change: transform; }
+/* na tela inteira (900 de altura no grid) o centro da foto fica onde estava no banner de 794 */
+.rso.is-motion .rso-banner--unicef .rso-banner__img { object-position: 50% 70%; }
+
+/* =========================================================
+   MOBILE (grid de 390; tablet com coluna de até 480 centralizada)
+   ========================================================= */
+.is-mobile .rso-header { padding-top: calc(64 * var(--u)); }
+.is-mobile .intro { padding: calc(80 * var(--u)) calc(30 * var(--u) + var(--gx)); }
+.is-mobile .intro__title { font-weight: 300; font-size: calc(28 * var(--u)); line-height: calc(38 * var(--u)); } /* Headline/01/Light */
+.is-mobile .intro__line { display: inline; }
+.is-mobile .intro__line + .intro__line::before { content: " "; }
+.is-mobile .intro__line .split__space { display: inline; width: auto; }
+.is-mobile .intro__line .split__space::before { content: " "; }
+.is-mobile .intro__partners { gap: calc(80 * var(--u)); }
+
+.is-mobile .rso__stage { height: calc(720 * var(--u)); }
+.is-mobile .rso-banner--mcdia { height: calc(720 * var(--u)); }
+/* Domar-21 no mobile: altura do banner, recorte um pouco à direita do centro (Figma: largura 276,75%, x −98,52%) e 70% */
+.is-mobile .rso-banner--unicef .rso-banner__img { object-position: 55.7% 50%; opacity: 0.7; }
+.is-mobile .rso-banner--mcdia .rso-banner__img { opacity: 0.5; }
+/* no Figma mobile os dois banners usam a mesma máscara (luz azul) */
+.is-mobile .rso-banner--unicef .rso-banner__shade,
+.is-mobile .rso-banner--mcdia .rso-banner__shade {
+  background:
+    linear-gradient(256.763deg, rgba(0, 174, 239, 0.3) 0%, rgba(0, 174, 239, 0) 52.806%),
+    linear-gradient(258.729deg, rgba(0, 0, 0, 0) 36.551%, rgba(0, 0, 0, 0.7) 81.521%);
+}
+.is-mobile .rso-banner__title {
+  left: calc(30 * var(--u) + var(--gx));
+  font-size: calc(28 * var(--u)); /* Headline/01/Light 28/38 */
+  line-height: calc(38 * var(--u));
+}
+.is-mobile .rso-banner__credit {
+  left: calc(30 * var(--u) + var(--gx));
+  right: auto;
+  bottom: calc(52 * var(--u));
+  text-align: left;
+}
+.is-mobile .rso.is-motion { --bh: 550; }
+.is-mobile .rso.is-motion .rso__frame { left: calc(30 * var(--u) + var(--gx)); right: calc(30 * var(--u) + var(--gx)); }
+.is-mobile .rso.is-motion .rso-banner--unicef .rso-banner__img { object-position: 55.3% 50%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro__label, .intro__partners, .rso-banner__credit { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+}

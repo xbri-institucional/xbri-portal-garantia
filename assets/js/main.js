@@ -217,6 +217,16 @@
     if (location.pathname.replace(/\/index\.html$/, '/').endsWith('/' + path)) a.setAttribute('aria-current', 'page');
   });
 
+  // Responsabilidade Social (linha de baixo do menu e, se houver, rodapé) leva à página inicial de
+  // Responsabilidade Social, que reúne UNICEF e McDia Feliz (troca o link das páginas já publicadas sem refazer o HTML protegido)
+  const RSO_PATH = 'responsabilidade-social/';
+  document.querySelectorAll('[data-menu] a, .footer a').forEach((a) => {
+    if (!/^responsabilidade social$/i.test(a.textContent.replace(/\s+/g, ' ').trim())) return;
+    a.setAttribute('href', SITE_ROOT + RSO_PATH);
+    a.removeAttribute('target');
+    if (location.pathname.replace(/\/index\.html$/, '/').endsWith('/' + RSO_PATH)) a.setAttribute('aria-current', 'page');
+  });
+
   // links internos ainda não existem: evita salto para o topo
   // (confere o href na hora do clique: links que ganham destino depois, como o banner do Manual, seguem normalmente)
   document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => {
