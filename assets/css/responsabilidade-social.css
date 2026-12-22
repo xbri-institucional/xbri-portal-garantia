@@ -39,8 +39,8 @@ body { background: var(--white); }
 }
 .intro__title {
   font-family: var(--font-display);
-  font-weight: 200;
-  font-size: calc(42 * var(--tl)); /* Display/03/Extra Light 42/52 */
+  font-weight: 300;
+  font-size: calc(42 * var(--tl)); /* Display/03/Light 42/52 (Figma 22/12: títulos de abertura padronizados no Light) */
   line-height: calc(52 * var(--tl));
   text-transform: uppercase;
   color: var(--gray-900);
