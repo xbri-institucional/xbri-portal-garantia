@@ -69,7 +69,7 @@
     const layer = sec.querySelector('[data-rso-layer]');
     const media = sec.querySelector('[data-rso-media]');
     const ui = sec.querySelector('[data-rso-ui]');
-    const title = ui.querySelector('.rso-banner__title');
+    const title = ui.querySelector('.rso-banner__text') || ui.querySelector('.rso-banner__title'); // bloco do nome + frase de apoio
     const credit = ui.querySelector('.rso-banner__credit');
     const spacer = sec.querySelector('[data-rso-spacer]');
     if (!frame || !stage || !layer || !media || !ui || !spacer) return;
@@ -107,7 +107,7 @@
         layer.style.height = `${m.H}px`;
         // segura o crescimento e a pausa e deixa o McDia Feliz começar na base da tela inteira
         spacer.style.height = `${(m.D + m.T).toFixed(1)}px`;
-        title.style.transform = 'translateY(-50%)';
+        title.style.transform = X.mobile ? 'none' : 'translateY(-50%)'; // no mobile o bloco fica preso à base (Figma 23/12)
         last = '';
       },
       read() {

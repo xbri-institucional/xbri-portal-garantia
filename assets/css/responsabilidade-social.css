@@ -121,6 +121,30 @@ html.js .is-ready .intro__partners { opacity: 1; transform: none; }
   white-space: nowrap;
   color: var(--white);
 }
+/* título + frase de apoio (Figma 23/12): bloco centralizado na vertical a 140 da esquerda, 20 entre os dois */
+.rso-banner__text {
+  position: absolute;
+  left: calc(140 * var(--u));
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(20 * var(--u));
+}
+.rso-banner__text .rso-banner__title { position: static; left: auto; top: auto; transform: none; }
+/* frase de apoio: Body Copy/02/Regular 16/26, text/inverse, largura 510 */
+.rso-banner__desc {
+  display: block;
+  width: calc(510 * var(--u));
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: calc(16 * var(--tu));
+  line-height: calc(26 * var(--tu));
+  color: var(--white);
+}
+html.js .rso-banner__desc { opacity: 0; transform: translate3d(0, calc(20 * var(--u)), 0); transition: opacity 1s var(--ease-out-quart) 0.45s, transform 1.2s var(--ease-out-quart) 0.45s; }
+html.js [data-rso-watch].is-in .rso-banner__desc { opacity: 1; transform: none; }
 /* crédito: Body Copy/04/Regular, text/inverse-subtle, 140 da direita e 54 da base */
 .rso-banner__credit {
   position: absolute;
@@ -187,20 +211,28 @@ html.js [data-rso-watch].is-in .rso-banner__credit { opacity: 1; }
 .is-mobile .rso__stage { height: calc(720 * var(--u)); }
 .is-mobile .rso-banner--mcdia { height: calc(720 * var(--u)); }
 /* Domar-21 no mobile: altura do banner, recorte um pouco à direita do centro (Figma: largura 276,75%, x −98,52%) e 70% */
-.is-mobile .rso-banner--unicef .rso-banner__img { object-position: 55.7% 50%; opacity: 0.7; }
+.is-mobile .rso-banner--unicef .rso-banner__img { object-position: 55.7% 50%; opacity: 0.5; } /* Figma 23/12: 50% */
 .is-mobile .rso-banner--mcdia .rso-banner__img { opacity: 0.5; }
 /* no Figma mobile os dois banners usam a mesma máscara (luz azul) */
-.is-mobile .rso-banner--unicef .rso-banner__shade,
+/* Figma 23/12: escuro sobe em diagonal a partir do canto inferior esquerdo (85%), sob o texto alinhado embaixo */
+.is-mobile .rso-banner--unicef .rso-banner__shade {
+  background:
+    linear-gradient(256.763deg, rgba(0, 174, 239, 0.3) 0%, rgba(0, 174, 239, 0) 52.806%),
+    linear-gradient(242.555deg, rgba(0, 0, 0, 0) 18.993%, rgba(0, 0, 0, 0.85) 87.237%);
+}
 .is-mobile .rso-banner--mcdia .rso-banner__shade {
   background:
     linear-gradient(256.763deg, rgba(0, 174, 239, 0.3) 0%, rgba(0, 174, 239, 0) 52.806%),
-    linear-gradient(258.729deg, rgba(0, 0, 0, 0) 36.551%, rgba(0, 0, 0, 0.7) 81.521%);
+    linear-gradient(234.014deg, rgba(0, 0, 0, 0) 26.491%, rgba(0, 0, 0, 0.85) 89.319%);
 }
 .is-mobile .rso-banner__title {
   left: calc(30 * var(--u) + var(--gx));
   font-size: calc(28 * var(--u)); /* Headline/01/Light 28/38 */
   line-height: calc(38 * var(--u));
 }
+/* Figma 23/12: título e frase alinhados embaixo, 110 acima da base */
+.is-mobile .rso-banner__text { left: calc(30 * var(--u) + var(--gx)); top: auto; bottom: calc(110 * var(--u)); transform: none; }
+.is-mobile .rso-banner__desc { width: calc(330 * var(--u)); font-size: calc(16 * var(--u)); line-height: calc(26 * var(--u)); }
 .is-mobile .rso-banner__credit {
   left: calc(30 * var(--u) + var(--gx));
   right: auto;
@@ -212,5 +244,5 @@ html.js [data-rso-watch].is-in .rso-banner__credit { opacity: 1; }
 .is-mobile .rso.is-motion .rso-banner--unicef .rso-banner__img { object-position: 55.3% 50%; }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro__label, .intro__partners, .rso-banner__credit { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+  .intro__label, .intro__partners, .rso-banner__credit, .rso-banner__desc { transition-duration: 0.01s !important; transition-delay: 0s !important; }
 }
