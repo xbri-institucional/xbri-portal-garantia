@@ -69,7 +69,7 @@
     const layer = sec.querySelector('[data-rso-layer]');
     const media = sec.querySelector('[data-rso-media]');
     const ui = sec.querySelector('[data-rso-ui]');
-    const title = ui.querySelector('.rso-banner__text') || ui.querySelector('.rso-banner__title'); // bloco do nome + frase de apoio
+    const title = ui.querySelector('.rso-banner__text') || ui.querySelector('.rso-banner__title'); // bloco do rótulo + frase (Figma 23/12)
     const credit = ui.querySelector('.rso-banner__credit');
     const spacer = sec.querySelector('[data-rso-spacer]');
     if (!frame || !stage || !layer || !media || !ui || !spacer) return;

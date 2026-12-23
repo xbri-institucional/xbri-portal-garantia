@@ -26,7 +26,7 @@ body { background: var(--white); }
 .nav--light .lang:hover { background: rgba(51, 51, 51, 0.08); }
 .nav--light .lang.is-selected { color: var(--white); background: rgba(185, 0, 4, 0.75); }
 
-.intro { padding: calc(140 * var(--u)) calc(150 * var(--u)); }
+.intro { padding: calc(140 * var(--u)) calc(150 * var(--u)) calc(40 * var(--u)); } /* Figma 23/12: base 40, colada nos banners */
 .intro__label {
   margin-bottom: calc(20 * var(--u));
   font-family: var(--font-display);
@@ -46,22 +46,23 @@ body { background: var(--white); }
   color: var(--gray-900);
 }
 .intro__line { display: block; }
-/* parceiros: 20 de espaço da coluna + 20 de respiro (partners pt 20), logos centralizados na linha */
-.intro__partners {
-  display: flex;
-  align-items: center;
-  gap: calc(47.109 * var(--u));
-  margin-top: calc(40 * var(--u));
+/* Figma 23/12: rótulo Projetos que apoiamos (Descriptive/01/Regular, text/default) 80 abaixo do título no desktop e no mobile; logos saíram */
+.intro__projects {
+  margin-top: calc(80 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(12 * var(--tu));
+  line-height: calc(22 * var(--tu));
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gray-800);
 }
-.intro__partner { display: block; height: auto; }
-.intro__partner--unicef { width: calc(101 * var(--u)); }
-.intro__partner--mcdia { width: calc(72 * var(--u)); }
 
-/* entradas: o rótulo sobe junto com o título (como no blog); os logos entram logo depois */
+/* entradas: o rótulo sobe junto com o título (como no blog); Projetos que apoiamos entra logo depois */
 html.js .intro__label { opacity: 0; transform: translate3d(0, calc(20 * var(--u)), 0); transition: opacity 1s var(--ease-out-quart) 0.15s, transform 1.2s var(--ease-out-quart) 0.15s; }
 html.js .is-ready .intro__label { opacity: 1; transform: none; }
-html.js .intro__partners { opacity: 0; transform: translate3d(0, calc(20 * var(--u)), 0); transition: opacity 1s var(--ease-out-quart) 0.75s, transform 1.2s var(--ease-out-quart) 0.75s; }
-html.js .is-ready .intro__partners { opacity: 1; transform: none; }
+html.js .intro__projects { opacity: 0; transform: translate3d(0, calc(20 * var(--u)), 0); transition: opacity 1s var(--ease-out-quart) 0.75s, transform 1.2s var(--ease-out-quart) 0.75s; }
+html.js .is-ready .intro__projects { opacity: 1; transform: none; }
 
 /* =========================================================
    BANNERS (section/banners)
@@ -115,13 +116,14 @@ html.js .is-ready .intro__partners { opacity: 1; transform: none; }
   transform: translateY(-50%);
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: calc(54 * var(--tl)); /* Display/02/Light 54/64 */
-  line-height: calc(64 * var(--tl));
+  font-size: calc(42 * var(--tl)); /* Display/03/Light 42/52 */
+  line-height: calc(52 * var(--tl));
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--white);
 }
-/* título + frase de apoio (Figma 23/12): bloco centralizado na vertical a 140 da esquerda, 20 entre os dois */
+.rso-banner__line { display: block; }
+/* Figma 23/12: rótulo da iniciativa + frase, bloco centralizado na vertical a 140 da esquerda, 20 entre os dois */
 .rso-banner__text {
   position: absolute;
   left: calc(140 * var(--u));
@@ -133,18 +135,18 @@ html.js .is-ready .intro__partners { opacity: 1; transform: none; }
   gap: calc(20 * var(--u));
 }
 .rso-banner__text .rso-banner__title { position: static; left: auto; top: auto; transform: none; }
-/* frase de apoio: Body Copy/02/Regular 16/26, text/inverse, largura 510 */
-.rso-banner__desc {
+/* rótulo: Headline/04/Regular 14/24, caixa alta, text/inverse */
+.rso-banner__label {
   display: block;
-  width: calc(510 * var(--u));
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   font-weight: 400;
-  font-size: calc(16 * var(--tu));
-  line-height: calc(26 * var(--tu));
+  font-size: calc(14 * var(--tu));
+  line-height: calc(24 * var(--tu));
+  text-transform: uppercase;
   color: var(--white);
 }
-html.js .rso-banner__desc { opacity: 0; transform: translate3d(0, calc(20 * var(--u)), 0); transition: opacity 1s var(--ease-out-quart) 0.45s, transform 1.2s var(--ease-out-quart) 0.45s; }
-html.js [data-rso-watch].is-in .rso-banner__desc { opacity: 1; transform: none; }
+html.js .rso-banner__label { opacity: 0; transform: translate3d(0, calc(20 * var(--u)), 0); transition: opacity 1s var(--ease-out-quart) 0.1s, transform 1.2s var(--ease-out-quart) 0.1s; }
+html.js [data-rso-watch].is-in .rso-banner__label { opacity: 1; transform: none; }
 /* crédito: Body Copy/04/Regular, text/inverse-subtle, 140 da direita e 54 da base */
 .rso-banner__credit {
   position: absolute;
@@ -200,13 +202,12 @@ html.js [data-rso-watch].is-in .rso-banner__credit { opacity: 1; }
    MOBILE (grid de 390; tablet com coluna de até 480 centralizada)
    ========================================================= */
 .is-mobile .rso-header { padding-top: calc(64 * var(--u)); }
-.is-mobile .intro { padding: calc(80 * var(--u)) calc(30 * var(--u) + var(--gx)); }
+.is-mobile .intro { padding: calc(80 * var(--u)) calc(30 * var(--u) + var(--gx)) calc(30 * var(--u)); }
 .is-mobile .intro__title { font-weight: 300; font-size: calc(28 * var(--u)); line-height: calc(38 * var(--u)); } /* Headline/01/Light */
 .is-mobile .intro__line { display: inline; }
 .is-mobile .intro__line + .intro__line::before { content: " "; }
 .is-mobile .intro__line .split__space { display: inline; width: auto; }
 .is-mobile .intro__line .split__space::before { content: " "; }
-.is-mobile .intro__partners { gap: calc(80 * var(--u)); }
 
 .is-mobile .rso__stage { height: calc(720 * var(--u)); }
 .is-mobile .rso-banner--mcdia { height: calc(720 * var(--u)); }
@@ -227,12 +228,18 @@ html.js [data-rso-watch].is-in .rso-banner__credit { opacity: 1; }
 }
 .is-mobile .rso-banner__title {
   left: calc(30 * var(--u) + var(--gx));
-  font-size: calc(28 * var(--u)); /* Headline/01/Light 28/38 */
+  width: calc(330 * var(--u));
+  white-space: normal;
+  font-size: calc(28 * var(--u)); /* Headline/01/Light 28/38, quebra automática em 330 */
   line-height: calc(38 * var(--u));
 }
-/* Figma 23/12: título e frase alinhados embaixo, 110 acima da base */
+.is-mobile .rso-banner__line { display: inline; }
+.is-mobile .rso-banner__line + .rso-banner__line::before { content: " "; }
+.is-mobile .rso-banner__line .split__space { display: inline; width: auto; }
+.is-mobile .rso-banner__line .split__space::before { content: " "; }
+.is-mobile .rso-banner__label { font-size: calc(14 * var(--u)); line-height: calc(24 * var(--u)); }
+/* Figma 23/12: rótulo e frase alinhados embaixo, 110 acima da base */
 .is-mobile .rso-banner__text { left: calc(30 * var(--u) + var(--gx)); top: auto; bottom: calc(110 * var(--u)); transform: none; }
-.is-mobile .rso-banner__desc { width: calc(330 * var(--u)); font-size: calc(16 * var(--u)); line-height: calc(26 * var(--u)); }
 .is-mobile .rso-banner__credit {
   left: calc(30 * var(--u) + var(--gx));
   right: auto;
@@ -244,5 +251,5 @@ html.js [data-rso-watch].is-in .rso-banner__credit { opacity: 1; }
 .is-mobile .rso.is-motion .rso-banner--unicef .rso-banner__img { object-position: 55.3% 50%; }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro__label, .intro__partners, .rso-banner__credit, .rso-banner__desc { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+  .intro__label, .intro__projects, .rso-banner__credit, .rso-banner__label { transition-duration: 0.01s !important; transition-delay: 0s !important; }
 }
