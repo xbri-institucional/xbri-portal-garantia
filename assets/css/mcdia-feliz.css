@@ -1,0 +1,863 @@
+/* =========================================================
+   XBRI · McDia Feliz (GAR-RSO-03.01_McDiaFeliz) — desktop (1640) e mobile (390)
+   Mesma família da página da UNICEF (unicef.css): usa a base de main.css (tokens, nav, menu,
+   rodapé, reveal) e repete a lógica de movimento da UNICEF, com o M do McDonald's no lugar da
+   palavra "unicef" e os cards de "Onde cada Big Mac faz a diferença" em escada, como no Blog.
+   Medidas do Figma em px de 1640 (mobile: de 390): calc(N * var(--u)).
+   ========================================================= */
+
+:root {
+  --yellow-mcdia: #ffc72b;
+  --gray-200: #e4e4e4; /* surface/muted, border/default */
+  --gray-900: #181818; /* text/strong */
+  --overlay-scrim: rgba(0, 0, 0, 0.6);
+  --smoke-gradient: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 55%, #fff 96%);
+  --smoke-room: calc(200 * var(--u));
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+.hero--mcdia .hero__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.4; /* foto a 40% sobre o preto (Figma) */
+}
+.hero--mcdia .hero__shade {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0, rgba(0, 0, 0, 0) calc(144.5 * var(--u)));
+}
+.hero--mcdia .hero__title {
+  left: calc(138 * var(--u));
+  top: 50%;
+  margin-top: calc(-88.5 * var(--u)); /* bloco de 136 com centro 20,5 acima do meio */
+  gap: calc(10 * var(--u));
+  width: calc(897 * var(--u));
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: 0;
+  color: var(--white);
+}
+.hero__kicker {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(12 * var(--tu)); /* Descriptive/01/Regular */
+  line-height: calc(22 * var(--tu));
+  letter-spacing: calc(1.8 * var(--tu));
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translate3d(0, calc(14 * var(--u)), 0);
+  transition: opacity 1s var(--ease-out-expo) 0.15s, transform 1.2s var(--ease-out-expo) 0.15s;
+}
+.is-ready .hero__kicker { opacity: 1; transform: none; }
+.hero__heading {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(42 * var(--tl)); /* Display/03/Light */
+  line-height: calc(52 * var(--tl));
+  text-transform: uppercase;
+}
+/* logo/mcdia-feliz-sticker-13: 102 × 69, 139 da direita e 80 da base do header */
+/* fica entre a sombra e o esfumaçado do header: some no branco junto com a foto ao rolar */
+.hero__sticker {
+  position: absolute;
+  z-index: 1;
+  right: calc(138.9 * var(--u));
+  bottom: calc(80 * var(--u));
+  width: calc(102.12 * var(--u));
+  height: calc(69.115 * var(--u));
+  max-width: none;
+  opacity: 0;
+  transform: translate3d(0, calc(14 * var(--u)), 0);
+  transition: opacity 1s var(--ease-out-expo) 0.9s, transform 1.2s var(--ease-out-expo) 0.9s;
+}
+.is-ready .hero__sticker { opacity: 1; transform: none; }
+
+/* emenda do esfumaçado do header */
+.page {
+  position: relative;
+  z-index: 1;
+  background: var(--white);
+  overflow-x: clip;
+}
+.page::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  top: -3px;
+  height: 3px;
+  background: var(--white);
+  opacity: var(--smoke, 0);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* =========================================================
+   ESFUMAÇADO DOS BLOCOS DE COR (entrada e saída para o branco)
+   ========================================================= */
+.smoke {
+  position: absolute;
+  left: 0; right: 0;
+  height: min(45%, 45vh);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 4;
+  will-change: opacity;
+}
+.smoke--bottom { bottom: -1px; background: var(--smoke-gradient); }
+.smoke--top { top: -1px; background: var(--smoke-gradient); transform: scaleY(-1); }
+
+/* =========================================================
+   M DO McDONALD'S → BANNER "UNIR, DOAR E ACOLHER" (palco fixo)
+   Figma: section/intro (frase 156 abaixo do header, M 584 × 510 a 282) e banner/mcdia-feliz.
+   ========================================================= */
+.zoom {
+  position: relative;
+  height: calc(100vh + var(--smoke-room) + 150vh); /* palco + respiro de saída + 1,5 tela de percurso */
+}
+.zoom__sticky {
+  position: sticky;
+  top: 0;
+  height: calc(100vh + var(--smoke-room));
+  overflow: hidden;
+  background: var(--white);
+}
+/* camada branca com o M vazado: por baixo dele, o próprio banner (o M mostra a foto do banner) */
+.zoom__veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+.zoom__probe {
+  position: absolute;
+  left: calc(528 * var(--u));
+  top: calc(282 * var(--u));
+  width: calc(584 * var(--u));
+  height: calc(510 * var(--u));
+  visibility: hidden;
+  pointer-events: none;
+}
+.zoom__lead {
+  position: absolute;
+  z-index: 2;
+  left: calc(609 * var(--u));
+  top: calc(156 * var(--u));
+  width: calc(422 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(18 * var(--tu)); /* Headline/03/Regular */
+  line-height: calc(28 * var(--tu));
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--gray-800);
+  white-space: nowrap; /* as duas linhas vêm do <br> */
+  will-change: transform, opacity;
+}
+.zoom .banner--mcdia {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* =========================================================
+   BANNERS
+   ========================================================= */
+.banner {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--black);
+  color: var(--white);
+}
+.banner__media { position: absolute; inset: 0; overflow: hidden; }
+.banner__img { position: absolute; left: 0; width: 100%; max-width: none; object-fit: cover; }
+
+/* McDia Feliz: a foto é posicionada pelo JS (cobre o palco; no início, preenche o M como no Figma) */
+.banner--mcdia { --img-op: 0.4; }
+.banner--mcdia .banner__img {
+  top: 0;
+  height: 100%;
+  object-position: 50% 50%;
+  opacity: var(--img-op);
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+.banner--mcdia .banner__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(228.108deg, rgba(239, 0, 4, 0.1) 0%, rgba(239, 0, 4, 0) 52.806%),
+    linear-gradient(232.766deg, rgba(0, 0, 0, 0) 36.551%, rgba(0, 0, 0, 0.7) 81.521%);
+}
+html.js .zoom .banner--mcdia .banner__shade { opacity: 0; will-change: opacity; }
+.banner__frame {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: calc(1640 * var(--u));
+  height: calc(794 * var(--u));
+  margin-top: calc(-397 * var(--u));
+}
+.zoom .banner__frame { top: 50vh; } /* composição no meio da primeira tela */
+.banner--mcdia .banner__content {
+  position: absolute;
+  left: calc(140 * var(--u));
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: calc(20 * var(--u));
+}
+.banner__words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(42 * var(--tl)); /* Display/03/Light */
+  line-height: calc(52 * var(--tl));
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.banner__word { display: block; }
+.banner__word--2 { margin: calc(-1.26 * var(--u)) 0 0 calc(40 * var(--u)); } /* Figma: 0 / 50,74 / 103 */
+.banner__word--3 { margin-top: calc(0.26 * var(--u)); }
+.banner__text {
+  font-family: var(--font-body);
+  font-weight: 400;
+}
+.banner__text--mcdia {
+  width: calc(537 * var(--tu));
+  font-size: calc(18 * var(--tu)); /* Body Copy/01/Regular */
+  line-height: calc(28 * var(--tu));
+}
+html.js .banner__text--mcdia {
+  opacity: 0;
+  transform: translate3d(0, calc(30 * var(--u)), 0);
+  transition: opacity 1s var(--ease-out-quart), transform 1.2s var(--ease-out-quart);
+}
+html.js .banner--mcdia.is-in .banner__text--mcdia { opacity: 1; transform: none; transition-delay: 0.35s; }
+
+/* Esperança (section/banner-dignidade): altura da tela + respiro de 200 em cima e embaixo, com a
+   composição do Figma (1640 × 794) centralizada, como o banner Dignidade da UNICEF */
+.banner--esperanca {
+  height: calc(100vh + 2 * var(--smoke-room));
+  min-height: calc(1194 * var(--u));
+}
+.banner__parallax { position: absolute; inset: 0; }
+.banner--esperanca .banner__img {
+  --pt: 0.08;
+  --pb: 0.08;
+  top: calc(var(--pt) * -100%);
+  height: calc((1 + var(--pt) + var(--pb)) * 100%);
+  object-position: 46.3% 57.8%; /* centro do recorte do Figma */
+  opacity: 0.5;
+}
+.banner--esperanca .banner__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(239.184deg, rgba(255, 199, 43, 0.3) 0%, rgba(255, 199, 43, 0) 52.806%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 47.649%, rgba(0, 0, 0, 0.7) 95.948%),
+    linear-gradient(244.08deg, rgba(0, 0, 0, 0) 36.181%, rgba(0, 0, 0, 0.6) 94.844%);
+}
+.banner__giant {
+  position: absolute;
+  left: 0;
+  top: calc(44.97 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 100; /* Termina Thin */
+  font-size: calc(201.793 * var(--u));
+  line-height: calc(263.505 * var(--u));
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.banner__giant span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  mix-blend-mode: soft-light;
+  will-change: transform;
+}
+.banner--esperanca .banner__content {
+  position: absolute;
+  left: calc(140 * var(--u));
+  top: calc(368 * var(--u));
+  width: calc(1360 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(20 * var(--u));
+}
+.banner__title {
+  width: calc(534 * var(--tl));
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(34 * var(--tl)); /* Display/04/Light */
+  line-height: calc(44 * var(--tl));
+  text-transform: uppercase;
+}
+.banner--esperanca .banner__text {
+  width: calc(537 * var(--tu));
+  font-size: calc(14 * var(--tu)); /* Body Copy/03/Regular */
+  line-height: calc(24 * var(--tu));
+}
+
+/* =========================================================
+   FOTO + CRÉDITO (Photo/Credit)
+   ========================================================= */
+.photo {
+  position: relative;
+  flex-shrink: 0;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  overflow: hidden;
+  background: var(--gray-200);
+}
+.photo--sm { --w: 309.97; --h: 174.358; }
+.photo--lg { --w: 496.964; --h: 275.335; }
+.photo--history { --w: 772.61; --h: 428.052; }
+.photo--wide { --w: 1360; --h: 755.948; }
+/* a imagem traz a sobra de cima/baixo usada no parallax (--pt / --pb, em fração da altura do quadro);
+   --ptd/--pbd valem no desktop e --ptm/--pbm no mobile, quando a imagem do mobile é outra */
+.photo__img {
+  --pt: var(--ptd, 0);
+  --pb: var(--pbd, 0);
+  position: absolute;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  top: calc(var(--pt) * -100%);
+  height: calc((1 + var(--pt) + var(--pb)) * 100%);
+  object-fit: cover;
+}
+.photo picture { display: contents; }
+[data-parallax] .photo__img,
+[data-parallax] .banner__img { will-change: transform; }
+.photo--tinted::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(232deg, rgba(0, 174, 239, 0.3) 0%, rgba(0, 174, 239, 0) 52.806%);
+}
+.credit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: calc(2 * var(--u)) calc(8 * var(--u));
+  background: var(--overlay-scrim);
+  -webkit-backdrop-filter: blur(calc(7.5 * var(--u)));
+          backdrop-filter: blur(calc(7.5 * var(--u)));
+  font-family: var(--font-body);
+  font-size: calc(12 * var(--tu)); /* Body Copy/04/Regular */
+  line-height: calc(22 * var(--tu));
+  color: var(--white);
+  white-space: nowrap;
+}
+
+/* =========================================================
+   TÍTULOS EM LINHAS (máscara por palavra)
+   ========================================================= */
+.lines__word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.lines__inner {
+  display: inline-block;
+  transform: translate3d(0, 120%, 0);
+  transition: transform 1.5s var(--ease-out-expo);
+  will-change: transform;
+}
+[data-lines].is-in .lines__inner { transform: none; }
+
+/* =========================================================
+   ONDE CADA BIG MAC FAZ A DIFERENÇA (Card/Blog post)
+   Desktop: duas linhas (3 + 2 cards) em escada, com o parallax dos cards do Blog.
+   ========================================================= */
+.highlights { position: relative; }
+.highlights__sticky {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(60 * var(--u));
+  padding: calc(30 * var(--u)) 0 0;
+}
+.highlights__title {
+  width: calc(625 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(28 * var(--tm)); /* Headline/01/Light */
+  line-height: calc(38 * var(--tm));
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--gray-800);
+}
+.highlights__line { display: block; }
+.posts {
+  display: flex;
+  flex-direction: column;
+  gap: calc(100 * var(--u)); /* fim da section/highlights (100) até a linha featured */
+  width: calc(1340 * var(--u));
+}
+.posts__row {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(50 * var(--u));
+}
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: calc(20 * var(--u));
+  flex-shrink: 0;
+  will-change: transform;
+}
+.post--s { width: calc(298 * var(--u)); }
+.post--l { flex: 1 0 0; min-width: 0; }
+.post--m { flex: 1 0 0; min-width: 0; }
+.post--down { padding-top: calc(60 * var(--u)); }
+.post--down-l { padding-top: calc(140 * var(--u)); }
+.post__media.photo { width: 100%; height: auto; aspect-ratio: 413 / 275; }
+.post__text { display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
+.post__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(18 * var(--tu)); /* Headline/03/Regular */
+  line-height: calc(28 * var(--tu));
+  text-transform: uppercase;
+  color: var(--gray-800);
+}
+.post__desc {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: calc(14 * var(--tu)); /* Body Copy/03/Regular */
+  line-height: calc(24 * var(--tu));
+  color: var(--gray-500);
+}
+html.js .post .post__text[data-reveal] { transition-delay: 0.08s; }
+html.js .posts__row > .post:nth-child(2) [data-reveal] { transition-delay: 0.1s; }
+html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s; }
+
+/* =========================================================
+   DEPOIMENTO (Card/Testimonial)
+   ========================================================= */
+.quote { display: flex; justify-content: center; }
+.quote--01 { padding: calc(120 * var(--u)) 0 calc(180 * var(--u)); }
+.quote--02 { padding: calc(180 * var(--u)) 0; }
+.testimonial {
+  display: flex;
+  flex-direction: column;
+  gap: calc(40 * var(--u));
+  width: calc(855 * var(--u));
+}
+.testimonial__quote { position: relative; padding-left: calc(80 * var(--u)); }
+.testimonial__quote p {
+  position: relative;
+  width: calc(775 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(22 * var(--tu)); /* Headline/02/Light */
+  line-height: calc(32 * var(--tu));
+  text-transform: uppercase;
+  color: var(--gray-300); /* text/muted; a cor de text/default preenche as letras com o scroll */
+}
+.fill__word { white-space: nowrap; }
+.testimonial__mark {
+  position: absolute;
+  left: calc(-35 * var(--u));
+  top: calc(-10 * var(--u));
+  width: calc(95 * var(--u));
+  height: calc(86.018 * var(--u));
+}
+.testimonial__author {
+  display: flex;
+  align-items: center;
+  gap: calc(20 * var(--u));
+  padding-left: calc(80 * var(--u));
+}
+.testimonial__avatar { flex-shrink: 0; width: calc(82 * var(--u)); height: calc(61 * var(--u)); object-fit: cover; }
+.testimonial__avatar--empty { display: block; background: var(--gray-200); }
+.testimonial__info {
+  display: flex;
+  flex-direction: column;
+  font-size: calc(14 * var(--tu));
+  line-height: calc(24 * var(--tu));
+  color: var(--gray-800);
+  white-space: nowrap;
+}
+.testimonial__name {
+  margin-bottom: calc(-3 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 400; /* Headline/04/Regular */
+  text-transform: uppercase;
+}
+.testimonial__role { font-family: var(--font-body); font-weight: 400; } /* Body Copy/03/Regular */
+
+/* =========================================================
+   GALERIA + LETREIRO (loop horizontal)
+   ========================================================= */
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: calc(20 * var(--u));
+  padding-bottom: calc(160 * var(--u));
+}
+.gallery__row { position: relative; height: calc(275.335 * var(--u)); }
+.marquee__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.marquee__set {
+  display: flex;
+  flex-shrink: 0;
+  gap: calc(20 * var(--u));
+  padding-right: calc(20 * var(--u));
+}
+.gallery__row--01 .marquee__set { align-items: flex-end; height: calc(275.335 * var(--u)); }
+.gallery__row--02 .marquee__set { align-items: flex-start; }
+
+/* =========================================================
+   NÚMEROS + HISTÓRIA
+   ========================================================= */
+.impact {
+  display: flex;
+  flex-direction: column;
+  gap: calc(100 * var(--u));
+  width: calc(1360 * var(--u));
+  margin: 0 auto;
+  padding: calc(120 * var(--u)) 0;
+}
+.numbers { display: flex; flex-direction: column; gap: calc(20 * var(--u)); }
+.numbers__title,
+.history__title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(28 * var(--tm)); /* Headline/01/Light */
+  line-height: calc(38 * var(--tm));
+  text-transform: uppercase;
+  color: var(--gray-800);
+}
+.numbers__title { width: calc(538 * var(--u)); }
+.numbers__row { display: flex; align-items: flex-start; gap: calc(50 * var(--u)); }
+.number { width: calc(421.333 * var(--u)); flex-shrink: 0; will-change: transform; }
+.number:first-child { width: calc(421 * var(--u)); }
+.number:nth-child(2) { padding-top: calc(200 * var(--u)); }
+.number:nth-child(3) { padding-top: calc(400 * var(--u)); }
+.number__box { display: flex; flex-direction: column; gap: calc(10 * var(--u)); padding-top: calc(40 * var(--u)); }
+.number__value {
+  height: calc(88 * var(--u));
+  font-size: 0;
+  line-height: 0;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.number__big {
+  font-family: var(--font-display);
+  font-weight: 200; /* Termina Extra Light */
+  font-size: calc(88 * var(--u));
+  line-height: calc(88 * var(--u));
+  color: var(--red-700);
+}
+.number__gap {
+  color: var(--gray-900);
+  font-family: var(--font-display);
+  font-weight: 200;
+  font-size: calc(68 * var(--u));
+  line-height: calc(78 * var(--u));
+  white-space: pre;
+}
+.number__unit {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(22 * var(--u));
+  line-height: calc(32 * var(--u));
+  color: var(--gray-800);
+  white-space: pre;
+}
+.number__unit--accent { color: var(--red-700); }
+.number__label {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  font-size: calc(14 * var(--tu)); /* Body Copy/03/Regular */
+  line-height: calc(24 * var(--tu));
+  color: var(--gray-800);
+}
+.number__note { color: var(--gray-500); }
+
+.history { display: flex; align-items: center; gap: calc(50 * var(--u)); }
+.history__text { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; gap: calc(20 * var(--u)); }
+.history__desc {
+  font-family: var(--font-body);
+  font-size: calc(14 * var(--tu)); /* Body Copy/03/Regular */
+  line-height: calc(24 * var(--tu));
+  color: var(--gray-500);
+}
+
+/* =========================================================
+   ÁREA AMARELA (section/brasil) — mesma lógica do bloco azul da UNICEF
+   ========================================================= */
+.brasil {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(180 * var(--u)) 0 calc(120 * var(--u) + var(--smoke-room)); /* Figma: 180 / 320 (120 + respiro do esfumaçado) */
+  background:
+    linear-gradient(252.508deg, rgba(0, 174, 239, 0.2) 0%, rgba(0, 174, 239, 0) 52.806%),
+    var(--yellow-mcdia);
+  color: var(--gray-900);
+  overflow-x: clip;
+}
+.brasil__highlights {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: calc(1360 * var(--u));
+}
+.highlight { width: calc(419 * var(--u)); flex-shrink: 0; will-change: transform; }
+.highlight:nth-child(2) { padding-top: calc(200 * var(--u)); }
+.highlight:nth-child(3) { padding-top: calc(400 * var(--u)); }
+.highlight__box { position: relative; padding-top: calc(40 * var(--u)); }
+/* linha do destaque (border/strong): cresce da esquerda com o scroll */
+.highlight__line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--gray-500);
+  transform: scaleX(var(--line, 1));
+  transform-origin: left center;
+  will-change: transform;
+}
+.highlight__text {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(18 * var(--tu)); /* Headline/03/Regular */
+  line-height: calc(28 * var(--tu));
+  text-transform: uppercase;
+  color: var(--gray-900);
+}
+.marquee--values {
+  align-self: stretch;
+  padding: calc(120 * var(--u)) 0;
+}
+.marquee__text {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(100 * var(--u));
+  line-height: calc(100 * var(--u));
+  text-transform: uppercase;
+  white-space: pre;
+  padding-right: 0;
+  color: var(--gray-900);
+}
+.brasil__media { display: flex; flex-direction: column; gap: calc(40 * var(--u)); width: calc(1360 * var(--u)); }
+
+.future { display: flex; align-items: flex-start; justify-content: space-between; width: calc(1360 * var(--u)); }
+.future__label {
+  width: calc(304 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(12 * var(--tu)); /* Descriptive/01/Regular */
+  line-height: calc(22 * var(--tu));
+  letter-spacing: calc(1.8 * var(--tu));
+  text-transform: uppercase;
+  color: var(--gray-500);
+}
+.future__label-line { display: block; }
+.future--strong .future__label { color: var(--gray-900); }
+.future__text { display: flex; flex-direction: column; width: calc(891 * var(--u)); }
+.future__lead {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(22 * var(--tu)); /* Headline/02/Light */
+  line-height: calc(32 * var(--tu));
+  text-transform: uppercase;
+  color: var(--gray-900);
+}
+.future__closing {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(18 * var(--tu)); /* Headline/03/Light */
+  line-height: calc(28 * var(--tu));
+  text-transform: uppercase;
+  color: var(--gray-800);
+}
+
+/* =========================================================
+   FECHAMENTO: depoimento 02, foto e texto final
+   ========================================================= */
+.closing { display: flex; flex-direction: column; align-items: center; }
+.final { display: flex; flex-direction: column; gap: calc(40 * var(--u)); width: calc(1360 * var(--u)); }
+.photo--empty { background: var(--gray-200); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lines__inner, .hero__kicker, .hero__sticker, .banner__text--mcdia { transition-duration: 0.01s; }
+}
+
+/* =========================================================
+   MOBILE — frame GAR-RSO-03.01_McDiaFeliz Mobile (390); html.is-mobile, --u = 1px do frame de 390.
+   Banners e blocos de cor seguem a regra do desktop: respiro onde o esfumaçado entra e sai.
+   ========================================================= */
+.is-mobile .smoke { height: calc(140 * var(--u)); }
+
+/* header: 640, foto a 40%, título 22/32; sticker a 30 da direita e 80 da base */
+.is-mobile .hero--mcdia { height: calc(640 * var(--u)); }
+.is-mobile .hero--mcdia .hero__shade { background: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0, rgba(0, 0, 0, 0) calc(112.78 * var(--u))); }
+.is-mobile .hero--mcdia .hero__title {
+  left: calc(30 * var(--u) + var(--gx));
+  top: calc(249.17 * var(--u));
+  margin-top: 0;
+  width: calc(330 * var(--u));
+  white-space: normal;
+}
+.is-mobile .hero__heading { display: block; font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); } /* Headline/02/Light */
+.is-mobile .hero__heading .hero__line { display: inline; }
+.is-mobile .hero__heading .hero__line + .hero__line::before { content: " "; }
+.is-mobile .hero__heading .split__space { display: inline; width: auto; }
+.is-mobile .hero__heading .split__space::before { content: " "; }
+.is-mobile .hero__sticker { right: calc(30 * var(--u) + var(--gx)); bottom: calc(80 * var(--u)); }
+
+/* M (section/intro, 290 × 253 a 246) → banner (720): o palco tem no mínimo 840 (120 de respiro na saída) */
+.is-mobile .zoom { height: calc(max(100vh, 840 * var(--u)) + 150vh); }
+.is-mobile .zoom__sticky { height: max(100vh, calc(840 * var(--u))); }
+.is-mobile .zoom__probe { left: calc(50 * var(--u) + var(--gx)); top: calc(246 * var(--u)); width: calc(290 * var(--u)); height: calc(253.253 * var(--u)); }
+.is-mobile .zoom__lead { left: calc(30 * var(--u) + var(--gx)); top: calc(120 * var(--u)); width: calc(330 * var(--u)); white-space: normal; }
+.is-mobile .zoom__lead br { display: none; }
+.is-mobile .banner--mcdia { --img-op: 0.5; }
+.is-mobile .zoom .banner__frame,
+.is-mobile .banner__frame {
+  top: 0;
+  left: var(--gx);
+  margin-top: 0;
+  width: calc(390 * var(--u));
+  height: calc(720 * var(--u));
+}
+.is-mobile .banner--mcdia .banner__shade {
+  background:
+    linear-gradient(263.695deg, rgba(239, 0, 4, 0.1) -9.911%, rgba(239, 0, 4, 0) 53.343%),
+    linear-gradient(234.014deg, rgba(0, 0, 0, 0) 26.491%, rgba(0, 0, 0, 0.85) 89.319%);
+}
+.is-mobile .banner--mcdia .banner__content { left: calc(30 * var(--u)); right: calc(30 * var(--u)); top: auto; bottom: calc(110 * var(--u)); justify-content: flex-end; }
+.is-mobile .banner__words { font-size: calc(28 * var(--u)); line-height: calc(38 * var(--u)); } /* Headline/01/Light */
+.is-mobile .banner__word--2 { margin: 0 0 0 calc(27 * var(--u)); }
+.is-mobile .banner__word--3 { margin-top: 0; }
+.is-mobile .banner__text--mcdia { width: calc(330 * var(--u)); font-size: calc(16 * var(--u)); line-height: calc(26 * var(--u)); } /* Body Copy/02/Regular */
+
+/* Onde cada Big Mac: trilho de 5 cards (280, imagem 280 × 158) fixo enquanto anda 1240 para a esquerda;
+   o último card termina na margem esquerda da coluna (30), como o primeiro (igual às áreas da UNICEF) */
+.is-mobile .highlights { --hs-extra: 80; --hs-hold: 120; height: calc((566 + 1240 + var(--hs-extra) + var(--hs-hold)) * var(--u)); }
+.is-mobile .highlights__sticky {
+  position: sticky;
+  top: max(0px, calc(50vh - 283 * var(--u)));
+  padding: calc(80 * var(--u)) 0 calc(80 * var(--u)) calc(30 * var(--u) + var(--gx));
+  overflow: hidden;
+}
+.is-mobile .highlights__title {
+  width: calc(330 * var(--u));
+  font-size: calc(22 * var(--u)); /* Headline/02/Light */
+  line-height: calc(32 * var(--u));
+}
+.is-mobile .highlights__line { display: inline; }
+.is-mobile .posts { flex-direction: row; gap: calc(50 * var(--u)); width: calc(360 * var(--u)); align-self: flex-start; will-change: transform; }
+.is-mobile .posts__row { display: contents; }
+.is-mobile .post,
+.is-mobile .post--l,
+.is-mobile .post--m { flex: 0 0 auto; width: calc(280 * var(--u)); padding-top: 0; }
+.is-mobile .post__media.photo { aspect-ratio: 280 / 158; }
+.is-mobile .post__title { font-size: calc(14 * var(--u)); line-height: calc(24 * var(--u)); } /* Headline/04/Regular */
+.is-mobile .post__desc { font-size: calc(14 * var(--u)); line-height: calc(24 * var(--u)); }
+.is-mobile .photo__img { --pt: var(--ptm, var(--ptd, 0)); --pb: var(--pbm, var(--pbd, 0)); }
+
+/* depoimentos (Card/Testimonial Mobile) */
+.is-mobile .quote--01 { padding: calc(120 * var(--u)) 0 calc(140 * var(--u)); }
+.is-mobile .quote--02 { padding: calc(100 * var(--u)) 0; }
+.is-mobile .testimonial { width: calc(330 * var(--u)); gap: calc(20 * var(--u)); padding-top: calc(40 * var(--u)); }
+.is-mobile .testimonial__quote { padding-left: 0; }
+.is-mobile .testimonial__quote p { width: 100%; font-size: calc(18 * var(--u)); line-height: calc(28 * var(--u)); } /* Headline/03/Light */
+.is-mobile .testimonial__mark { left: calc(-19 * var(--u)); top: calc(-42 * var(--u)); width: calc(47.5 * var(--u)); height: calc(43.009 * var(--u)); }
+.is-mobile .testimonial__author { flex-direction: column; align-items: flex-start; gap: calc(10 * var(--u)); padding-left: 0; }
+.is-mobile .testimonial__info { white-space: normal; }
+
+/* galeria: fotos de 155 × 87 e 248 × 138 */
+.is-mobile .photo--sm { --w: 155; --h: 87; }
+.is-mobile .photo--lg { --w: 248; --h: 138; }
+.is-mobile .gallery__row,
+.is-mobile .gallery__row--01 .marquee__set { height: calc(138 * var(--u)); }
+
+/* Esperança: composição de 640 com 100 de respiro em cima e embaixo (840) */
+.is-mobile .banner--esperanca { height: calc(840 * var(--u)); min-height: 0; }
+.is-mobile .banner--esperanca .banner__frame { top: calc(100 * var(--u)); height: calc(640 * var(--u)); }
+.is-mobile .banner--esperanca .banner__img { opacity: 1; object-position: 50% 56.7%; } /* Figma mobile: foto a 100% (a camada de baixo fica coberta) */
+.is-mobile .banner__shade { left: calc(-1 * var(--gx)); right: calc(-1 * var(--gx)); }
+.is-mobile .banner--esperanca .banner__shade {
+  background:
+    linear-gradient(244.991deg, rgba(239, 0, 4, 0.1) 18.446%, rgba(239, 0, 4, 0) 60.41%),
+    linear-gradient(202.438deg, rgba(0, 0, 0, 0) 27.423%, rgba(0, 0, 0, 0.7) 85.751%),
+    linear-gradient(251.25deg, rgba(0, 0, 0, 0) 28.883%, rgba(0, 0, 0, 0.9) 75.507%);
+}
+.is-mobile .banner__giant {
+  top: calc(40 * var(--u));
+  font-size: calc(49.055 * var(--u)); /* Termina Thin */
+  line-height: calc(64 * var(--u));
+}
+.is-mobile .banner--esperanca .banner__content { left: calc(30 * var(--u)); top: calc(464.14 * var(--u)); width: calc(330 * var(--u)); }
+.is-mobile .banner__title { width: 100%; font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); } /* Headline/02/Light */
+.is-mobile .banner--esperanca .banner__text { width: 100%; font-size: calc(14 * var(--u)); line-height: calc(24 * var(--u)); }
+
+/* números e história: empilhados, sem escada */
+.is-mobile .impact { width: calc(330 * var(--u)); padding: calc(120 * var(--u)) 0; gap: calc(100 * var(--u)); }
+.is-mobile .numbers__title,
+.is-mobile .history__title { width: 100%; font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); } /* Headline/02/Light */
+.is-mobile .numbers { gap: calc(60 * var(--u)); }
+.is-mobile .numbers__row { flex-direction: column; gap: calc(50 * var(--u)); }
+.is-mobile .number,
+.is-mobile .number:first-child { width: 100%; padding-top: 0; }
+.is-mobile .number__box { border-top: 1px solid var(--gray-200); padding-top: calc(40 * var(--u) - 1px); }
+.is-mobile .number__value { height: auto; }
+.is-mobile .number__big { font-size: calc(42 * var(--u)); line-height: calc(52 * var(--u)); }
+.is-mobile .number__gap,
+.is-mobile .number__unit { font-size: calc(18 * var(--u)); line-height: calc(28 * var(--u)); }
+.is-mobile .number__gap { color: var(--gray-800); font-weight: 300; }
+.is-mobile .number__label { font-size: calc(12 * var(--u)); line-height: calc(22 * var(--u)); gap: calc(10 * var(--u)); } /* Body Copy/04/Regular */
+.is-mobile .history { flex-direction: column; align-items: stretch; gap: calc(50 * var(--u)); }
+.is-mobile .history .photo { order: -1; width: 100%; height: calc(183 * var(--u)); }
+.is-mobile .history__desc { font-size: calc(14 * var(--u)); line-height: calc(24 * var(--u)); }
+
+/* área amarela: destaques empilhados; entrada 100 (Figma) e saída 100 + 100 de respiro do esfumaçado */
+.is-mobile .brasil {
+  padding: calc(100 * var(--u)) calc(30 * var(--u) + var(--gx)) calc(200 * var(--u));
+  background: var(--yellow-mcdia); /* Figma mobile: amarelo chapado */
+}
+.is-mobile .brasil__highlights { flex-direction: column; gap: calc(40 * var(--u)); width: 100%; }
+.is-mobile .highlight,
+.is-mobile .highlight:nth-child(2),
+.is-mobile .highlight:nth-child(3) { width: 100%; padding-top: 0; }
+.is-mobile .highlight__box { padding: calc(16 * var(--u)) 0; }
+.is-mobile .highlight__line { background: var(--white); } /* border/inverse */
+.is-mobile .highlight__text { font-size: calc(14 * var(--u)); line-height: calc(24 * var(--u)); } /* Headline/04/Regular */
+.is-mobile .marquee--values { margin: 0 calc(-30 * var(--u) - var(--gx)); }
+.is-mobile .marquee__text { font-size: calc(64 * var(--u)); line-height: calc(64 * var(--u)); }
+.is-mobile .brasil__media { width: 100%; gap: 0; }
+.is-mobile .brasil__media .photo { width: 100%; height: calc(200 * var(--u)); }
+.is-mobile .brasil__media .photo--tinted::after { background: linear-gradient(234.376deg, rgba(0, 174, 239, 0.3) 0%, rgba(0, 174, 239, 0) 52.806%); }
+.is-mobile .future { flex-direction: column; gap: calc(20 * var(--u)); width: 100%; padding-top: calc(40 * var(--u)); }
+.is-mobile .future__label { width: 100%; }
+.is-mobile .future__text { width: 100%; }
+.is-mobile .future__lead { font-size: calc(18 * var(--u)); line-height: calc(28 * var(--u)); } /* Headline/03/Light */
+
+/* fechamento: foto (330 × 183) e texto final */
+.is-mobile .final { width: calc(330 * var(--u)); gap: 0; padding-bottom: calc(80 * var(--u)); }
+.is-mobile .final .photo { width: 100%; height: calc(183 * var(--u)); }
+.is-mobile .future__closing { font-size: calc(18 * var(--u)); line-height: calc(28 * var(--u)); }
+
+@media (max-width: 1023px) {
+  :root { --mobile-layout: 1; }
+}
