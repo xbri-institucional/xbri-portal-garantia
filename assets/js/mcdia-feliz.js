@@ -208,8 +208,14 @@
     const bannerWords = banner.querySelector('[data-split-group]');
     const smoke = zoom.querySelector('[data-zoom-smoke]');
     const curve = bezier(0.75, 0, 0.67, 1);
-    const ZOOM_END = 0.78; // fração do percurso em que o M termina de ampliar
-    const TEXT_IN = 0.66; // os textos do banner começam a subir ainda no fim do zoom
+    // distâncias em telas de rolagem (o percurso do palco tem 1,75 tela: 1,17 de zoom e o resto com o
+    // banner parado antes de soltar; 24/12: +0,25 tela parado a pedido do Wesley)
+    const ZOOM_VH = 1.17; // o M termina de ampliar
+    const TEXT_VH = 0.99; // os textos do banner começam a subir ainda no fim do zoom
+    const LEAD_VH = 0.21; // a frase de cima sai
+    let ZOOM_END = 0.67;
+    let TEXT_IN = 0.57;
+    let LEAD_END = 0.12;
     const MW = 584; // caixa do vetor do M no Figma (desktop)
     const AX = 291; // ponto de ampliação, em unidades do M: meio da haste central
     const AY = 380;
@@ -246,6 +252,9 @@
       const H = vh(); // área visível do palco (o respiro de baixo só aparece depois que ele solta)
       const Hs = sticky.offsetHeight;
       m.len = Math.max(1, zoom.offsetHeight - Hs);
+      ZOOM_END = Math.min(1, (ZOOM_VH * H) / m.len);
+      TEXT_IN = Math.min(1, (TEXT_VH * H) / m.len);
+      LEAD_END = Math.min(1, (LEAD_VH * H) / m.len);
       // o zoom começa quando o meio do M chega ao meio da tela: se o M ainda está abaixo do meio
       // quando o palco prende, o palco prende mais acima (top negativo), sem subir mais do que o
       // respiro de baixo do palco
@@ -294,6 +303,8 @@
       write() {
         if (st.bottom < -10 || st.top > vh() + 10 || !m.B) return;
         const { p } = st;
+        // saída para o branco: o véu cresce nos 320 px em que a base do palco sobe (como no Esperança)
+        smoke.style.opacity = clamp((vh() - st.bottom) / (320 * u())).toFixed(3);
         // 1) o M amplia em volta da haste central
         const zt = clamp(p / ZOOM_END);
         const s = 1 + (m.sMax - 1) * curve(zt);
@@ -304,7 +315,7 @@
         word.setAttribute('transform', `matrix(${ks.toFixed(5)} 0 0 ${ks.toFixed(5)} ${(m.cx + s * (m.x0 - m.cx)).toFixed(2)} ${(m.cy + s * (m.y0 - m.cy)).toFixed(2)})`);
         veil.style.visibility = zt >= 1 ? 'hidden' : 'visible';
         // 2) a frase sai
-        const lt = X.ease.cubicOut(clamp(p / 0.14));
+        const lt = X.ease.cubicOut(clamp(p / LEAD_END));
         lead.style.opacity = (1 - lt).toFixed(3);
         lead.style.transform = `translate3d(0, ${(-40 * u() * lt).toFixed(2)}px, 0)`;
         // 3) a foto passa do quadro do M (que amplia junto) para o enquadramento do banner,
@@ -325,8 +336,6 @@
         // 4) textos do banner
         if (p > TEXT_IN) setText(true);
         else if (p < TEXT_IN - 0.08) setText(false);
-        // 5) saída para o branco
-        smoke.style.opacity = clamp((vh() - st.bottom) / (320 * u())).toFixed(3);
       },
     });
   })();
@@ -515,8 +524,15 @@
       g, items: [...g.querySelectorAll('[data-card-stair]')], top: 0, h: 0, flat: false,
     }));
     if (!rows.length) return;
+    // as duas linhas usam o progresso do bloco inteiro: os cards de mesma posição andam juntos e a
+    // distância entre a primeira e a segunda linha fica sempre a do Figma (100)
+    const block = rows[0].g.parentElement;
+    const bk = { top: 0, h: 0 };
     modules.push({
-      read() { rows.forEach((r) => { const b = r.g.getBoundingClientRect(); r.top = b.top; r.h = b.height; }); },
+      read() {
+        const b = block.getBoundingClientRect(); bk.top = b.top; bk.h = b.height;
+        rows.forEach((r) => { const c = r.g.getBoundingClientRect(); r.top = c.top; r.h = c.height; });
+      },
       write() {
         const H = vh();
         rows.forEach((r) => {
@@ -526,7 +542,7 @@
           }
           r.flat = false;
           if (r.top > H + 40 || r.top + r.h < -40) return;
-          const p = clamp((H - r.top) / (H + r.h));
+          const p = clamp((H - bk.top) / (H + bk.h));
           const n = r.items.length;
           r.items.forEach((el, k) => {
             el.style.transform = `translate3d(0, ${((n - 1 - k) * STEP * u() * p).toFixed(2)}px, 0)`;
@@ -547,6 +563,7 @@
     const groups = [...document.querySelectorAll('[data-stairs]')].map((g) => ({
       g,
       lead: g.dataset.stairsLead ? g.parentElement.querySelector(g.dataset.stairsLead) : null,
+      approach: parseFloat(g.dataset.stairsApproach) || APPROACH,
       items: [...g.querySelectorAll('[data-stair]')].map((el) => ({ el, off: parseFloat(el.dataset.stair) || 0 })),
       top: 0, h: 0,
     }));
@@ -566,9 +583,9 @@
           // linear com o scroll, de quando o grupo entra pela base até sair pelo topo
           const p = clamp((H - gr.top) / (H + gr.h));
           gr.items.forEach((i) => {
-            i.el.style.transform = `translate3d(0, ${((max - i.off) * u() * APPROACH * p).toFixed(2)}px, 0)`;
+            i.el.style.transform = `translate3d(0, ${((max - i.off) * u() * gr.approach * p).toFixed(2)}px, 0)`;
           });
-          if (gr.lead) gr.lead.style.transform = `translate3d(0, ${(max * u() * APPROACH * p).toFixed(2)}px, 0)`;
+          if (gr.lead) gr.lead.style.transform = `translate3d(0, ${(max * u() * gr.approach * p).toFixed(2)}px, 0)`;
         });
       },
     });
