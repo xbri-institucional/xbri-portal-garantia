@@ -717,7 +717,7 @@ html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s;
    FECHAMENTO: depoimento 02, foto e texto final
    ========================================================= */
 .closing { display: flex; flex-direction: column; align-items: center; }
-.final { display: flex; flex-direction: column; gap: calc(40 * var(--u)); width: calc(1360 * var(--u)); }
+.final { display: flex; flex-direction: column; gap: calc(40 * var(--u)); width: calc(1360 * var(--u)); padding-bottom: calc(80 * var(--u)); } /* respiro de 80 até o rodapé (Figma: padding-bottom do bloco final; no mobile também 80) */
 .photo--empty { background: var(--gray-200); }
 /* mobile: luz amarela no canto superior direito da foto final (Figma) */
 .is-mobile .photo--final::after {
