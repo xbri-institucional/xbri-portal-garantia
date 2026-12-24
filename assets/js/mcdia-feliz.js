@@ -671,6 +671,171 @@
     });
   })();
 
+  /* =========================================================
+     VÍDEO EM MODAL (section/video → GAR-RSO-03.02_ModalVideo)
+     O player da chamada abre o modal do tamanho da tela e o vídeo começa tocando (com som: o clique libera).
+     Controles: play/pause; progresso clicável e arrastável; volume (o ícone liga e desliga o som e a barra
+     ajusta o nível, arrastável). Fecha no X, no Esc ou clicando no fundo; pausa ao fechar, trava a rolagem
+     enquanto aberto e devolve o foco ao player. Onde o navegador não deixa o script mudar o volume (iOS),
+     o mudo continua funcionando e a barra fica só como indicador.
+     ========================================================= */
+  (() => {
+    const modal = document.querySelector('[data-video-modal]');
+    const opener = document.querySelector('[data-video-open]');
+    if (!modal || !opener) return;
+    const video = modal.querySelector('[data-video]');
+    const player = modal.querySelector('[data-video-player]');
+    const closeBtn = modal.querySelector('[data-video-close]');
+    const toggle = modal.querySelector('[data-video-toggle]');
+    const muteBtn = modal.querySelector('[data-video-mute]');
+    const prog = modal.querySelector('[data-video-progress]');
+    const vol = modal.querySelector('[data-video-volume]');
+    let open = false;
+    let hideTimer = 0;
+    let level = 0.7; // nível inicial (Figma: 70%)
+    // volume ajustável por script? (no iOS o volume é só do aparelho e a propriedade não muda)
+    const volumeWritable = (() => { try { const t = document.createElement('video'); t.volume = 0.5; return Math.abs(t.volume - 0.5) < 0.01; } catch (e) { return false; } })();
+    if (!volumeWritable) { vol.classList.add('is-readonly'); vol.setAttribute('aria-readonly', 'true'); vol.removeAttribute('tabindex'); level = 1; }
+    // o vídeo só carrega ao abrir o modal (data-src): main.js toca sem som todos os <video> da página ao
+    // carregar, o que aqui baixaria o vídeo à toa; e o vídeo do modal começa com som
+    video.muted = false;
+    if (volumeWritable) video.volume = level;
+
+    const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+    const setP = (el, p) => { el.style.setProperty('--p', clamp(p).toFixed(4)); };
+    const renderTime = () => {
+      const d = video.duration || 0;
+      const p = d ? video.currentTime / d : 0;
+      setP(prog, p);
+      prog.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+      prog.setAttribute('aria-valuetext', `${fmt(video.currentTime)} de ${fmt(d)}`);
+    };
+    const renderPlay = () => {
+      const paused = video.paused;
+      modal.classList.toggle('is-paused', paused);
+      toggle.setAttribute('aria-label', paused ? 'Reproduzir vídeo' : 'Pausar vídeo');
+    };
+    const renderVol = () => {
+      const muted = video.muted || video.volume === 0;
+      modal.classList.toggle('is-muted', muted);
+      muteBtn.setAttribute('aria-label', muted ? 'Ativar som' : 'Desativar som');
+      const v = muted ? 0 : (volumeWritable ? video.volume : 1);
+      setP(vol, v);
+      vol.setAttribute('aria-valuenow', String(Math.round(v * 100)));
+      vol.setAttribute('aria-valuetext', `${Math.round(v * 100)}%`);
+    };
+    let raf = 0;
+    const loop = () => { renderTime(); raf = open ? requestAnimationFrame(loop) : 0; };
+
+    const play = () => { const pr = video.play(); if (pr && pr.catch) pr.catch(() => { /* sem permissão para tocar com som: tenta sem som */ video.muted = true; renderVol(); video.play().catch(() => {}); }); };
+    const focusables = () => [...modal.querySelectorAll('button, [tabindex="0"]')].filter((el) => el.offsetParent !== null);
+
+    const openModal = () => {
+      if (open) return;
+      open = true;
+      clearTimeout(hideTimer);
+      if (!video.getAttribute('src') && video.dataset.src) { video.preload = 'auto'; video.src = video.dataset.src; }
+      modal.hidden = false;
+      root.classList.add('is-video-open');
+      if (X.lenis) X.lenis.stop();
+      requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add('is-open')));
+      play();
+      renderPlay(); renderVol();
+      if (!raf) raf = requestAnimationFrame(loop);
+      closeBtn.focus({ preventScroll: true });
+    };
+    const closeModal = () => {
+      if (!open) return;
+      open = false;
+      video.pause();
+      modal.classList.remove('is-open');
+      root.classList.remove('is-video-open');
+      if (X.lenis) X.lenis.start();
+      hideTimer = setTimeout(() => { modal.hidden = true; }, X.reduceMotion ? 0 : 600);
+      opener.focus({ preventScroll: true });
+    };
+
+    opener.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    // clique no fundo (fora do vídeo e do X) fecha
+    modal.addEventListener('click', (e) => { if (!player.contains(e.target) && !closeBtn.contains(e.target)) closeModal(); });
+    modal.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+      if (e.key === 'Tab') { // foco preso no modal
+        const f = focusables();
+        if (!f.length) return;
+        const first = f[0];
+        const last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+    // clicar no vídeo também alterna play/pause
+    video.addEventListener('click', () => { if (video.paused) play(); else video.pause(); });
+    toggle.addEventListener('click', () => { if (video.paused) play(); else video.pause(); });
+    ['play', 'pause', 'ended'].forEach((ev) => video.addEventListener(ev, renderPlay));
+    ['loadedmetadata', 'timeupdate', 'seeked'].forEach((ev) => video.addEventListener(ev, renderTime));
+    video.addEventListener('volumechange', renderVol);
+
+    muteBtn.addEventListener('click', () => {
+      if (video.muted || video.volume === 0) { video.muted = false; if (volumeWritable && video.volume === 0) video.volume = level || 0.7; } else { video.muted = true; }
+      renderVol();
+    });
+
+    // barras arrastáveis (pointer events: mouse, toque e caneta)
+    const drag = (el, onValue) => {
+      const valueAt = (x) => { const r = el.getBoundingClientRect(); return clamp((x - r.left) / r.width); };
+      el.addEventListener('pointerdown', (e) => {
+        if (el.classList.contains('is-readonly')) return;
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        el.classList.add('is-drag');
+        onValue(valueAt(e.clientX), true);
+        const move = (ev) => onValue(valueAt(ev.clientX), true);
+        const up = (ev) => {
+          el.classList.remove('is-drag');
+          el.removeEventListener('pointermove', move);
+          el.removeEventListener('pointerup', up);
+          el.removeEventListener('pointercancel', up);
+          onValue(valueAt(ev.clientX), false);
+        };
+        el.addEventListener('pointermove', move);
+        el.addEventListener('pointerup', up);
+        el.addEventListener('pointercancel', up);
+      });
+    };
+    let wasPlaying = false;
+    let dragging = false;
+    drag(prog, (p, live) => {
+      const d = video.duration;
+      if (!d) return;
+      if (live && !dragging) { dragging = true; wasPlaying = !video.paused; video.pause(); }
+      video.currentTime = p * d;
+      setP(prog, p);
+      if (!live) { dragging = false; if (wasPlaying) play(); }
+    });
+    const setLevel = (v) => {
+      level = clamp(v);
+      video.volume = level;
+      video.muted = level === 0;
+      renderVol();
+    };
+    drag(vol, (v) => setLevel(v));
+    const keys = (el, step, get, set) => el.addEventListener('keydown', (e) => {
+      if (el.classList.contains('is-readonly')) return;
+      let v = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') v = get() + step;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') v = get() - step;
+      else if (e.key === 'Home') v = 0;
+      else if (e.key === 'End') v = 1;
+      if (v === null) return;
+      e.preventDefault();
+      set(clamp(v));
+    });
+    keys(prog, 0.05, () => (video.duration ? video.currentTime / video.duration : 0), (p) => { if (video.duration) video.currentTime = p * video.duration; renderTime(); });
+    keys(vol, 0.1, () => (video.muted ? 0 : video.volume), setLevel);
+    renderTime(); renderPlay(); renderVol();
+  })();
+
   /* ---------------- ciclo ---------------- */
   const measureAll = () => modules.forEach((mod) => mod.measure && mod.measure());
   const tick = () => {
