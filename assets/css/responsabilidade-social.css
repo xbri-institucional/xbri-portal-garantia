@@ -123,7 +123,7 @@ html.js .is-ready .intro__projects { opacity: 1; transform: none; }
   color: var(--white);
 }
 .rso-banner__line { display: block; }
-/* Figma 23/12: rótulo da iniciativa + frase, bloco centralizado na vertical a 140 da esquerda, 20 entre os dois */
+/* Figma 24/12: logo da iniciativa + frase, bloco centralizado na vertical a 140 da esquerda, 30 entre os dois no desktop (20 no mobile) */
 .rso-banner__text {
   position: absolute;
   left: calc(140 * var(--u));
@@ -132,7 +132,7 @@ html.js .is-ready .intro__projects { opacity: 1; transform: none; }
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: calc(20 * var(--u));
+  gap: calc(30 * var(--u));
 }
 .rso-banner__text .rso-banner__title { position: static; left: auto; top: auto; transform: none; }
 /* rótulo: Headline/04/Regular 14/24, caixa alta, text/inverse */
@@ -145,7 +145,7 @@ html.js .is-ready .intro__projects { opacity: 1; transform: none; }
   text-transform: uppercase;
   color: var(--white);
 }
-/* Figma 24/12: logos no lugar dos rótulos (UNICEF branco 122 × 42; sticker do McDia Feliz 102 × 69), 20 acima da frase */
+/* Figma 24/12: logos no lugar dos rótulos (UNICEF branco 122 × 42; sticker do McDia Feliz 102 × 69), 30 acima da frase no desktop e 20 no mobile */
 .rso-banner__logo { display: block; height: auto; max-width: none; }
 .rso-banner__logo--unicef { width: calc(121.59 * var(--u)); }
 .rso-banner__logo--mcdia { width: calc(102.12 * var(--u)); }
@@ -242,8 +242,8 @@ html.js [data-rso-watch].is-in .rso-banner__credit { opacity: 1; }
 .is-mobile .rso-banner__line .split__space { display: inline; width: auto; }
 .is-mobile .rso-banner__line .split__space::before { content: " "; }
 .is-mobile .rso-banner__label { font-size: calc(14 * var(--u)); line-height: calc(24 * var(--u)); }
-/* Figma 23/12: rótulo e frase alinhados embaixo, 110 acima da base */
-.is-mobile .rso-banner__text { left: calc(30 * var(--u) + var(--gx)); top: auto; bottom: calc(110 * var(--u)); transform: none; }
+/* Figma 24/12: logo e frase alinhados embaixo, 110 acima da base, 20 entre os dois */
+.is-mobile .rso-banner__text { left: calc(30 * var(--u) + var(--gx)); top: auto; bottom: calc(110 * var(--u)); transform: none; gap: calc(20 * var(--u)); }
 .is-mobile .rso-banner__credit {
   left: calc(30 * var(--u) + var(--gx));
   right: auto;
