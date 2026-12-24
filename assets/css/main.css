@@ -660,13 +660,27 @@ html.js .card-manual[data-reveal] { transition-delay: 0.14s; }
 .menu__link:focus-visible .menu__line,
 .menu__link:hover .menu__line { transform: translateX(calc(20 * var(--u))) scaleX(1); }
 
-/* linha de baixo: Responsabilidade Social à esquerda, redes à direita */
+/* linha de baixo: aviso de direitos à esquerda, redes à direita */
 .menu__bottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: calc(20 * var(--u));
   width: 100%;
   will-change: transform, opacity;
+}
+/* aviso de direitos (Body Copy/04/Uppercase/Regular 12/22, text-subtle): texto, sem link */
+.menu__legal {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: calc(12 * var(--tu));
+  line-height: calc(22 * var(--tu));
+  text-transform: uppercase;
+  color: var(--gray-500);
+  cursor: default;
 }
 .menu__socials {
   display: flex;
@@ -827,7 +841,10 @@ html.is-mobile { --tu: var(--u); --tm: var(--u); --tl: var(--u); } /* no mobile 
   justify-content: center;
   gap: calc(20 * var(--u));
 }
-.is-mobile .menu__socials { gap: calc(30 * var(--u)); }
+.is-mobile .menu__socials { gap: calc(30 * var(--u)); flex-shrink: 0; }
+/* item que não cabe em uma linha (Responsabilidade Social) quebra em duas, como no Figma */
+.is-mobile .menu__link { white-space: normal; }
+.is-mobile .menu__break { display: block; height: 0; overflow: hidden; }
 
 /* =========================================================
    AVISO DE COOKIES (Banner/Cookie consent — GAR-POR-01.01A_AvisoCookies)

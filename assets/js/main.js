@@ -208,6 +208,40 @@
     if (p && p.catch) p.catch(() => {});
   });
 
+  // Menu (GAR-POR-02.01_Aberto, Figma 24/12): Responsabilidade Social deixa a linha de baixo e vira item
+  // principal, o último da lista; no lugar dele entra o aviso de direitos (texto pequeno, sem link).
+  // Feito aqui porque o HTML do menu das páginas protegidas fica no conteúdo cifrado. Idempotente:
+  // se o HTML já trouxer o item e o aviso, nada é duplicado.
+  (() => {
+    const m = document.querySelector('[data-menu]');
+    if (!m) return;
+    const isRso = (el) => /^responsabilidade social$/i.test(el.textContent.replace(/\s+/g, ' ').trim());
+    const list = m.querySelector('.menu__list');
+    const current = list && [...list.querySelectorAll('.menu__link')].find(isRso);
+    if (current) {
+      // item já no HTML: garante o ponto de quebra do mobile
+      const t = current.querySelector('.menu__text');
+      if (t && !t.querySelector('.menu__break')) t.innerHTML = 'Responsabilidade<span class="menu__break"> </span>Social';
+    } else if (list) {
+      const li = document.createElement('li');
+      li.className = 'menu__item';
+      li.setAttribute('data-menu-item', '');
+      li.dataset.image = SITE_ROOT + 'assets/img/menu-6.jpg'; // foto da coluna da direita no hover (a única ainda sem item)
+      li.innerHTML = '<a class="menu__link" href="#"><span class="menu__text">Responsabilidade<span class="menu__break"> </span>Social</span><span class="menu__line"></span></a>';
+      list.appendChild(li); // no mobile o espaço vira quebra de linha (menu__break), como no Figma; destino definido logo abaixo, junto com os demais links de Responsabilidade Social
+    }
+    const bottom = m.querySelector('.menu__bottom');
+    if (!bottom) return;
+    const small = [...bottom.children].find((el) => el.tagName === 'A' && isRso(el));
+    if (small) small.remove();
+    if (!bottom.querySelector('.menu__legal')) {
+      const legal = document.createElement('p');
+      legal.className = 'menu__legal';
+      legal.textContent = '© 2026 XBRI. Todos os direitos reservados.';
+      bottom.insertBefore(legal, bottom.firstChild);
+    }
+  })();
+
   // páginas já publicadas: os itens do menu apontam para elas (o HTML das páginas protegidas não precisa ser refeito)
   const PAGE_LINKS = { Blog: 'blog/' };
   document.querySelectorAll('.menu__link').forEach((a) => {
@@ -217,7 +251,7 @@
     if (location.pathname.replace(/\/index\.html$/, '/').endsWith('/' + path)) a.setAttribute('aria-current', 'page');
   });
 
-  // Responsabilidade Social (linha de baixo do menu e, se houver, rodapé) leva à página inicial de
+  // Responsabilidade Social (último item do menu e, se houver, rodapé) leva à página inicial de
   // Responsabilidade Social, que reúne UNICEF e McDia Feliz (troca o link das páginas já publicadas sem refazer o HTML protegido)
   const RSO_PATH = 'responsabilidade-social/';
   document.querySelectorAll('[data-menu] a, .footer a').forEach((a) => {
