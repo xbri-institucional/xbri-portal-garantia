@@ -908,7 +908,7 @@ html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s;
 
 /* =========================================================
    VÍDEO (section/video, Figma 24/12): chamada + player que abre o modal
-   Desktop: título 28/38 em 625, 40 até o player de 1000 × 600 (raio 24), 160 até o banner Esperança.
+   Desktop: título 28/38 em 625, 40 até o player de 900 × 540 (raio 21,6; Figma 24/12), 160 até o banner Esperança.
    Mobile: título 22/32 em 3 linhas, 30 até o player de 330 × 420 (raio 20).
    ========================================================= */
 .vchamada {
@@ -933,15 +933,15 @@ html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s;
   position: relative;
   display: block;
   flex-shrink: 0;
-  width: calc(1000 * var(--u));
-  height: calc(600 * var(--u));
+  width: calc(900 * var(--u)); /* Figma 24/12: 900 × 540, tudo a 0,9 do 1000 × 600 anterior */
+  height: calc(540 * var(--u));
   padding: 0;
   border: 0;
-  border-radius: calc(24 * var(--u));
+  border-radius: calc(21.6 * var(--u));
   overflow: hidden;
   isolation: isolate;
   background: #ededf0;
-  box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) rgba(0, 0, 0, 0.12);
+  box-shadow: 0 calc(21.6 * var(--u)) calc(54 * var(--u)) rgba(0, 0, 0, 0.12);
   cursor: pointer;
   -webkit-mask-image: -webkit-radial-gradient(white, black); /* recorte arredondado com filtros no Safari */
 }
@@ -957,11 +957,11 @@ html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s;
 }
 .vplayer__fundo {
   position: absolute;
-  left: calc(-130 * var(--u));
-  top: calc(-60 * var(--u));
-  width: calc(1200 * var(--u));
-  height: calc(720 * var(--u));
-  filter: blur(calc(64 * var(--u))); /* layer blur 128 do Figma */
+  left: calc(-117 * var(--u));
+  top: calc(-54 * var(--u));
+  width: calc(1080 * var(--u));
+  height: calc(648 * var(--u));
+  filter: blur(calc(57.6 * var(--u))); /* layer blur 115,2 do Figma */
 }
 .vplayer__fundo img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .vplayer__veu {
@@ -973,22 +973,22 @@ html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s;
 .vplayer__box {
   position: absolute;
   z-index: 2;
-  left: calc(308 * var(--u));
-  top: calc(92.04 * var(--u));
-  width: calc(384 * var(--u));
-  height: calc(450 * var(--u));
-  border-radius: calc(50 * var(--u));
+  left: calc(277.2 * var(--u));
+  top: calc(82.83 * var(--u));
+  width: calc(345.6 * var(--u));
+  height: calc(405 * var(--u));
+  border-radius: calc(45 * var(--u));
   background: rgba(185, 0, 4, 0.9);
-  -webkit-backdrop-filter: blur(calc(7.5 * var(--u)));
-          backdrop-filter: blur(calc(7.5 * var(--u)));
+  -webkit-backdrop-filter: blur(calc(6.75 * var(--u)));
+          backdrop-filter: blur(calc(6.75 * var(--u)));
 }
 .vplayer__menina {
   position: absolute;
   z-index: 3;
-  left: calc(224.5 * var(--u));
-  top: calc(-19.96 * var(--u));
-  width: calc(551 * var(--u));
-  height: calc(688.75 * var(--u));
+  left: calc(202.05 * var(--u));
+  top: calc(-17.97 * var(--u));
+  width: calc(495.9 * var(--u));
+  height: calc(619.875 * var(--u));
 }
 .vplayer__menina img { display: block; width: 100%; height: 100%; max-width: none; }
 .vplayer__estrelas {
@@ -1000,18 +1000,18 @@ html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s;
   overflow: visible;
 }
 .vplayer__estrelas--m { display: none; }
-/* botão play em vidro: branco 18% com desfoque do fundo (94, raio cheio) */
+/* botão play em vidro: branco 18% com desfoque do fundo (84,6, raio cheio) */
 .vplayer__play {
   position: absolute;
   z-index: 5;
-  left: calc(453 * var(--u));
-  top: calc(253.04 * var(--u));
-  width: calc(94 * var(--u));
-  height: calc(94 * var(--u));
+  left: calc(407.7 * var(--u));
+  top: calc(236.73 * var(--u));
+  width: calc(84.6 * var(--u));
+  height: calc(84.6 * var(--u));
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.18);
-  -webkit-backdrop-filter: blur(calc(8.39 * var(--u)));
-          backdrop-filter: blur(calc(8.39 * var(--u)));
+  -webkit-backdrop-filter: blur(calc(7.55 * var(--u)));
+          backdrop-filter: blur(calc(7.55 * var(--u)));
   transition: background-color 0.4s ease-out, transform 1.3s var(--ease-out-expo);
 }
 .vplayer__play svg { display: block; width: 100%; height: 100%; }
@@ -1214,7 +1214,7 @@ html.is-video-open { overflow: hidden; }
 .is-mobile .vplayer__menina { left: calc(-0.3 * var(--u)); top: calc(48.02 * var(--u)); width: calc(330.6 * var(--u)); height: calc(413.25 * var(--u)); }
 .is-mobile .vplayer__estrelas--d { display: none; }
 .is-mobile .vplayer__estrelas--m { display: block; }
-.is-mobile .vplayer__play { left: calc(131.4 * var(--u)); top: calc(206.42 * var(--u)); width: calc(67.2 * var(--u)); height: calc(67.2 * var(--u)); }
+.is-mobile .vplayer__play { left: calc(131.4 * var(--u)); top: calc(206.42 * var(--u)); width: calc(67.2 * var(--u)); height: calc(67.2 * var(--u)); -webkit-backdrop-filter: blur(calc(8.39 * var(--u))); backdrop-filter: blur(calc(8.39 * var(--u))); }
 
 /* modal no mobile: 330 × 440 (raio 12), controles a 14 das bordas, ícones de 14 e 18, nível de 56 */
 .is-mobile .vmodal__player {

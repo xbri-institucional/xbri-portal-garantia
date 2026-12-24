@@ -3,8 +3,8 @@
    Fim da página McDia Feliz: chamada + banner da UNICEF (section/banner-unicef).
    Fim da página UNICEF: chamada + banner do McDia Feliz (section/banner-mcdia-feliz).
    Mesmo banner da Página Inicial de Responsabilidade Social (mesmas classes rso-banner…), no estado
-   parado do Figma: 1640 × 794 no desktop e 390 × 720 no mobile. Chamada (Descriptive/01/Regular, como
-   "Projetos que apoiamos"), "Veja também", 20 acima do banner; 80 do banner até o rodapé.
+   parado do Figma: 1640 × 794 no desktop e 390 × 720 no mobile. Chamada "Veja também" (Headline/02/Light,
+   Figma 24/12), 20 acima do banner; 80 do banner até o rodapé.
    Carregado pelas páginas unicef/ e mcdia-feliz/, depois de main.css. Comportamento: rso-banner.js
    (entradas) + o parallax das imagens de unicef.js / mcdia-feliz.js ([data-parallax]).
    As regras do banner repetem as de responsabilidade-social.css (que segue com as suas): ao mudar uma,
@@ -20,14 +20,14 @@
   padding-bottom: calc(80 * var(--u));
   background: var(--white);
 }
-/* chamada: Descriptive/01/Regular 12/22, 15%, caixa alta, text/default, na margem do grid (140) */
+/* chamada (Figma 24/12): Headline/02/Light 22/32, caixa alta, text/default, na margem do grid (140), 20 até o banner */
 .rso-cross__label {
   padding: 0 calc(140 * var(--u));
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: calc(12 * var(--tu));
-  line-height: calc(22 * var(--tu));
-  letter-spacing: 0.15em;
+  font-weight: 300;
+  font-size: calc(22 * var(--tu));
+  line-height: calc(32 * var(--tu));
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--gray-800);
   white-space: nowrap;
@@ -129,7 +129,7 @@ html.js [data-rso-watch].is-in .rso-banner__credit { opacity: 1; }
 /* =========================================================
    MOBILE (grid de 390; tablet com coluna de até 480 centralizada)
    ========================================================= */
-.is-mobile .rso-cross__label { padding: 0 calc(30 * var(--u) + var(--gx)); }
+.is-mobile .rso-cross__label { padding: 0 calc(30 * var(--u) + var(--gx)); font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); }
 .is-mobile .rso-cross .rso-banner { height: calc(720 * var(--u)); }
 .is-mobile .rso-banner--unicef .rso-banner__img { object-position: 55.7% 50%; opacity: 0.5; }
 .is-mobile .rso-banner--mcdia .rso-banner__img { opacity: 0.5; }

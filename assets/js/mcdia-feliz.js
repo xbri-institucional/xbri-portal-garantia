@@ -104,8 +104,11 @@
     const FROM = [188, 188, 188]; // text/muted
     const TO = [51, 51, 51]; // text/default
     const EDGE = 90; // largura da borda suave da máscara, em px do Figma
-    const START = 0.65; // começa com a citação a 65% da altura da tela
-    const END = 0.15; // termina com ela a 15% da tela, ainda bem visível (no início 20%)
+    // 24/12 (pedido do Wesley): o preenchimento começa antes e termina com a citação inteira preenchida
+    // antes de ela chegar ao topo: começa com o topo da citação a 78% da altura da tela (antes 65%) e
+    // termina quando o fim da citação passa por 42% da tela (antes: topo da citação a 15%)
+    const START = 0.78;
+    const END = 0.42; // posição do FIM da citação ao terminar
     const LAG = 0.2; // a máscara segue a rolagem com um leve atraso (s): numa rolagem rápida a leitura
     // ainda aparece como uma varredura curta, e ela alcança a rolagem logo em seguida
     let fdt = 1 / 60;
@@ -163,7 +166,8 @@
         const H = vh();
         const edge = EDGE * u();
         quotes.forEach((q) => {
-          const target = clamp((H * START - q.top) / (H * (START - END)));
+          const span = Math.max(H * 0.25, H * START - (H * END - q.h)); // percurso do topo da citação, do início ao fim
+          const target = clamp((H * START - q.top) / span);
           // fora da tela a máscara já fica no ponto da rolagem
           if (q.top > H + 40 || q.top + q.h < -40) { q.shown = target; return; }
           q.shown += (target - q.shown) * (1 - Math.exp(-fdt / LAG));
