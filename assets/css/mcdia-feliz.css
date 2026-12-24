@@ -233,7 +233,7 @@ html.js .zoom .banner--mcdia .banner__shade { opacity: 0; will-change: opacity; 
   font-weight: 400;
 }
 .banner__text--mcdia {
-  width: calc(537 * var(--u)); /* caixa do Figma (537) com o texto em 14 */
+  width: calc(419 * var(--u)); /* caixa do Figma (419, 24/12): 3 linhas, "Ayrton Senna." juntos na última */
   font-size: calc(14 * var(--tu)); /* Body Copy/03/Regular (Figma 24/12) */
   line-height: calc(24 * var(--tu));
 }
@@ -385,7 +385,7 @@ html.js .banner--mcdia.is-in .banner__text--mcdia { opacity: 1; transform: none;
   flex-direction: column;
   align-items: center;
   gap: calc(60 * var(--u));
-  padding: calc(150 * var(--u)) 0 0; /* Figma: 120 do fim do banner + 30 da section/highlights */
+  padding: calc(150 * var(--u)) 0 calc(120 * var(--u)); /* Figma: 120 do fim do banner + 30 da section/highlights; embaixo, 120 da section/areas (+ 120 do depoimento) */
 }
 .highlights__title {
   width: calc(625 * var(--u));
@@ -401,7 +401,7 @@ html.js .banner--mcdia.is-in .banner__text--mcdia { opacity: 1; transform: none;
 .posts {
   display: flex;
   flex-direction: column;
-  gap: calc(100 * var(--u)); /* fim da section/highlights (100) até a linha featured */
+  gap: calc(140 * var(--u)); /* fim da section/highlights (140, Figma 24/12) até a linha featured */
   width: calc(1340 * var(--u));
 }
 .posts__row {
@@ -547,9 +547,9 @@ html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s;
 .numbers__row { display: flex; align-items: flex-start; gap: calc(50 * var(--u)); }
 .number { width: calc(421.333 * var(--u)); flex-shrink: 0; will-change: transform; }
 .number:first-child { width: calc(421 * var(--u)); }
-/* degraus maiores que no Figma (200 / 400), para os números não se encostarem no scroll (24/12) */
-.number:nth-child(2) { padding-top: calc(340 * var(--u)); }
-.number:nth-child(3) { padding-top: calc(680 * var(--u)); }
+/* degraus maiores que no Figma (200 / 400), para os números não se encostarem no scroll (24/12: meio-termo 270 / 540) */
+.number:nth-child(2) { padding-top: calc(270 * var(--u)); }
+.number:nth-child(3) { padding-top: calc(540 * var(--u)); }
 .number__box { display: flex; flex-direction: column; gap: calc(10 * var(--u)); padding-top: calc(40 * var(--u)); }
 .number__value {
   height: calc(88 * var(--u));
