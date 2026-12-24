@@ -889,6 +889,8 @@ html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s;
 
 /* fechamento: foto (330 × 183) e texto final */
 .is-mobile .final { width: calc(330 * var(--u)); gap: 0; padding-bottom: calc(80 * var(--u)); }
+/* Figma 24/12: com o banner cruzado da UNICEF depois do fechamento (rso-banner.css), 120 do texto final até a chamada "Veja também", no desktop e no mobile */
+.closing:has(+ .rso-cross) .final { padding-bottom: calc(120 * var(--u)); }
 .is-mobile .final .photo { width: 100%; height: calc(183 * var(--u)); }
 .is-mobile .future__closing { font-size: calc(18 * var(--u)); line-height: calc(28 * var(--u)); }
 
