@@ -208,8 +208,8 @@
     const bannerWords = banner.querySelector('[data-split-group]');
     const smoke = zoom.querySelector('[data-zoom-smoke]');
     const curve = bezier(0.75, 0, 0.67, 1);
-    // distâncias em telas de rolagem (o percurso do palco tem 1,75 tela: 1,17 de zoom e o resto com o
-    // banner parado antes de soltar; 24/12: +0,25 tela parado a pedido do Wesley)
+    // distâncias em telas de rolagem (o percurso do palco tem 1,90 tela: 1,17 de zoom e o resto com o
+    // banner parado, em zoom out leve, antes de soltar; 24/12: 1,90 a pedido do Wesley, igual à UNICEF)
     const ZOOM_VH = 1.17; // o M termina de ampliar
     const TEXT_VH = 0.99; // os textos do banner começam a subir ainda no fim do zoom
     const LEAD_VH = 0.21; // a frase de cima sai
@@ -261,6 +261,7 @@
       m.off = Math.max(H / 2 - (m.y0 + pr.height / 2), H - Hs);
       const top = Math.min(0, m.off);
       sticky.style.top = `${top.toFixed(2)}px`;
+      sticky.style.setProperty('--zoom-shift', `${(-top).toFixed(2)}px`); // composição do banner no meio da tela com o palco preso
       const vt = -top; // primeira linha visível do palco preso
       m.sMax = 1.08 * Math.max(
         m.cx / (R.l * m.k),

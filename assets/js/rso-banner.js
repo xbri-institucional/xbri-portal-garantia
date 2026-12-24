@@ -37,6 +37,13 @@
     });
   }, { rootMargin: '0px 0px -25% 0px' });
 
+  // o banner inteiro é o link para a página da parceria; nome do link para leitores de tela (24/12)
+  const LABELS = { 'rso-banner--unicef': 'Conheça o apoio da XBRI ao UNICEF', 'rso-banner--mcdia': 'Conheça o apoio da XBRI ao McDia Feliz' };
+  sections.forEach((s) => s.querySelectorAll('a.rso-banner').forEach((a) => {
+    const k = Object.keys(LABELS).find((c) => a.classList.contains(c));
+    if (k) a.setAttribute('aria-label', LABELS[k]);
+  }));
+
   sections.forEach((s) => {
     s.querySelectorAll('[data-rso-cross-label]').forEach((el) => labelIO.observe(el));
     s.querySelectorAll('[data-rso-watch]').forEach((el) => bannerIO.observe(el));

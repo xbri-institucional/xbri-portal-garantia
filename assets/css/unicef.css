@@ -113,7 +113,7 @@
 
 .zoom {
   position: relative;
-  height: calc(100vh + var(--smoke-room) + 150vh); /* palco + respiro de saída + 1,5 tela de percurso */
+  height: calc(100vh + var(--smoke-room) + 190vh); /* palco + respiro de saída + 1,90 tela de percurso (1,17 de zoom e o resto com o banner parado; 24/12: igual ao McDia Feliz) */
 }
 .zoom__sticky {
   position: sticky;
@@ -768,7 +768,7 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
 .is-mobile .hero__heading .split__space::before { content: " "; }
 
 /* palavra "unicef" (section/intro) → banner Cuidar (720): o palco tem no mínimo 840 (120 de respiro na saída) */
-.is-mobile .zoom { height: calc(max(100vh, 840 * var(--u)) + 150vh); }
+.is-mobile .zoom { height: calc(max(100vh, 840 * var(--u)) + 190vh); } /* 1,90 tela de percurso (24/12) */
 .is-mobile .zoom__sticky { height: max(100vh, calc(840 * var(--u))); }
 .is-mobile .zoom__word,
 .is-mobile .zoom__probe {

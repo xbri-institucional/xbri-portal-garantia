@@ -115,7 +115,7 @@
    ========================================================= */
 .zoom {
   position: relative;
-  height: calc(100vh + var(--smoke-room) + 175vh); /* palco + respiro de saída + 1,75 tela de percurso (1,17 de zoom e o resto com o banner parado; 24/12: +0,25) */
+  height: calc(100vh + var(--smoke-room) + 190vh); /* palco + respiro de saída + 1,90 tela de percurso (1,17 de zoom e o resto com o banner parado; 24/12: 1,90 a pedido do Wesley, igual à UNICEF) */
 }
 .zoom__sticky {
   position: sticky;
@@ -202,7 +202,10 @@ html.js .zoom .banner--mcdia .banner__shade { opacity: 0; will-change: opacity; 
   height: calc(794 * var(--u));
   margin-top: calc(-397 * var(--u));
 }
-.zoom .banner__frame { top: 50vh; } /* composição no meio da primeira tela */
+/* composição no meio da tela com o palco preso: o palco pode prender acima do topo (top negativo, para o zoom
+   começar com o M no meio da tela); --zoom-shift (JS) devolve essa diferença e o bloco Unir, doar e acolher
+   fica centralizado na vertical (24/12) */
+.zoom .banner__frame { top: calc(50vh + var(--zoom-shift, 0px)); }
 .banner--mcdia .banner__content {
   position: absolute;
   left: calc(140 * var(--u));
@@ -757,7 +760,7 @@ html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s;
 .is-mobile .hero__sticker { right: calc(30 * var(--u) + var(--gx)); bottom: calc(80 * var(--u)); }
 
 /* M (section/intro, 290 × 253 a 246) → banner (720): o palco tem no mínimo 840 (120 de respiro na saída) */
-.is-mobile .zoom { height: calc(max(100vh, 840 * var(--u)) + 175vh); }
+.is-mobile .zoom { height: calc(max(100vh, 840 * var(--u)) + 190vh); } /* 1,90 tela de percurso (24/12) */
 .is-mobile .zoom__sticky { height: max(100vh, calc(840 * var(--u))); }
 .is-mobile .zoom__probe { left: calc(50 * var(--u) + var(--gx)); top: calc(246 * var(--u)); width: calc(290 * var(--u)); height: calc(253.253 * var(--u)); }
 .is-mobile .zoom__lead { left: calc(30 * var(--u) + var(--gx)); top: calc(120 * var(--u)); width: calc(330 * var(--u)); white-space: normal; }
@@ -776,6 +779,8 @@ html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s;
     linear-gradient(263.695deg, rgba(239, 0, 4, 0.1) -9.911%, rgba(239, 0, 4, 0) 53.343%),
     linear-gradient(234.014deg, rgba(0, 0, 0, 0) 26.491%, rgba(0, 0, 0, 0.85) 89.319%);
 }
+/* mobile: a composição de 720 fica no meio da tela com o palco preso (24/12) */
+.is-mobile .zoom .banner__frame { top: calc(max(0px, (100vh - 720 * var(--u)) / 2) + var(--zoom-shift, 0px)); }
 .is-mobile .banner--mcdia .banner__content { left: calc(30 * var(--u)); right: calc(30 * var(--u)); top: auto; bottom: calc(110 * var(--u)); justify-content: flex-end; }
 .is-mobile .banner__words { font-size: calc(28 * var(--u)); line-height: calc(38 * var(--u)); } /* Headline/01/Light */
 .is-mobile .banner__word--2 { margin: 0 0 0 calc(27 * var(--u)); }

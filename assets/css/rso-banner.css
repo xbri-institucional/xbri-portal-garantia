@@ -45,7 +45,8 @@ html.js .rso-cross__label.is-in { opacity: 1; transform: none; }
   color: var(--white);
 }
 .rso-banner--mcdia { z-index: 2; }
-.rso-banner:focus-visible { outline-offset: calc(-4 * var(--u)); }
+.rso-banner { cursor: pointer; } /* o banner inteiro é o link para a página da parceria (24/12) */
+.rso-banner:focus-visible { outline: 2px solid var(--red-500); outline-offset: calc(-6 * var(--u)); } /* foco de teclado visível sobre a foto */
 .rso-banner__media { position: absolute; inset: 0; overflow: hidden; }
 .rso-banner__img {
   position: absolute;

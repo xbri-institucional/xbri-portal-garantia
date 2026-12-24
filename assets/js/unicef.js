@@ -207,8 +207,15 @@
     const bannerWords = banner.querySelector('[data-split-group]');
     const smoke = zoom.querySelector('[data-zoom-smoke]');
     const curve = bezier(0.75, 0, 0.67, 1);
-    const ZOOM_END = 0.78; // fração do percurso em que a palavra termina de ampliar
-    const TEXT_IN = 0.66; // os textos do banner começam a subir ainda no fim do zoom
+    // distâncias em telas de rolagem, como no McDia Feliz (24/12): o percurso do palco tem 1,90 tela;
+    // a palavra termina de ampliar em 1,17 tela, os textos do banner sobem a partir de 0,99 e a frase de cima
+    // sai em 0,21; o resto (0,73 tela) é o banner parado, em zoom out leve, antes de soltar
+    const ZOOM_VH = 1.17;
+    const TEXT_VH = 0.99;
+    const LEAD_VH = 0.21;
+    let ZOOM_END = 0.78; // frações do percurso (recalculadas em measure)
+    let TEXT_IN = 0.66;
+    let LEAD_END = 0.14;
 
     // marcador da linha de base do texto
     const base = document.createElement('span');
@@ -256,6 +263,9 @@
       const H = vh(); // área visível do palco (o respiro de baixo só aparece depois que ele solta)
       m.sMax = 1.06 * Math.max(2 * Math.max(m.cx, W - m.cx) / stem, 2 * Math.max(m.cy, H - m.cy) / (xh * 0.9));
       m.len = Math.max(1, zoom.offsetHeight - sticky.offsetHeight);
+      ZOOM_END = Math.min(1, (ZOOM_VH * H) / m.len);
+      TEXT_IN = Math.min(1, (TEXT_VH * H) / m.len);
+      LEAD_END = Math.min(1, (LEAD_VH * H) / m.len);
       // o zoom começa quando o meio da palavra (altura das minúsculas) chega ao meio da tela:
       // se a palavra ainda está abaixo do meio quando o palco prende, o palco prende mais acima (top negativo);
       // se já passou do meio, o zoom começa um pouco antes de o palco prender
@@ -292,7 +302,7 @@
         }
         veil.style.visibility = zt >= 1 ? 'hidden' : 'visible';
         // 2) a frase sai
-        const lt = X.ease.cubicOut(clamp(p / 0.14));
+        const lt = X.ease.cubicOut(clamp(p / LEAD_END));
         lead.style.opacity = (1 - lt).toFixed(3);
         lead.style.transform = `translate3d(0, ${(-40 * u() * lt).toFixed(2)}px, 0)`;
         // 3) a foto do banner faz um zoom out contínuo até o palco soltar (nada fica parado)
