@@ -243,6 +243,26 @@ html.js .banner__text--mcdia {
   transition: opacity 1s var(--ease-out-quart), transform 1.2s var(--ease-out-quart);
 }
 html.js .banner--mcdia.is-in .banner__text--mcdia { opacity: 1; transform: none; transition-delay: 0.35s; }
+/* créditos dos banners (Figma 24/12), no padrão dos banners da UNICEF: texto à direita, na margem do grid
+   (138 da borda), no rodapé da composição de 794; no Unir, Doar e Acolher entra com o texto, no fim do
+   zoom, e sai com o banner */
+.banner__credit {
+  position: absolute;
+  z-index: 2;
+  right: calc(138 * var(--u));
+  top: calc(718 * var(--u));
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: calc(12 * var(--tu)); /* Body Copy/04/Regular */
+  line-height: calc(22 * var(--tu));
+  color: var(--gray-200); /* text/inverse-subtle */
+  text-align: right;
+  white-space: nowrap;
+}
+/* Esperança: o crédito fica dentro do bloco de texto (140 → 1500, topo 368): mesmo lugar, 718 na composição e 138 da borda */
+.banner--esperanca .banner__credit { right: calc(-2 * var(--u)); top: calc(350 * var(--u)); }
+html.js .banner--mcdia .banner__credit { opacity: 0; transition: opacity 1s var(--ease-out-quart); }
+html.js .banner--mcdia.is-in .banner__credit { opacity: 1; transition-delay: 0.6s; }
 
 /* Esperança (section/banner-dignidade): altura da tela + respiro de 200 em cima e embaixo, com a
    composição do Figma (1640 × 794) centralizada, como o banner Dignidade da UNICEF */
@@ -699,9 +719,18 @@ html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s;
 .closing { display: flex; flex-direction: column; align-items: center; }
 .final { display: flex; flex-direction: column; gap: calc(40 * var(--u)); width: calc(1360 * var(--u)); }
 .photo--empty { background: var(--gray-200); }
+/* mobile: luz amarela no canto superior direito da foto final (Figma) */
+.is-mobile .photo--final::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(231.935deg, rgba(255, 199, 43, 0.3) 0%, rgba(255, 199, 43, 0) 52.806%);
+}
+.photo--final .credit { z-index: 2; }
 
 @media (prefers-reduced-motion: reduce) {
-  .lines__inner, .hero__kicker, .hero__sticker, .banner__text--mcdia { transition-duration: 0.01s; }
+  .lines__inner, .hero__kicker, .hero__sticker, .banner__text--mcdia, .banner__credit { transition-duration: 0.01s; }
 }
 
 /* =========================================================
@@ -751,6 +780,8 @@ html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s;
 .is-mobile .banner__words { font-size: calc(28 * var(--u)); line-height: calc(38 * var(--u)); } /* Headline/01/Light */
 .is-mobile .banner__word--2 { margin: 0 0 0 calc(27 * var(--u)); }
 .is-mobile .banner__word--3 { margin-top: 0; }
+.is-mobile .banner__credit { left: calc(30 * var(--u)); right: auto; text-align: left; }
+.is-mobile .banner--mcdia .banner__credit { top: calc(646 * var(--u)); } /* 52 da base do banner de 720 */
 .is-mobile .banner__text--mcdia { width: calc(330 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(24 * var(--u)); } /* Body Copy/03/Regular (Figma 24/12) */
 
 /* Onde cada Big Mac: trilho de 5 cards (280, imagem 280 × 158) fixo enquanto anda 1240 para a esquerda;
@@ -805,6 +836,8 @@ html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s;
     linear-gradient(202.438deg, rgba(0, 0, 0, 0) 27.423%, rgba(0, 0, 0, 0.7) 85.751%),
     linear-gradient(251.25deg, rgba(0, 0, 0, 0) 28.883%, rgba(0, 0, 0, 0.9) 75.507%);
 }
+/* mobile: no Figma o crédito (a 92 da base) cai em cima do texto; aqui ele vem logo abaixo do texto */
+.is-mobile .banner--esperanca .banner__credit { position: static; }
 .is-mobile .banner__giant {
   top: calc(40 * var(--u));
   font-size: calc(49.055 * var(--u)); /* Termina Thin */

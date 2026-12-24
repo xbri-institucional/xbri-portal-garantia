@@ -45,6 +45,21 @@
   transition: opacity 1s var(--ease-out-expo) 0.15s, transform 1.2s var(--ease-out-expo) 0.15s;
 }
 .is-ready .hero__kicker { opacity: 1; transform: none; }
+
+/* logo/unicef (Figma 23/12): 122 × 42, branco, a 140 da direita e 79 da base do header */
+.hero__logo {
+  position: absolute;
+  z-index: 1;
+  right: calc(140 * var(--u));
+  bottom: calc(79 * var(--u));
+  width: calc(121.59 * var(--u));
+  height: auto;
+  max-width: none;
+  opacity: 0;
+  transform: translate3d(0, calc(14 * var(--u)), 0);
+  transition: opacity 1s var(--ease-out-expo) 0.9s, transform 1.2s var(--ease-out-expo) 0.9s;
+}
+.is-ready .hero__logo { opacity: 1; transform: none; }
 .hero__heading {
   display: flex;
   flex-direction: column;
@@ -200,15 +215,15 @@
   inset: 0;
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: calc(54 * var(--u)); /* Display/02/Light */
-  line-height: calc(64 * var(--u));
+  font-size: calc(42 * var(--u)); /* Display/03/Light (Figma 23/12) */
+  line-height: calc(52 * var(--u));
   text-transform: uppercase;
   white-space: nowrap;
 }
 .banner__word { position: absolute; display: block; }
 .banner__word--1 { left: calc(140 * var(--u)); top: calc(228 * var(--u)); }
-.banner__word--2 { left: calc(253.9 * var(--u)); top: calc(288.74 * var(--u)); }
-.banner__word--3 { left: calc(160.56 * var(--u)); top: calc(350.6 * var(--u)); }
+.banner__word--2 { left: calc(180 * var(--u)); top: calc(278.74 * var(--u)); }
+.banner__word--3 { left: calc(140 * var(--u)); top: calc(331 * var(--u)); }
 .banner__text {
   font-family: var(--font-body);
   font-weight: 400;
@@ -686,6 +701,16 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
   line-height: calc(24 * var(--tu));
   color: var(--gray-500);
 }
+/* Oportunidades que começam agora (Figma 23/12): rótulo em duas linhas e texto em Headline/03/Light */
+.future__label-line { display: block; }
+.future__desc--closing {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(18 * var(--tu));
+  line-height: calc(28 * var(--tu));
+  text-transform: uppercase;
+  color: var(--gray-800);
+}
 
 /* =========================================================
    FECHAMENTO: depoimento 02, oportunidades e aviso
@@ -715,7 +740,7 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lines__inner, .hero__kicker, .banner__text--cuidar { transition-duration: 0.01s; }
+  .lines__inner, .hero__kicker, .banner__text--cuidar, .hero__logo { transition-duration: 0.01s; }
 }
 
 /* =========================================================
@@ -777,11 +802,11 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
 }
 .is-mobile .banner__words { font-size: calc(28 * var(--u)); line-height: calc(38 * var(--u)); } /* Headline/01/Light */
 .is-mobile .banner__word--1 { left: calc(30 * var(--u)); top: calc(60 * var(--u)); }
-.is-mobile .banner__word--2 { left: calc(89 * var(--u)); top: calc(98 * var(--u)); }
-.is-mobile .banner__word--3 { left: calc(41 * var(--u)); top: calc(136 * var(--u)); }
+.is-mobile .banner__word--2 { left: calc(57 * var(--u)); top: calc(98 * var(--u)); }
+.is-mobile .banner__word--3 { left: calc(30 * var(--u)); top: calc(136 * var(--u)); }
 .is-mobile .banner__text--cuidar {
   left: calc(30 * var(--u));
-  top: calc(492 * var(--u));
+  top: calc(518 * var(--u));
   width: calc(330 * var(--u));
   font-size: calc(16 * var(--u)); /* Body Copy/02/Regular */
   line-height: calc(26 * var(--u));
@@ -895,6 +920,9 @@ html.js .card-area[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
 .is-mobile .opportunities .photo { width: 100%; height: calc(183 * var(--u)); }
 .is-mobile .future__title { font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); }
 .is-mobile .future__desc { font-size: calc(14 * var(--u)); line-height: calc(24 * var(--u)); } /* Body Copy/03/Regular */
+.is-mobile .opportunities .future { gap: calc(20 * var(--u)); }
+.is-mobile .future__desc--closing { font-size: calc(14 * var(--u)); line-height: calc(24 * var(--u)); color: var(--gray-500); } /* Termina Light 14/24, caixa alta */
+.is-mobile .hero__logo { right: calc(30 * var(--u) + var(--gx)); bottom: calc(79 * var(--u)); }
 .is-mobile .disclaimer { width: calc(330 * var(--u)); margin-top: calc(80 * var(--u)); }
 .is-mobile .disclaimer__content { flex-direction: column; gap: calc(10 * var(--u)); }
 .is-mobile .disclaimer__text { white-space: normal; }

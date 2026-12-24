@@ -145,6 +145,10 @@ html.js .is-ready .intro__projects { opacity: 1; transform: none; }
   text-transform: uppercase;
   color: var(--white);
 }
+/* Figma 24/12: logos no lugar dos rótulos (UNICEF branco 122 × 42; sticker do McDia Feliz 102 × 69), 20 acima da frase */
+.rso-banner__logo { display: block; height: auto; max-width: none; }
+.rso-banner__logo--unicef { width: calc(121.59 * var(--u)); }
+.rso-banner__logo--mcdia { width: calc(102.12 * var(--u)); }
 html.js .rso-banner__label { opacity: 0; transform: translate3d(0, calc(20 * var(--u)), 0); transition: opacity 1s var(--ease-out-quart) 0.1s, transform 1.2s var(--ease-out-quart) 0.1s; }
 html.js [data-rso-watch].is-in .rso-banner__label { opacity: 1; transform: none; }
 /* crédito: Body Copy/04/Regular, text/inverse-subtle, 140 da direita e 54 da base */
