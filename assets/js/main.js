@@ -243,7 +243,7 @@
   })();
 
   // páginas já publicadas: os itens do menu apontam para elas (o HTML das páginas protegidas não precisa ser refeito)
-  const PAGE_LINKS = { Blog: 'blog/' };
+  const PAGE_LINKS = { Blog: 'blog/', Garantia: 'garantia/' };
   document.querySelectorAll('.menu__link').forEach((a) => {
     const path = PAGE_LINKS[a.textContent.trim()];
     if (!path || a.getAttribute('href') !== '#') return;
