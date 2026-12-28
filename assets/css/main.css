@@ -845,6 +845,19 @@ html.is-mobile { --tu: var(--u); --tm: var(--u); --tl: var(--u); } /* no mobile 
 /* Figma 28/12: itens em Headline/03/Light 18/28; linha de baixo só com as redes, alinhadas à esquerda
    (aviso de direitos removido do menu mobile) */
 .is-mobile .menu__link { font-size: calc(18 * var(--u)); line-height: calc(28 * var(--u)); }
+/* 28/12: o espaço da lista acompanha a altura da tela do celular. Com a altura do Figma (844) fica
+   igual ao Figma (20 entre itens e 8 acima e abaixo de cada texto); em telas mais baixas (Safari com
+   as barras, celulares menores) o espaço entre itens diminui primeiro, até 8, e depois o respiro de cada
+   item, até 4, para a lista não encostar nos idiomas nem nas redes.
+   --m-free: altura livre para a lista em px do Figma (tela − 64 do topo − 60 da base − 25 das redes
+   − 80 de folga: no mínimo 40 entre a lista e os idiomas e 40 entre Responsabilidade Social e as redes); 388 = 9 linhas de 28 + 8 linhas de 1 + 8 itens × 16 de respiro; 260 = linhas sem respiro. */
+.is-mobile .menu {
+  --m-free: calc(var(--vh-u, 844) - 229);
+  --m-gap: clamp(8, calc((var(--m-free) - 388) / 7), 20);
+  --m-pad: clamp(4, calc((var(--m-free) - 260 - 7 * var(--m-gap)) / 16), 8);
+}
+.is-mobile .menu__list { gap: calc(var(--m-gap) * var(--u)); }
+.is-mobile .menu__text { padding: calc(var(--m-pad) * var(--u)) 0; }
 .is-mobile .menu__legal { display: none; }
 .is-mobile .menu__bottom { justify-content: flex-start; }
 /* item que não cabe em uma linha (Responsabilidade Social) quebra em duas, como no Figma */
