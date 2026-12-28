@@ -116,8 +116,8 @@ html.js .is-ready .intro__projects { opacity: 1; transform: none; }
   transform: translateY(-50%);
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: calc(42 * var(--tl)); /* Display/03/Light 42/52 */
-  line-height: calc(52 * var(--tl));
+  font-size: calc(34 * var(--tl)); /* Display/04/Light 34/44 (Figma 28/12; antes Display/03/Light 42/52) */
+  line-height: calc(44 * var(--tl));
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--white);

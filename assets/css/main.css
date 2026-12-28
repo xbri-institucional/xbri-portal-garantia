@@ -842,6 +842,11 @@ html.is-mobile { --tu: var(--u); --tm: var(--u); --tl: var(--u); } /* no mobile 
   gap: calc(20 * var(--u));
 }
 .is-mobile .menu__socials { gap: calc(30 * var(--u)); flex-shrink: 0; }
+/* Figma 28/12: itens em Headline/03/Light 18/28; linha de baixo só com as redes, alinhadas à esquerda
+   (aviso de direitos removido do menu mobile) */
+.is-mobile .menu__link { font-size: calc(18 * var(--u)); line-height: calc(28 * var(--u)); }
+.is-mobile .menu__legal { display: none; }
+.is-mobile .menu__bottom { justify-content: flex-start; }
 /* item que não cabe em uma linha (Responsabilidade Social) quebra em duas, como no Figma */
 .is-mobile .menu__link { white-space: normal; }
 .is-mobile .menu__break { display: block; height: 0; overflow: hidden; }
