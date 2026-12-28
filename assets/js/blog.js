@@ -33,6 +33,7 @@
   });
 
   const modules = [];
+  const hlShared = { go: null, dx: 0 }; // destaque rotativo: troca por arraste e deslocamento da foto
   let addParallax = () => {};
 
   /* =========================================================
@@ -253,6 +254,7 @@
       run();
     };
     bars.forEach((b, i) => b.addEventListener('click', () => { if (started) show(i); }));
+    hlShared.go = (dir) => { if (started) show((current + dir + slides.length) % slides.length); };
 
     const nav = hl.querySelector('.hl__nav');
     if (nav && !X.reduceMotion) {
@@ -295,13 +297,15 @@
   })();
 
   /* =========================================================
-     DESTAQUE ROTATIVO — crescimento com o scroll
-     1. aproximação: o quadro (1460 × 670 no desktop, 330 × 550 no mobile) sobe com a página e a
-        imagem anda um pouco mais devagar dentro dele;
-     2. com o quadro no meio da tela, o palco prende e o recorte da imagem cresce até a tela inteira
-        (curva suave); o texto e as barras acompanham a base do quadro;
-     3. a tela inteira segura um instante e o palco solta: a imagem sobe com a página, num parallax
-        leve (anda 18% mais devagar), e os cards seguintes entram por cima dela.
+     DESTAQUE ROTATIVO — crescimento com o scroll (fluido, 28/12/2026)
+     O crescimento acompanha a rolagem do começo ao fim, sem trava:
+     1. o quadro (1460 × 670 no desktop, 330 × 550 no mobile) sobe com a página e já começa a crescer
+        quando está quase todo na tela; a foto passa aos poucos de "andando com o quadro" para fixa na tela;
+     2. ao chegar ao meio da tela, o palco prende só pelo tempo de terminar o crescimento (não há pausa
+        em tela cheia);
+     3. em tela cheia o palco solta na hora: a imagem sobe com a página num parallax leve (18% mais devagar)
+        e os cards seguintes entram por cima dela. Subindo a página, o caminho volta igual: o destaque diminui
+        acompanhando a rolagem.
      ========================================================= */
   (() => {
     const hl = document.querySelector('[data-hl]');
@@ -313,12 +317,12 @@
     const media = hl.querySelector('[data-hl-media]');
     const ui = hl.querySelector('[data-hl-ui]');
     const content = ui.querySelector('.hl__content');
-    const GROW = 0.85; // rolagem do crescimento (fração da altura da tela)
-    const HOLD = 0.3; // rolagem com a tela inteira parada antes de soltar
+    const PRE = 0.42; // rolagem de crescimento antes de prender (fração da altura da tela)
+    const PIN = 0.5; // rolagem de crescimento com o palco preso
     const APPROACH = 0.1; // parallax da imagem na aproximação
     const RELEASE = 0.18; // parallax da imagem ao soltar
-    const curve = X.ease.cubicInOut;
-    const m = { T: 0, H: 0, W: 0, bx: 0, bw: 0, bh: 0, G: 1, D: 0, pad: 117, padNow: 117 };
+    const curve = (t) => 0.5 - 0.5 * Math.cos(Math.PI * t); // sine in-out: começa e termina macio, sem degrau
+    const m = { T: 0, H: 0, W: 0, bx: 0, bw: 0, bh: 0, A: 0, D: 0, pad: 117 };
     let tr = 0;
     let visible = true;
     let last = '';
@@ -332,12 +336,11 @@
         m.bh = frame.offsetHeight;
         m.T = Math.max(0, (m.H - m.bh) / 2);
         const still = X.reduceMotion;
-        m.G = still ? 0 : GROW * m.H;
-        m.D = still ? 0 : m.G + HOLD * m.H;
+        m.A = still ? 0 : PRE * m.H;
+        m.D = still ? 0 : PIN * m.H;
         m.pad = parseFloat(getComputedStyle(content).left) || 0;
         track.style.height = `${(m.bh + m.D).toFixed(1)}px`;
         stage.style.top = `${m.T.toFixed(1)}px`;
-        layer.style.top = `${(-m.T).toFixed(1)}px`;
         layer.style.height = `${m.H}px`;
         // a imagem em tela inteira passa da base do palco: o espaço abaixo segura a sobra
         hl.style.paddingBottom = still ? '' : `${m.T.toFixed(1)}px`;
@@ -350,33 +353,105 @@
       },
       write() {
         if (!visible) return;
-        const { T, H, W, bx, bw, bh, G, D } = m;
-        // 0 → 1 enquanto o palco está preso no meio da tela
-        const g = G ? curve(clamp((T - tr) / G)) : 0;
+        const { T, H, W, bx, bw, bh, A, D } = m;
+        const s = tr - T; // > 0 subindo até o meio; de 0 a −D preso; < −D solto
+        const o = s > 0 ? s : (s < -D ? s + D : 0); // deslocamento do palco em relação à posição presa
+        const lift = Math.max(0, o); // na aproximação, a camada fica parada na tela para o recorte poder crescer
+        const g = A + D ? curve(clamp((A - s) / (A + D))) : 0;
         const right = W - bx - bw;
-        const bottom = H - T - bh;
-        const ct = T * (1 - g);
+        const ct = (T + lift) * (1 - g);
         const cr = right * (1 - g);
-        const cb = bottom * (1 - g);
+        const cb = (H - T - bh - lift) * (1 - g); // negativo enquanto a base do quadro ainda está abaixo da tela
         const cl = bx * (1 - g);
-        // parallax da imagem: mais devagar que o quadro na aproximação e ao soltar
+        // foto: anda com o quadro (com parallax) no começo e vai ficando fixa na tela enquanto cresce
         let y = 0;
-        if (tr > T) y = -(tr - T) * APPROACH;
-        else if (tr < T - D) y = (T - D - tr) * RELEASE;
-        const key = `${g.toFixed(4)}|${y.toFixed(1)}`;
+        if (s > 0) y = s * (1 - APPROACH) * (1 - g);
+        else if (s < -D) y = (-D - s) * RELEASE;
+        const dx = hlShared.dx;
+        const key = `${g.toFixed(4)}|${y.toFixed(1)}|${lift.toFixed(1)}|${dx.toFixed(1)}`;
         if (key === last) return;
         last = key;
-        layer.style.clipPath = `inset(${ct.toFixed(2)}px ${cr.toFixed(2)}px ${cb.toFixed(2)}px ${cl.toFixed(2)}px)`;
-        media.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+        layer.style.top = `${(-T - lift).toFixed(2)}px`;
+        layer.style.clipPath = `inset(${ct.toFixed(2)}px ${cr.toFixed(2)}px ${Math.max(0, cb).toFixed(2)}px ${cl.toFixed(2)}px)`;
+        // no arraste a foto amplia o suficiente para as bordas nunca aparecerem
+        const sc = dx ? 1 + (2 * Math.abs(dx)) / W : 1;
+        media.style.transform = `translate3d(${dx.toFixed(2)}px, ${y.toFixed(2)}px, 0)${dx ? ` scale(${sc.toFixed(4)})` : ''}`;
         // o texto e as barras ficam na base do recorte; na horizontal, o texto não sai do lugar
         ui.style.left = `${cl.toFixed(2)}px`;
         ui.style.width = `${(W - cl - cr).toFixed(2)}px`;
-        ui.style.top = `${(ct - T).toFixed(2)}px`;
+        ui.style.top = `${(ct - T - lift).toFixed(2)}px`;
         ui.style.height = `${(H - ct - cb).toFixed(2)}px`;
         content.style.left = `${(m.pad + bx - cl).toFixed(2)}px`;
         content.style.right = `${(m.pad + right - cr).toFixed(2)}px`;
       },
     });
+  })();
+
+  /* =========================================================
+     DESTAQUE ROTATIVO — arrastar para os lados (desktop e mobile, 28/12/2026)
+     Clicar e arrastar (mouse) ou deslizar o dedo para o lado troca o destaque: para a esquerda vai ao
+     próximo, para a direita volta ao anterior (em ciclo). A foto acompanha o arraste com resistência e
+     volta ao lugar com mola ao soltar. Arrastar não abre a publicação; no toque, a rolagem vertical
+     continua nativa (o gesto só vira troca quando é mais horizontal que vertical).
+     ========================================================= */
+  (() => {
+    const hl = document.querySelector('[data-hl]');
+    if (!hl || X.reduceMotion) return;
+    let pid = null;
+    let x0 = 0;
+    let y0 = 0;
+    let dx = 0;
+    let mode = 0; // 0 indefinido, 1 horizontal, −1 vertical
+    let dragged = false;
+    let dragging = false;
+    const RESIST = 0.18; // a foto anda 18% do arraste
+    const MAX = () => 80 * u();
+    const threshold = () => Math.max(40, 70 * u());
+    X.onFrame((dt) => {
+      if (dragging) hlShared.dx = Math.max(-MAX(), Math.min(MAX(), dx * RESIST));
+      else if (hlShared.dx) {
+        hlShared.dx *= Math.exp(-dt / 0.09);
+        if (Math.abs(hlShared.dx) < 0.1) hlShared.dx = 0;
+      }
+    });
+    const finish = (commit) => {
+      if (pid === null) return;
+      if (commit && mode === 1 && Math.abs(dx) > threshold() && hlShared.go) hlShared.go(dx < 0 ? 1 : -1);
+      hl.classList.remove('is-dragging');
+      dragging = false;
+      pid = null;
+      mode = 0;
+    };
+    hl.addEventListener('pointerdown', (e) => {
+      if ((e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('.hl__nav')) return;
+      if (!e.target.closest('[data-hl-layer], .hl__slide')) return;
+      pid = e.pointerId;
+      x0 = e.clientX;
+      y0 = e.clientY;
+      dx = 0;
+      mode = 0;
+      dragged = false;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== pid) return;
+      const ddx = e.clientX - x0;
+      const ddy = e.clientY - y0;
+      if (!mode && Math.hypot(ddx, ddy) > 8) {
+        mode = Math.abs(ddx) > Math.abs(ddy) ? 1 : -1;
+        if (mode === 1) { dragged = true; dragging = true; hl.classList.add('is-dragging'); }
+      }
+      if (mode === 1) { dx = ddx; if (e.cancelable) e.preventDefault(); }
+    }, { passive: false });
+    window.addEventListener('pointerup', (e) => { if (e.pointerId === pid) finish(true); });
+    window.addEventListener('pointercancel', (e) => { if (e.pointerId === pid) finish(mode === 1); });
+    // depois de um arraste o clique não abre a publicação
+    hl.addEventListener('click', (e) => {
+      if (!dragged) return;
+      dragged = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+    hl.addEventListener('dragstart', (e) => e.preventDefault());
   })();
 
   /* =========================================================

@@ -78,6 +78,9 @@ html.js .is-ready .intro__label { opacity: 1; transform: none; }
 }
 .hl__layer.is-linked { pointer-events: auto; cursor: pointer; } /* bloco todo clicável (o recorte limita a área de clique); as barras continuam só navegando */
 .hl__media { position: absolute; inset: 0; will-change: transform; }
+/* arrastar para os lados troca o destaque (blog.js): no toque a rolagem vertical segue nativa */
+.hl__layer, .hl__slide { touch-action: pan-y; }
+.hl.is-dragging, .hl.is-dragging .hl__layer, .hl.is-dragging .hl__slide { cursor: grabbing; user-select: none; -webkit-user-select: none; }
 .hl__img {
   position: absolute;
   inset: 0;
