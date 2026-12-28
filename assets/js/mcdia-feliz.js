@@ -191,12 +191,13 @@
 
   /* =========================================================
      M DO McDONALD'S → BANNER "UNIR, DOAR E ACOLHER"
-     O banner fica por baixo de uma camada branca com o M vazado. No início a foto preenche o M
-     como no Figma (a foto cobre o quadro do M). Com o palco fixo, o M amplia a partir da haste
-     central (curva lenta no início e rápida no fim, como a palavra da UNICEF) e a foto passa, aos
-     poucos, do quadro do M para o enquadramento do banner, que ganha a opacidade e os degradês
-     do Figma; os textos do banner sobem no fim do zoom e a foto segue num zoom out leve até o
-     palco soltar. O zoom começa quando o M está centralizado na vertical da tela.
+     Mesma lógica da palavra da UNICEF (28/12/2026): o banner fica por baixo de uma camada branca com
+     o M vazado, e o M mostra o próprio banner (foto no enquadramento final, com a opacidade e os
+     degradês do Figma), sem trocar de foto. Com o palco fixo, só o M amplia, a partir da haste central
+     (curva lenta no início e rápida no fim); a foto não cresce junto: faz o mesmo zoom out contínuo
+     da UNICEF (1,1 → 1) durante todo o palco. Os textos do banner sobem no fim do zoom.
+     O zoom começa quando o M está centralizado na vertical da tela.
+     (Antes, a foto preenchia o quadro do M e ampliava junto com ele até o enquadramento do banner.)
      ========================================================= */
   (() => {
     const zoom = document.querySelector('[data-zoom]');
@@ -208,7 +209,6 @@
     const lead = zoom.querySelector('[data-zoom-lead]');
     const banner = zoom.querySelector('[data-zoom-banner]');
     const bannerImg = zoom.querySelector('[data-zoom-banner-media] img');
-    const shade = zoom.querySelector('[data-zoom-shade]');
     const bannerWords = banner.querySelector('[data-split-group]');
     const smoke = zoom.querySelector('[data-zoom-smoke]');
     const curve = bezier(0.75, 0, 0.67, 1);
@@ -226,7 +226,7 @@
     const AR = 1440 / 650; // proporção da foto do banner
     const mPath = typeof Path2D === 'function' ? new Path2D(word.getAttribute('d')) : null;
 
-    const m = { x0: 0, y0: 0, k: 1, cx: 0, cy: 0, sMax: 30, len: 1, off: 0, B: null, q: null, a0: 1, imgOp: 0.4 };
+    const m = { x0: 0, y0: 0, k: 1, cx: 0, cy: 0, sMax: 30, len: 1, off: 0, B: null };
     const st = { p: 0, top: 0, bottom: 0, textIn: false, last: '' };
 
     // meia-largura da área cheia do M em volta do ponto de ampliação (em unidades do M)
@@ -280,13 +280,6 @@
       if (bh < Hs) { bh = Hs; bw = Hs * AR; }
       m.B = { x: (W - bw) * fx, y: (Hs - bh) / 2, w: bw, h: bh };
       Object.assign(bannerImg.style, { left: `${m.B.x.toFixed(2)}px`, top: `${m.B.y.toFixed(2)}px`, width: `${bw.toFixed(2)}px`, height: `${bh.toFixed(2)}px` });
-      // foto dentro do M no Figma: preenche (cover) a caixa do M
-      const mh = pr.height;
-      const mw = mh * AR;
-      const MF = { x: m.x0 + (pr.width - mw) / 2, y: m.y0, w: mw, h: mh };
-      m.q = { x: (m.cx - MF.x) / MF.w, y: (m.cy - MF.y) / MF.h };
-      m.a0 = MF.w / m.B.w;
-      m.imgOp = parseFloat(getComputedStyle(banner).getPropertyValue('--img-op')) || 0.4;
       st.last = '';
     };
 
@@ -323,21 +316,11 @@
         const lt = X.ease.cubicOut(clamp(p / LEAD_END));
         lead.style.opacity = (1 - lt).toFixed(3);
         lead.style.transform = `translate3d(0, ${(-40 * u() * lt).toFixed(2)}px, 0)`;
-        // 3) a foto passa do quadro do M (que amplia junto) para o enquadramento do banner,
-        //    que segue num zoom out leve até o palco soltar
-        const w = X.ease.cubicInOut(zt);
+        // 3) a foto do banner (no enquadramento final) faz um zoom out contínuo até o palco soltar,
+        //    a partir do centro, como na UNICEF; o M amplia por cima dela, sem levá-la junto
         const z = 1.1 - 0.1 * p;
         const B = m.B;
-        const kk = Math.exp((1 - w) * Math.log(s * m.a0) + w * Math.log(z));
-        const bx = B.x + B.w * (1 - z) / 2 + m.q.x * B.w * z; // ponto da foto sob o centro do M, no banner
-        const by = B.y + B.h * (1 - z) / 2 + m.q.y * B.h * z;
-        const ax = m.cx + (bx - m.cx) * w;
-        const ay = m.cy + (by - m.cy) * w;
-        const rx = ax - m.q.x * B.w * kk;
-        const ry = ay - m.q.y * B.h * kk;
-        bannerImg.style.transform = `translate3d(${(rx - B.x).toFixed(2)}px, ${(ry - B.y).toFixed(2)}px, 0) scale(${kk.toFixed(5)})`;
-        bannerImg.style.opacity = (1 + (m.imgOp - 1) * w).toFixed(3);
-        if (shade) shade.style.opacity = w.toFixed(3);
+        bannerImg.style.transform = `translate3d(${(B.w * (1 - z) / 2).toFixed(2)}px, ${(B.h * (1 - z) / 2).toFixed(2)}px, 0) scale(${z.toFixed(4)})`;
         // 4) textos do banner
         if (p > TEXT_IN) setText(true);
         else if (p < TEXT_IN - 0.08) setText(false);

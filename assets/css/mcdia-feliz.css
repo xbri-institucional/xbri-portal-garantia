@@ -176,7 +176,7 @@
 .banner__media { position: absolute; inset: 0; overflow: hidden; }
 .banner__img { position: absolute; left: 0; width: 100%; max-width: none; object-fit: cover; }
 
-/* McDia Feliz: a foto é posicionada pelo JS (cobre o palco; no início, preenche o M como no Figma) */
+/* McDia Feliz: a foto é posicionada pelo JS (cobre o palco, no enquadramento final, desde o início: o M mostra o próprio banner, como a palavra da UNICEF) */
 .banner--mcdia { --img-op: 0.4; }
 .banner--mcdia .banner__img {
   top: 0;
@@ -184,7 +184,7 @@
   object-position: 50% 50%;
   opacity: var(--img-op);
   transform-origin: 0 0;
-  will-change: transform, opacity;
+  will-change: transform;
 }
 .banner--mcdia .banner__shade {
   position: absolute;
@@ -193,7 +193,6 @@
     linear-gradient(228.108deg, rgba(239, 0, 4, 0.1) 0%, rgba(239, 0, 4, 0) 52.806%),
     linear-gradient(232.766deg, rgba(0, 0, 0, 0) 36.551%, rgba(0, 0, 0, 0.7) 81.521%);
 }
-html.js .zoom .banner--mcdia .banner__shade { opacity: 0; will-change: opacity; }
 .banner__frame {
   position: absolute;
   left: 0;
