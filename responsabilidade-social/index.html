@@ -63,6 +63,16 @@
     .has-session .gate { background: #000; }
     .has-session .gate::before, .has-session .gate__form { display: none; }
     .gate.is-fading { opacity: 0; pointer-events: none; transition: opacity 0.6s cubic-bezier(.33, 0, .2, 1); }
+    /* Mobile e tablet (até 1023px), no padrão da Mobile/GAR-REV-01.01_Login: formulário com 30 de margem
+       nas laterais (até 410 de largura, centralizado), centralizado na altura, botão à esquerda e campos com
+       texto de 16px (abaixo disso o iPhone aproxima a tela ao tocar no campo). */
+    @media (max-width: 1023px) {
+      .gate { display: block; padding: 0; }
+      .gate .gate__form { position: absolute; left: 30px; right: 30px; top: 50%; width: auto; max-width: 410px; margin: 0 auto; transform: translateY(-50%); }
+      .gate__logo { margin-bottom: 32px; }
+      .gate__input input { font-size: 16px; top: 18px; }
+      .gate__actions { justify-content: flex-start; }
+    }
   </style>
 </head>
 <body class="is-loading">
