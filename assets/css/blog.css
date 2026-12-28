@@ -78,6 +78,9 @@ html.js .is-ready .intro__label { opacity: 1; transform: none; }
 }
 .hl__layer.is-linked { pointer-events: auto; cursor: pointer; } /* bloco todo clicável (o recorte limita a área de clique); as barras continuam só navegando */
 .hl__media { position: absolute; inset: 0; will-change: transform; }
+/* sobra lateral da foto para o arraste: ela desliza até 28 (mobile 20) sem mostrar a borda nem ampliar */
+.hl__media { left: calc(-28 * var(--u)); right: calc(-28 * var(--u)); }
+.is-mobile .hl__media { left: calc(-20 * var(--u)); right: calc(-20 * var(--u)); }
 /* arrastar para os lados troca o destaque (blog.js): no toque a rolagem vertical segue nativa */
 .hl__layer, .hl__slide { touch-action: pan-y; }
 .hl.is-dragging, .hl.is-dragging .hl__layer, .hl.is-dragging .hl__slide { cursor: grabbing; user-select: none; -webkit-user-select: none; }

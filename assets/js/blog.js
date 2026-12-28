@@ -373,9 +373,8 @@
         last = key;
         layer.style.top = `${(-T - lift).toFixed(2)}px`;
         layer.style.clipPath = `inset(${ct.toFixed(2)}px ${cr.toFixed(2)}px ${Math.max(0, cb).toFixed(2)}px ${cl.toFixed(2)}px)`;
-        // no arraste a foto amplia o suficiente para as bordas nunca aparecerem
-        const sc = dx ? 1 + (2 * Math.abs(dx)) / W : 1;
-        media.style.transform = `translate3d(${dx.toFixed(2)}px, ${y.toFixed(2)}px, 0)${dx ? ` scale(${sc.toFixed(4)})` : ''}`;
+        // no arraste a foto só desliza, sem ampliar: a sobra fixa nas laterais (blog.css) cobre o deslocamento
+        media.style.transform = `translate3d(${dx.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
         // o texto e as barras ficam na base do recorte; na horizontal, o texto não sai do lugar
         ui.style.left = `${cl.toFixed(2)}px`;
         ui.style.width = `${(W - cl - cr).toFixed(2)}px`;
@@ -390,8 +389,8 @@
   /* =========================================================
      DESTAQUE ROTATIVO — arrastar para os lados (desktop e mobile, 28/12/2026)
      Clicar e arrastar (mouse) ou deslizar o dedo para o lado troca o destaque: para a esquerda vai ao
-     próximo, para a direita volta ao anterior (em ciclo). A foto acompanha o arraste com resistência e
-     volta ao lugar com mola ao soltar. Arrastar não abre a publicação; no toque, a rolagem vertical
+     próximo, para a direita volta ao anterior (em ciclo). A foto desliza com resistência (até 28 no desktop e
+     20 no mobile, sem ampliar) e volta ao lugar com mola ao soltar. Arrastar não abre a publicação; no toque, a rolagem vertical
      continua nativa (o gesto só vira troca quando é mais horizontal que vertical).
      ========================================================= */
   (() => {
@@ -404,11 +403,11 @@
     let mode = 0; // 0 indefinido, 1 horizontal, −1 vertical
     let dragged = false;
     let dragging = false;
-    const RESIST = 0.18; // a foto anda 18% do arraste
-    const MAX = () => 80 * u();
+    const RESIST = 0.18; // a foto anda 18% do arraste no começo e vai freando até o limite
+    const MAX = () => (X.mobile ? 20 : 28) * u(); // igual à sobra lateral da foto no blog.css
     const threshold = () => Math.max(40, 70 * u());
     X.onFrame((dt) => {
-      if (dragging) hlShared.dx = Math.max(-MAX(), Math.min(MAX(), dx * RESIST));
+      if (dragging) hlShared.dx = MAX() * Math.tanh((dx * RESIST) / MAX());
       else if (hlShared.dx) {
         hlShared.dx *= Math.exp(-dt / 0.09);
         if (Math.abs(hlShared.dx) < 0.1) hlShared.dx = 0;
