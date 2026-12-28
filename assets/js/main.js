@@ -261,6 +261,22 @@
     if (location.pathname.replace(/\/index\.html$/, '/').endsWith('/' + RSO_PATH)) a.setAttribute('aria-current', 'page');
   });
 
+  // logo do McDia Feliz no rodapé leva à página da parceria (28/12/2026), como o logo da UNICEF
+  // (o logo vem sem link no HTML protegido: ganha o link aqui, sem refazer as páginas)
+  const MCDIA_PATH = 'mcdia-feliz/';
+  document.querySelectorAll('.footer .footer__partner--mcdia').forEach((img) => {
+    let a = img.closest('a');
+    if (!a) {
+      a = document.createElement('a');
+      img.parentNode.insertBefore(a, img);
+      a.appendChild(img);
+    }
+    a.setAttribute('href', SITE_ROOT + MCDIA_PATH);
+    a.removeAttribute('target');
+    if (!a.getAttribute('aria-label')) a.setAttribute('aria-label', 'McDia Feliz');
+    if (location.pathname.replace(/\/index\.html$/, '/').endsWith('/' + MCDIA_PATH)) a.setAttribute('aria-current', 'page');
+  });
+
   // links internos ainda não existem: evita salto para o topo
   // (confere o href na hora do clique: links que ganham destino depois, como o banner do Manual, seguem normalmente)
   document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => {
