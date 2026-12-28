@@ -1,0 +1,481 @@
+/* =========================================================
+   XBRI · Garantia (GAR-GRT-01.01_Principal_V03) — desktop (1640) e mobile (390)
+   Usa a base de main.css (tokens, nav, menu, rodapé, reveal) e os blocos de mcdia-feliz.css
+   (foto com parallax, títulos em linhas, citação que se preenche, letreiro, destaques em escada,
+   esfumaçado dos blocos de cor). Aqui ficam só as seções próprias da página.
+   Medidas do Figma em px de 1640 (mobile: de 390): calc(N * var(--u)).
+   ========================================================= */
+
+:root {
+  --manual-dark: #1a1a1a; /* fundo do Card/Manual (banner do manual) */
+  --gar-red-shadow: linear-gradient(206.68deg, rgba(54, 0, 1, 0.7) -8.86%, rgba(54, 0, 1, 0) 77.14%); /* Figma 28/12: degradê com sombra sobre interactive/primary */
+}
+
+/* =========================================================
+   HEADER: vídeo do Portal, título como nas páginas de Responsabilidade Social
+   ========================================================= */
+.hero--garantia .hero__title {
+  left: calc(138 * var(--u));
+  top: 50%;
+  margin-top: calc(-88.5 * var(--u));
+  gap: calc(10 * var(--u));
+  width: calc(897 * var(--u));
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: 0;
+  color: var(--white);
+}
+
+/* selo do Portal de Garantia (Button/Portal seal, Figma 11893:75): vidro (branco 14% + desfoque 15) com o
+   canto superior esquerdo cortado na diagonal (48 × 42), como o selo do PDF do manual espelhado;
+   texto Button/Medium na base. Hover: o vidro passa para o vermelho primary a 70%, mantendo o desfoque. */
+.portal-seal {
+  --cut-x: calc(48 * var(--u));
+  --cut-y: calc(42 * var(--u));
+  position: absolute;
+  z-index: 3;
+  right: calc(140 * var(--u));
+  bottom: calc(120 * var(--u));
+  display: flex;
+  align-items: flex-end;
+  width: calc(180 * var(--u));
+  height: calc(160 * var(--u));
+  padding: calc(20 * var(--u));
+  background: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(calc(15.1 * var(--u)));
+          backdrop-filter: blur(calc(15.1 * var(--u)));
+  clip-path: polygon(var(--cut-x) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut-y));
+  color: var(--white);
+  opacity: 0;
+  transform: translate3d(0, calc(14 * var(--u)), 0);
+  transition: background-color 0.7s cubic-bezier(0.33, 0, 0.2, 1), opacity 1s var(--ease-out-expo) 0.9s, transform 1.2s var(--ease-out-expo) 0.9s;
+}
+.is-ready .portal-seal { opacity: 1; transform: none; }
+.portal-seal__label {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: calc(12 * var(--tu)); /* Button/Medium */
+  line-height: calc(22 * var(--tu));
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.portal-seal:hover,
+.portal-seal:focus-visible { background: rgba(185, 0, 4, 0.7); outline: none; } /* interactive/primary #B90004 a 70% */
+
+/* =========================================================
+   DESTAQUE (section/destaque): texto central com a leitura das citações
+   ========================================================= */
+.gar-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(40 * var(--u));
+  padding: calc(120 * var(--u)) 0 calc(180 * var(--u));
+}
+.gar-intro__text {
+  width: calc(658 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(28 * var(--tu)); /* Headline/01/Light */
+  line-height: calc(38 * var(--tu));
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--gray-300); /* text/muted; o text/default preenche com o scroll */
+}
+
+/* Button/Core Secondary (contorno) branco, no bloco vermelho: hover preenche de branco */
+.btn-core--outline {
+  height: calc(40 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  color: var(--white);
+  box-shadow: inset 0 0 0 1px var(--white);
+  transition: background-color var(--dissolve), color var(--dissolve);
+}
+.btn-core--outline:hover,
+.btn-core--outline:focus-visible { background: var(--white); color: var(--gray-800); outline: none; }
+
+/* =========================================================
+   COMO SOLICITAR A GARANTIA (Card/Warranty step expanded)
+   Grid 12 colunas (138 de margem, 50 de gutter): número em 3 colunas, título e imagem a partir da coluna 4,
+   imagem de 5 colunas (539 × 334) e texto nas colunas 9 a 12 (421).
+   ========================================================= */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: calc(60 * var(--u));
+  padding: calc(60 * var(--u)) calc(138 * var(--u)) calc(120 * var(--u));
+}
+.steps__title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(28 * var(--tu)); /* Headline/01/Light */
+  line-height: calc(38 * var(--tu));
+  text-transform: uppercase;
+  color: var(--gray-800);
+}
+.steps__list { display: flex; flex-direction: column; }
+.step {
+  position: relative;
+  display: flex;
+  gap: calc(50 * var(--u));
+  padding: calc(30 * var(--u)) 0 calc(50 * var(--u));
+  border-top: 1px solid var(--gray-200);
+  will-change: transform;
+}
+.step:last-child { border-bottom: 1px solid var(--gray-200); }
+.step__number {
+  flex-shrink: 0;
+  width: calc(303.5 * var(--u));
+  padding-top: calc(5 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(12 * var(--tu)); /* Descriptive/01/Regular */
+  line-height: calc(22 * var(--tu));
+  letter-spacing: calc(1.8 * var(--tu));
+  color: var(--gray-800);
+}
+.step__body { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; gap: calc(40 * var(--u)); }
+.step__title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(22 * var(--tu)); /* Headline/02/Light */
+  line-height: calc(32 * var(--tu));
+  text-transform: uppercase;
+  color: var(--gray-800);
+}
+.step__content { display: flex; align-items: flex-start; gap: calc(50 * var(--u)); }
+.step__photo { --w: 539.17; --h: 334.01; }
+.step__desc {
+  width: calc(421.33 * var(--u));
+  font-family: var(--font-body);
+  font-size: calc(14 * var(--tu)); /* Body Copy/03/Regular, text/default */
+  line-height: calc(24 * var(--tu));
+  color: var(--gray-800);
+}
+
+/* =========================================================
+   DO ENVIO AO REEMBOLSO (section/envio-reembolso)
+   ========================================================= */
+.refund {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 calc(138 * var(--u)) calc(120 * var(--u));
+}
+.refund__text { display: flex; flex-direction: column; gap: calc(20 * var(--u)); width: calc(537 * var(--u)); }
+.refund__title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(28 * var(--tu)); /* Headline/01/Light */
+  line-height: calc(38 * var(--tu));
+  text-transform: uppercase;
+  color: var(--gray-800);
+}
+.refund__title > span { display: block; }
+.refund__desc {
+  font-family: var(--font-body);
+  font-size: calc(14 * var(--tu)); /* Body Copy/03/Regular, text/default */
+  line-height: calc(24 * var(--tu));
+  color: var(--gray-800);
+}
+.refund__photo { --w: 773; --h: 428; }
+
+/* =========================================================
+   O QUE ESTÁ INCLUÍDO (section/vantagens): bloco vermelho
+   180 em cima e embaixo; letreiro, imagem 820 × 509 que cresce ~20% com o scroll, chamada, escada e botão.
+   Saída: o fundo troca de cor para o escuro do banner do manual (camada .benefits__dark, opacidade pelo JS).
+   ========================================================= */
+.benefits {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(100 * var(--u));
+  padding: calc(180 * var(--u)) 0;
+  background: var(--gar-red-shadow), var(--red-700);
+  color: var(--white);
+  overflow-x: clip;
+}
+.benefits > :not(.smoke):not(.benefits__dark) { position: relative; z-index: 1; }
+.benefits__dark {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--manual-dark);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+.benefits__marquee { align-self: stretch; margin-bottom: calc(-20 * var(--u)); } /* 80 até a imagem (100 - 20) */
+.benefits .marquee__text { color: var(--white); }
+.benefits__grow { width: calc(820 * var(--u)); height: calc(509 * var(--u)); will-change: transform; }
+.benefits__photo { --w: 820; --h: 509; }
+.benefits__content { display: flex; flex-direction: column; align-items: center; gap: calc(80 * var(--u)); width: calc(1364 * var(--u)); }
+.benefits__head { display: flex; flex-direction: column; align-items: center; gap: calc(10 * var(--u)); }
+.benefits__title {
+  width: calc(1000 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(34 * var(--tl)); /* Display/04/Light */
+  line-height: calc(44 * var(--tl));
+  text-transform: uppercase;
+  text-align: center;
+}
+.benefits__title > span { display: block; }
+.benefits__text {
+  width: calc(522 * var(--u));
+  font-family: var(--font-body);
+  font-size: calc(14 * var(--tu)); /* Body Copy/03/Regular, text/inverse-subtle */
+  line-height: calc(24 * var(--tu));
+  text-align: center;
+  color: rgba(255, 255, 255, 0.8);
+}
+.benefits__stairs { display: flex; align-items: flex-start; justify-content: space-between; width: 100%; }
+.benefits .highlight { width: calc(421.33 * var(--u)); }
+.benefits .highlight:first-child { padding-top: calc(40 * var(--u)); }
+.benefits .highlight__line { background: rgba(255, 255, 255, 0.5); }
+.benefit__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(14 * var(--tu)); /* Headline/04/Regular */
+  line-height: calc(24 * var(--tu));
+  text-transform: uppercase;
+}
+.benefit__text {
+  margin-top: calc(5 * var(--u));
+  font-family: var(--font-body);
+  font-size: calc(14 * var(--tu)); /* Body Copy/03/Regular */
+  line-height: calc(24 * var(--tu));
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* =========================================================
+   MANUAL DE USO E GARANTIA (section/manual): banner de 794, link do PDF
+   Camadas com parallax do mouse: luz de fundo, X e título (velocidades diferentes, pelo JS).
+   ========================================================= */
+.manual { position: relative; padding-bottom: calc(120 * var(--u)); }
+.manual__banner {
+  position: relative;
+  display: block;
+  height: calc(794 * var(--u));
+  overflow: hidden;
+  background: var(--manual-dark);
+  color: var(--white);
+  isolation: isolate;
+}
+.manual__banner .smoke--bottom { height: min(35%, 35vh); z-index: 3; }
+/* luz de fundo: mesma imagem do Card/Manual (1152 × 928) com o recorte do Figma (57,4% × 27,8% a 21,3% / 36,1%), a 20% */
+.manual__bg { position: absolute; inset: 0; overflow: hidden; opacity: 0.2; transition: opacity 0.8s var(--ease-soft); }
+.manual__bg img {
+  position: absolute;
+  max-width: none;
+  width: 174.1%;
+  height: 359.4%;
+  left: -37.05%;
+  top: -129.69%;
+  will-change: transform;
+}
+/* X: render do Figma (desfoque progressivo), 1068 de largura no centro, somado à luz (plus-lighter) */
+.manual__x {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  width: calc(1068 * var(--u));
+  height: calc(579.4 * var(--u));
+  margin: calc(-289.7 * var(--u)) 0 0 calc(-534 * var(--u));
+  mix-blend-mode: plus-lighter;
+  will-change: transform;
+}
+.manual__x img { width: 100%; height: 100%; max-width: none; }
+.manual__title {
+  position: absolute;
+  z-index: 2;
+  left: calc(530 * var(--u));
+  top: calc(347 * var(--u));
+  width: calc(581 * var(--u));
+  height: calc(101 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(42 * var(--tl)); /* Display/03/Light */
+  line-height: calc(52 * var(--tl));
+  text-transform: uppercase;
+  white-space: nowrap;
+  will-change: transform;
+}
+.manual__l1, .manual__l2 { position: absolute; left: 0; }
+.manual__l1 { top: 0; }
+.manual__l2 { top: calc(47 * var(--u)); }
+.manual__ghost { visibility: hidden; } /* "Man" invisível: o U de USO fica sob o U de MANUAL */
+.manual__pdf {
+  position: absolute;
+  z-index: 2;
+  right: calc(150 * var(--u));
+  top: calc(60 * var(--u));
+  width: calc(46 * var(--u));
+  height: calc(49 * var(--u));
+}
+.manual__pdf img { width: 100%; height: 100%; }
+.manual__pdf span {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(27 * var(--u));
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: calc(14 * var(--u));
+  line-height: calc(17 * var(--u));
+  text-transform: uppercase;
+}
+.manual__banner:hover .manual__bg,
+.manual__banner:focus-visible .manual__bg { opacity: 0.45; }
+.manual__banner:focus-visible { outline: none; }
+
+/* =========================================================
+   CERTIFICAÇÕES (section/certificacoes): boxes de 3 colunas (341 × 170), borda cinza clara compartilhada,
+   escada 2-2-3: colunas 1–6, 4–9 e 4–12
+   ========================================================= */
+.certs {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(60 * var(--u));
+  padding: 0 calc(138 * var(--u)) calc(120 * var(--u));
+  background: var(--white);
+}
+.certs__title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(22 * var(--tu)); /* Headline/02/Light */
+  line-height: calc(32 * var(--tu));
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--gray-800);
+}
+.certs__title > span { display: block; }
+.certs__grid {
+  display: grid;
+  grid-template-columns: repeat(4, calc(341 * var(--u)));
+  grid-auto-rows: calc(170 * var(--u));
+  width: calc(1364 * var(--u));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cert {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--gray-200); /* border/muted */
+}
+.cert img { height: calc(54 * var(--u)); width: auto; } /* selos 10 px mais baixos (Figma 28/12) */
+.cert--7 img { height: calc(64 * var(--u)); }
+/* equilíbrio óptico (Figma 28/12): ISO, INMETRO e ABNT 44; ECE 40; DOT e E-mark 54; GSO 64 */
+.cert--1 img, .cert--2 img, .cert--5 img { height: calc(44 * var(--u)); }
+.cert--3 img { height: calc(40 * var(--u)); }
+.cert--1 { grid-area: 1 / 1; }
+.cert--2 { grid-area: 1 / 2; border-left: 0; }
+.cert--3 { grid-area: 2 / 2; border-top: 0; }
+.cert--4 { grid-area: 2 / 3; border-left: 0; }
+.cert--5 { grid-area: 3 / 2; border-top: 0; }
+.cert--6 { grid-area: 3 / 3; border-left: 0; border-top: 0; }
+.cert--7 { grid-area: 3 / 4; border-left: 0; }
+html.js .certs .cert[data-reveal]:nth-child(2) { transition-delay: 0.06s; }
+html.js .certs .cert[data-reveal]:nth-child(3) { transition-delay: 0.12s; }
+html.js .certs .cert[data-reveal]:nth-child(4) { transition-delay: 0.18s; }
+html.js .certs .cert[data-reveal]:nth-child(5) { transition-delay: 0.24s; }
+html.js .certs .cert[data-reveal]:nth-child(6) { transition-delay: 0.3s; }
+html.js .certs .cert[data-reveal]:nth-child(7) { transition-delay: 0.36s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-seal { transition-duration: 0.01s; }
+}
+
+/* =========================================================
+   MOBILE (390; html.is-mobile, --u = 1px do frame de 390), Figma GAR-GRT-01.01 Mobile
+   ========================================================= */
+.is-mobile .hero--garantia { height: calc(640 * var(--u)); }
+.is-mobile .hero--garantia .hero__shade { background: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0, rgba(0, 0, 0, 0) calc(112.78 * var(--u))), linear-gradient(160deg, rgba(0, 0, 0, 0.6) 20%, rgba(0, 0, 0, 0) 70%); }
+.is-mobile .hero--garantia .hero__title {
+  left: calc(30 * var(--u) + var(--gx));
+  top: calc(249.17 * var(--u));
+  margin-top: 0;
+  width: calc(330 * var(--u));
+  white-space: normal;
+}
+.is-mobile .portal-seal {
+  --cut-x: calc(46 * var(--u));
+  --cut-y: calc(34 * var(--u));
+  right: calc(30 * var(--u) + var(--gx));
+  bottom: calc(60 * var(--u));
+  width: calc(172 * var(--u));
+  height: calc(130 * var(--u));
+  padding: calc(16 * var(--u));
+}
+.is-mobile .portal-seal__label { font-size: calc(12 * var(--u)); line-height: calc(22 * var(--u)); }
+
+.is-mobile .gar-intro { padding: calc(100 * var(--u)) calc(30 * var(--u) + var(--gx)) calc(120 * var(--u)); }
+.is-mobile .gar-intro__text { width: 100%; font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); } /* Headline/02/Light */
+
+.is-mobile .steps { gap: calc(40 * var(--u)); padding: 0 calc(30 * var(--u) + var(--gx)) calc(100 * var(--u)); }
+.is-mobile .steps__title { font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); }
+.is-mobile .step { flex-direction: column; gap: calc(10 * var(--u)); padding: calc(30 * var(--u)) 0 calc(40 * var(--u)); }
+.is-mobile .step__number { width: auto; padding-top: 0; font-size: calc(12 * var(--u)); line-height: calc(22 * var(--u)); }
+.is-mobile .step__body { gap: calc(20 * var(--u)); }
+.is-mobile .step__title { font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); }
+.is-mobile .step__content { flex-direction: column; gap: calc(20 * var(--u)); }
+.is-mobile .step__photo { width: 100%; height: calc(204 * var(--u)); }
+.is-mobile .step__desc { width: 100%; font-size: calc(14 * var(--u)); line-height: calc(24 * var(--u)); }
+
+.is-mobile .refund { flex-direction: column; align-items: stretch; gap: calc(40 * var(--u)); padding: 0 calc(30 * var(--u) + var(--gx)) calc(100 * var(--u)); }
+.is-mobile .refund__text { width: 100%; }
+.is-mobile .refund__title { font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); }
+.is-mobile .refund__title > span { display: inline; }
+.is-mobile .refund__desc { font-size: calc(14 * var(--u)); line-height: calc(24 * var(--u)); }
+.is-mobile .refund__photo { width: 100%; height: calc(204 * var(--u)); }
+
+.is-mobile .benefits { gap: calc(60 * var(--u)); padding: calc(100 * var(--u)) calc(30 * var(--u) + var(--gx)); background: var(--gar-red-shadow), var(--red-700); }
+.is-mobile .benefits__marquee { margin: 0 calc(-30 * var(--u) - var(--gx)) calc(-20 * var(--u)); align-self: auto; width: calc(100% + 60 * var(--u) + 2 * var(--gx)); }
+.is-mobile .benefits .marquee__text { font-size: calc(64 * var(--u)); line-height: calc(64 * var(--u)); }
+.is-mobile .benefits__grow { width: 100%; height: calc(205 * var(--u)); }
+.is-mobile .benefits__photo { width: 100%; height: 100%; }
+.is-mobile .benefits__content { width: 100%; gap: calc(60 * var(--u)); }
+.is-mobile .benefits__title { width: 100%; font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); }
+.is-mobile .benefits__title > span { display: inline; }
+.is-mobile .benefits__text { width: 100%; font-size: calc(14 * var(--u)); line-height: calc(24 * var(--u)); }
+.is-mobile .benefits__stairs { flex-direction: column; gap: calc(30 * var(--u)); }
+.is-mobile .benefits .highlight,
+.is-mobile .benefits .highlight:first-child,
+.is-mobile .benefits .highlight:nth-child(2),
+.is-mobile .benefits .highlight:nth-child(3) { width: 100%; padding-top: 0; }
+.is-mobile .benefits .highlight__box { padding: calc(30 * var(--u)) 0 0; }
+.is-mobile .benefit__title,
+.is-mobile .benefit__text { font-size: calc(14 * var(--u)); line-height: calc(24 * var(--u)); }
+.is-mobile .benefit__text { margin-top: calc(5 * var(--u)); }
+
+.is-mobile .manual { padding-bottom: calc(100 * var(--u)); }
+.is-mobile .manual__banner { height: calc(720 * var(--u)); }
+.is-mobile .manual__x { width: calc(400 * var(--u)); height: calc(217 * var(--u)); margin: calc(-108.5 * var(--u)) 0 0 calc(-200 * var(--u)); }
+.is-mobile .manual__title { left: 50%; top: calc(329 * var(--u)); width: calc(305 * var(--u)); height: calc(63 * var(--u)); margin-left: calc(-152.5 * var(--u)); font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); } /* Headline/02/Light */
+.is-mobile .manual__l2 { top: calc(29 * var(--u)); }
+.is-mobile .manual__pdf { right: calc(30 * var(--u) + var(--gx)); top: calc(30 * var(--u)); width: calc(37 * var(--u)); height: calc(39 * var(--u)); }
+.is-mobile .manual__pdf span { top: calc(22 * var(--u)); font-size: calc(11 * var(--u)); line-height: calc(13 * var(--u)); }
+
+.is-mobile .certs { gap: calc(40 * var(--u)); padding: 0 calc(30 * var(--u) + var(--gx)) calc(100 * var(--u)); }
+.is-mobile .certs__title { font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); }
+/* mobile: 2 boxes por linha (165 × 110), em escada como no desktop: a 2ª linha começa sob o 2º box */
+.is-mobile .certs__grid { grid-template-columns: repeat(2, calc(165 * var(--u))); grid-auto-rows: calc(110 * var(--u)); width: calc(330 * var(--u)); }
+.is-mobile .cert { border: 1px solid var(--gray-200); }
+.is-mobile .cert img { height: calc(38 * var(--u)); }
+.is-mobile .cert--7 img { height: calc(45 * var(--u)); }
+.is-mobile .cert--1 img, .is-mobile .cert--2 img, .is-mobile .cert--5 img { height: calc(31 * var(--u)); }
+.is-mobile .cert--3 img { height: calc(28 * var(--u)); }
+.is-mobile .cert--1 { grid-area: 1 / 1; }
+.is-mobile .cert--2 { grid-area: 1 / 2; border-left: 0; }
+.is-mobile .cert--3 { grid-area: 2 / 1; border-top: 0; }
+.is-mobile .cert--4 { grid-area: 2 / 2; border-left: 0; border-top: 0; }
+.is-mobile .cert--5 { grid-area: 3 / 1; border-top: 0; }
+.is-mobile .cert--6 { grid-area: 3 / 2; border-left: 0; border-top: 0; }
+.is-mobile .cert--7 { grid-area: 4 / 1; border-top: 0; }
