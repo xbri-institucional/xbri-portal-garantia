@@ -2,10 +2,9 @@
    XBRI · Responsabilidade Social — página inicial (GAR-RSO-01.01_Inicio)
    Depende de main.js (window.XBRI: escala, Lenis, easings, quadro a quadro).
    - abertura com o título letra a letra (mesma do blog); rótulo e logos sobem em seguida
-   - banner UNICEF: mesma técnica e mesmas curvas do destaque do blog. Nasce no quadro do destaque
-     (1460 × 670 no desktop, 330 × 550 no mobile), prende no meio da tela e o recorte cresce até a
-     tela inteira; segura um instante
-   - banner McDia Feliz: em vez de soltar, a UNICEF continua presa e o McDia Feliz sobe por cima
+   - banner UNICEF: já chega em tela cheia, como o do McDia Feliz (sem o crescimento desde 28/12/2026),
+     e prende no topo da tela
+   - banner McDia Feliz: a UNICEF continua presa e o McDia Feliz sobe por cima
      dela (empilhamento). A foto da UNICEF sobe devagar por baixo (parallax de saída do blog, 18%) e a
      do McDia Feliz anda no parallax das imagens do blog e da UNICEF
    - nomes dos banners entram letra a letra quando o banner chega à tela
@@ -51,36 +50,31 @@
   })();
 
   /* =========================================================
-     UNICEF CRESCE + McDIA FELIZ EMPILHA
-     1. aproximação: o quadro sobe com a página e a foto anda um pouco mais devagar dentro dele;
-     2. com o quadro no meio da tela, o palco prende e o recorte cresce até a tela inteira (curva suave);
-        o nome e o crédito acompanham o recorte; na horizontal o nome não sai do lugar (no mobile ele
-        sai dos 30 do quadro e chega aos 30 da tela);
-     3. a tela inteira segura um instante (como no blog);
-     4. o McDia Feliz sobe por cima da UNICEF, que segue presa com a foto subindo devagar;
-        quando o McDia cobre a tela, o rodapé vem logo atrás e o palco solta.
-     Medidas e percurso iguais aos do destaque do blog (GROW, HOLD, APPROACH, RELEASE e cubicInOut).
+     UNICEF EM TELA CHEIA + McDIA FELIZ EMPILHA (28/12/2026: sem o crescimento)
+     O banner da UNICEF já chega em tela cheia, na largura da tela como o do McDia Feliz, e sobe com a
+     página até o topo; ali fica preso e o McDia Feliz sobe por cima dele. Quando o McDia cobre a tela,
+     o rodapé vem logo atrás e o palco solta.
+     Montagem: o palco tem a altura do banner do McDia Feliz (794 no desktop, 720 no mobile) e prende no
+     topo; a camada da UNICEF tem a altura da tela (no mínimo a do McDia) e o espaço depois do palco
+     completa a diferença, para o McDia começar na base da tela e terminar cobrindo a camada inteira.
+     Parallax da foto: anda um pouco mais devagar que o banner na chegada (10%) e sobe devagar enquanto o
+     McDia Feliz cobre (18%), como antes.
      ========================================================= */
   (() => {
     const sec = document.querySelector('[data-rso]');
     if (!sec || X.reduceMotion) return;
-    const frame = sec.querySelector('[data-rso-frame]');
     const stage = sec.querySelector('[data-rso-stage]');
     const layer = sec.querySelector('[data-rso-layer]');
     const media = sec.querySelector('[data-rso-media]');
     const ui = sec.querySelector('[data-rso-ui]');
-    const title = ui.querySelector('.rso-banner__text') || ui.querySelector('.rso-banner__title'); // bloco do rótulo + frase (Figma 23/12)
-    const credit = ui.querySelector('.rso-banner__credit');
     const spacer = sec.querySelector('[data-rso-spacer]');
-    if (!frame || !stage || !layer || !media || !ui || !spacer) return;
+    const next = sec.querySelector('.rso-banner--mcdia');
+    if (!stage || !layer || !media || !ui || !spacer || !next) return;
     sec.classList.add('is-motion');
 
-    const GROW = 0.85; // rolagem do crescimento (fração da altura da tela)
-    const HOLD = 0.3; // rolagem com a tela inteira parada antes do McDia Feliz subir
-    const APPROACH = 0.1; // parallax da foto na aproximação
+    const APPROACH = 0.1; // parallax da foto na chegada
     const RELEASE = 0.18; // parallax da foto enquanto o McDia Feliz sobe
-    const curve = X.ease.cubicInOut;
-    const m = { T: 0, H: 0, W: 0, bx: 0, bw: 0, bh: 0, G: 1, D: 0, tl: 140, tlMin: 0, cr: 140, cl: 30, cb: 54 };
+    const m = { H: 0, L: 0, S: 0 };
     let tr = 0;
     let visible = true;
     let last = '';
@@ -88,65 +82,26 @@
     modules.push({
       measure() {
         m.H = vh();
-        m.W = vw();
-        m.bx = frame.offsetLeft;
-        m.bw = frame.offsetWidth;
-        m.bh = frame.offsetHeight;
-        m.T = Math.max(0, (m.H - m.bh) / 2);
-        m.G = GROW * m.H;
-        m.D = m.G + HOLD * m.H;
-        const gx = parseFloat(getComputedStyle(root).getPropertyValue('--gx')) || 0;
-        // posição final do nome (Figma: 140 no desktop, 30 no mobile) e o mínimo de 30 dentro do quadro
-        m.tl = (X.mobile ? 30 : 140) * u() + (X.mobile ? gx : 0);
-        m.tlMin = m.bx + 30 * u();
-        m.cr = 140 * u(); // crédito: 140 da direita (desktop)
-        m.cl = 30 * u() + gx; // crédito: 30 da esquerda (mobile)
-        m.cb = (X.mobile ? 52 : 54) * u();
-        stage.style.top = `${m.T.toFixed(1)}px`;
-        layer.style.top = `${(-m.T).toFixed(1)}px`;
-        layer.style.height = `${m.H}px`;
-        // segura o crescimento e a pausa e deixa o McDia Feliz começar na base da tela inteira
-        spacer.style.height = `${(m.D + m.T).toFixed(1)}px`;
-        title.style.transform = X.mobile ? 'none' : 'translateY(-50%)'; // no mobile o bloco fica preso à base (Figma 23/12)
+        m.S = next.offsetHeight; // altura do banner do McDia Feliz
+        m.L = Math.max(m.H, m.S); // tela cheia
+        stage.style.height = `${m.S}px`;
+        layer.style.height = `${m.L}px`;
+        ui.style.height = `${m.L}px`;
+        spacer.style.height = `${m.L - m.S}px`;
         last = '';
       },
       read() {
         const r = sec.getBoundingClientRect();
         tr = r.top;
-        visible = r.bottom + m.H > 0 && r.top - m.T < m.H;
+        visible = r.bottom > 0 && r.top < m.H;
       },
       write() {
         if (!visible) return;
-        const { T, H, W, bx, bw, bh, G, D } = m;
-        // 0 → 1 enquanto o palco está preso no meio da tela
-        const g = G ? curve(clamp((T - tr) / G)) : 0;
-        const right = W - bx - bw;
-        const bottom = H - T - bh;
-        const ct = T * (1 - g);
-        const cr = right * (1 - g);
-        const cb = bottom * (1 - g);
-        const cl = bx * (1 - g);
-        // parallax da foto: mais devagar que o quadro na aproximação; sobe devagar enquanto o McDia cobre
-        let y = 0;
-        if (tr > T) y = -(tr - T) * APPROACH;
-        else if (tr < T - D) y = -(T - D - tr) * RELEASE;
-        const key = `${g.toFixed(4)}|${y.toFixed(1)}`;
+        const y = tr > 0 ? -Math.min(tr, m.H) * APPROACH : tr * RELEASE;
+        const key = y.toFixed(1);
         if (key === last) return;
         last = key;
-        layer.style.clipPath = `inset(${ct.toFixed(2)}px ${cr.toFixed(2)}px ${cb.toFixed(2)}px ${cl.toFixed(2)}px)`;
         media.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
-        // o nome e o crédito ficam dentro do recorte
-        ui.style.left = `${cl.toFixed(2)}px`;
-        ui.style.top = `${ct.toFixed(2)}px`;
-        ui.style.width = `${(W - cl - cr).toFixed(2)}px`;
-        ui.style.height = `${(H - ct - cb).toFixed(2)}px`;
-        const tx = Math.max(m.tl, m.tlMin * (1 - g) + m.tl * g);
-        title.style.left = `${(tx - cl).toFixed(2)}px`;
-        if (credit) {
-          credit.style.bottom = `${m.cb.toFixed(2)}px`;
-          if (X.mobile) { credit.style.left = `${(tx - cl).toFixed(2)}px`; credit.style.right = 'auto'; }
-          else { credit.style.right = `${(Math.max(m.cr, (right + 30 * u()) * (1 - g) + m.cr * g) - cr).toFixed(2)}px`; credit.style.left = 'auto'; }
-        }
       },
     });
   })();

@@ -4,8 +4,8 @@
    Desktop no grid de 1640; mobile (html.is-mobile) no grid de 390.
    Sem JS (ou com movimento reduzido) os banners ficam como no Figma: 1640 × 794 (mobile 390 × 720),
    um embaixo do outro. Com movimento, o responsabilidade-social.js liga .rso.is-motion:
-   o banner da UNICEF nasce no quadro do destaque do blog (1460 × 670; mobile 330 × 550), cresce até
-   a tela inteira e fica preso enquanto o banner do McDia Feliz sobe por cima dele.
+   o banner da UNICEF já chega em tela cheia (sem crescer, desde 28/12/2026) e fica preso no topo
+   enquanto o banner do McDia Feliz sobe por cima dele.
    ========================================================= */
 :root {
   --mobile-layout: 1;
@@ -167,37 +167,16 @@ html.js .rso-banner__credit { opacity: 0; transition: opacity 1s var(--ease-out-
 html.js [data-rso-watch].is-in .rso-banner__credit { opacity: 1; }
 
 /* ---------------- com movimento (responsabilidade-social.js) ----------------
-   Mesma montagem do destaque do blog: o quadro (referência de medida) fica no lugar do banner;
-   o palco prende com o quadro no meio da tela e a camada de tela inteira é recortada (clip-path)
-   do tamanho do quadro até a tela toda. O espaço depois do palco segura o crescimento e a pausa;
-   em seguida o McDia Feliz sobe por cima da UNICEF, que continua presa. */
-.rso.is-motion { --bx: 90; --bh: 670; }
-.rso.is-motion .rso__frame {
-  display: block;
-  position: absolute;
-  top: 0;
-  left: calc(var(--bx) * var(--u));
-  right: calc(var(--bx) * var(--u));
-  height: calc(var(--bh) * var(--u));
-  visibility: hidden;
-  pointer-events: none;
-}
+   28/12/2026: sem o crescimento. O banner da UNICEF já chega em tela cheia, na largura da tela como o
+   do McDia Feliz. O palco (altura do McDia Feliz) prende no topo; a camada da UNICEF tem a altura da
+   tela e o espaço depois do palco completa a diferença; o McDia Feliz sobe por cima da UNICEF presa. */
 .rso.is-motion .rso__stage {
   position: sticky;
   top: 0;
   z-index: 1;
-  height: calc(var(--bh) * var(--u));
 }
-.rso.is-motion .rso__layer.rso-banner {
-  inset: auto;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100vh;
-  /* recorte inicial (o JS assume a partir da primeira medida) */
-  clip-path: inset(0 calc(var(--bx) * var(--u)) calc(100vh - var(--bh) * var(--u)) calc(var(--bx) * var(--u)));
-}
-.rso.is-motion .rso__ui { inset: auto; left: 0; top: 0; width: 100%; height: calc(var(--bh) * var(--u)); }
+.rso.is-motion .rso__layer.rso-banner { inset: auto; left: 0; top: 0; width: 100%; height: 100vh; }
+.rso.is-motion .rso__ui { inset: auto; left: 0; top: 0; width: 100%; height: 100vh; }
 .rso.is-motion .rso-banner--unicef .rso-banner__media { will-change: transform; }
 /* na tela inteira (900 de altura no grid) o centro da foto fica onde estava no banner de 794 */
 .rso.is-motion .rso-banner--unicef .rso-banner__img { object-position: 50% 70%; }
@@ -250,8 +229,6 @@ html.js [data-rso-watch].is-in .rso-banner__credit { opacity: 1; }
   bottom: calc(52 * var(--u));
   text-align: left;
 }
-.is-mobile .rso.is-motion { --bh: 550; }
-.is-mobile .rso.is-motion .rso__frame { left: calc(30 * var(--u) + var(--gx)); right: calc(30 * var(--u) + var(--gx)); }
 .is-mobile .rso.is-motion .rso-banner--unicef .rso-banner__img { object-position: 55.3% 50%; }
 
 @media (prefers-reduced-motion: reduce) {
