@@ -55,8 +55,8 @@
      página até o topo; ali fica preso e o McDia Feliz sobe por cima dele. Quando o McDia cobre a tela,
      o rodapé vem logo atrás e o palco solta.
      Montagem: o palco tem a altura do banner do McDia Feliz (794 no desktop, 720 no mobile) e prende no
-     topo; a camada da UNICEF tem a altura da tela (no mínimo a do McDia) e o espaço depois do palco
-     completa a diferença, para o McDia começar na base da tela e terminar cobrindo a camada inteira.
+     topo; a camada da UNICEF tem a altura da tela e, quando a tela é mais alta que o McDia, o espaço
+     depois do palco completa a diferença, para o McDia começar na base da tela e terminar cobrindo a camada inteira.
      Parallax da foto: anda um pouco mais devagar que o banner na chegada (10%) e sobe devagar enquanto o
      McDia Feliz cobre (18%), como antes.
      ========================================================= */
@@ -83,11 +83,11 @@
       measure() {
         m.H = vh();
         m.S = next.offsetHeight; // altura do banner do McDia Feliz
-        m.L = Math.max(m.H, m.S); // tela cheia
+        m.L = m.H; // tela cheia (altura da tela, mesmo quando o McDia Feliz é mais alto que ela)
         stage.style.height = `${m.S}px`;
         layer.style.height = `${m.L}px`;
         ui.style.height = `${m.L}px`;
-        spacer.style.height = `${m.L - m.S}px`;
+        spacer.style.height = `${Math.max(0, m.L - m.S)}px`;
         last = '';
       },
       read() {
