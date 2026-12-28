@@ -1228,3 +1228,25 @@ html.is-video-open { overflow: hidden; }
 .is-mobile .vmodal__som { width: calc(18 * var(--k)); height: calc(18 * var(--k)); }
 .is-mobile .vmodal__volume { gap: calc(8 * var(--k)); }
 .is-mobile .vmodal__nivel { width: calc(56 * var(--k)); }
+
+/* =========================================================
+   ÁREA DO MEIO NOS VERMELHOS DA XBRI (Figma 28/12/2026)
+   A seção "Desde 2025 no McDia Feliz" (section/brasil) deixou o amarelo do McDia Feliz:
+   fundo #B90004 (interactive/primary) com um degradê sutil de #760003 a 60% no lugar da luz azul;
+   no mobile, vermelho chapado (como o amarelo chapado de antes). Textos em branco (text/inverse)
+   e linhas dos destaques em branco 40%. O card com os logos (McDia Feliz, Instituto Ayrton Senna
+   e XBRI) continua como estava.
+   ========================================================= */
+.brasil {
+  background:
+    linear-gradient(252.508deg, rgba(118, 0, 3, 0.6) 0%, rgba(118, 0, 3, 0) 52.806%),
+    var(--red-700);
+  color: var(--white);
+}
+.brasil .highlight__text,
+.brasil .marquee__text,
+.brasil .future__label,
+.brasil .future__lead,
+.brasil .future__closing { color: var(--white); }
+.brasil .highlight__line { background: rgba(255, 255, 255, 0.4); }
+.is-mobile .brasil { background: var(--red-700); }
