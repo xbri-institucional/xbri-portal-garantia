@@ -389,8 +389,9 @@
   /* =========================================================
      DESTAQUE ROTATIVO — arrastar para os lados (desktop e mobile, 28/12/2026)
      Clicar e arrastar (mouse) ou deslizar o dedo para o lado troca o destaque: para a esquerda vai ao
-     próximo, para a direita volta ao anterior (em ciclo). A foto desliza com resistência (até 28 no desktop e
-     20 no mobile, sem ampliar) e volta ao lugar com mola ao soltar. Arrastar não abre a publicação; no toque, a rolagem vertical
+     próximo, para a direita volta ao anterior (em ciclo). A foto desliza com resistência e inércia (até 28 no desktop
+     e 20 no mobile, sem ampliar) e, ao soltar, volta ao centro com desaceleração longa (1 s; 1,2 s na troca,
+     junto com o dissolve). Arrastar não abre a publicação; no toque, a rolagem vertical
      continua nativa (o gesto só vira troca quando é mais horizontal que vertical).
      ========================================================= */
   (() => {
@@ -406,16 +407,28 @@
     const RESIST = 0.18; // a foto anda 18% do arraste no começo e vai freando até o limite
     const MAX = () => (X.mobile ? 20 : 28) * u(); // igual à sobra lateral da foto no blog.css
     const threshold = () => Math.max(40, 70 * u());
+    const FOLLOW = 0.12; // segundos: a foto persegue o dedo/mouse com inércia, como a rolagem do site (Lenis)
+    const BACK = 1.0; // volta ao centro sem troca
+    const BACK_SWAP = 1.2; // volta ao centro com troca, junto com o dissolve das fotos (1,2 s)
+    const curve = X.ease.quartOut; // desaceleração longa e macia (a expo saía rápida demais e parecia seca)
+    let back = null; // { from, t, dur }
     X.onFrame((dt) => {
-      if (dragging) hlShared.dx = MAX() * Math.tanh((dx * RESIST) / MAX());
-      else if (hlShared.dx) {
-        hlShared.dx *= Math.exp(-dt / 0.09);
-        if (Math.abs(hlShared.dx) < 0.1) hlShared.dx = 0;
+      if (dragging) {
+        const target = MAX() * Math.tanh((dx * RESIST) / MAX());
+        hlShared.dx += (target - hlShared.dx) * (1 - Math.exp(-dt / FOLLOW));
+      } else if (back) {
+        back.t = Math.min(1, back.t + dt / back.dur);
+        hlShared.dx = back.from * (1 - curve(back.t));
+        if (back.t >= 1) { back = null; hlShared.dx = 0; }
       }
     });
     const finish = (commit) => {
       if (pid === null) return;
-      if (commit && mode === 1 && Math.abs(dx) > threshold() && hlShared.go) hlShared.go(dx < 0 ? 1 : -1);
+      const swap = commit && mode === 1 && Math.abs(dx) > threshold() && hlShared.go;
+      if (swap) hlShared.go(dx < 0 ? 1 : -1);
+      // ao soltar, a foto volta ao centro com desaceleração longa; na troca, a foto nova chega deslizando
+      // do lado do gesto enquanto aparece
+      if (hlShared.dx) back = { from: hlShared.dx, t: 0, dur: swap ? BACK_SWAP : BACK };
       hl.classList.remove('is-dragging');
       dragging = false;
       pid = null;
@@ -437,7 +450,7 @@
       const ddy = e.clientY - y0;
       if (!mode && Math.hypot(ddx, ddy) > 8) {
         mode = Math.abs(ddx) > Math.abs(ddy) ? 1 : -1;
-        if (mode === 1) { dragged = true; dragging = true; hl.classList.add('is-dragging'); }
+        if (mode === 1) { dragged = true; dragging = true; back = null; hl.classList.add('is-dragging'); }
       }
       if (mode === 1) { dx = ddx; if (e.cancelable) e.preventDefault(); }
     }, { passive: false });
