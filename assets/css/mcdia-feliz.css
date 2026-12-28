@@ -1248,7 +1248,7 @@ html.is-video-open { overflow: hidden; }
 .brasil .future__label,
 .brasil .future__lead,
 .brasil .future__closing { color: var(--white); }
-.brasil .highlight__line { background: rgba(255, 255, 255, 0.4); }
+.brasil .highlight__line { background: rgba(255, 255, 255, 0.5); }
 .is-mobile .brasil { background: var(--red-700); }
 /* Trabalho conjunto (seção vermelha): Headline/03/Light também no desktop (28/12/2026) */
 .brasil .future__lead { font-size: calc(18 * var(--tu)); line-height: calc(28 * var(--tu)); }
