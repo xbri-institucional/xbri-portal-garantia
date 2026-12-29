@@ -112,10 +112,12 @@
   padding: calc(30 * var(--u)) 0 calc(50 * var(--u));
   border-top: 1px solid var(--gray-200);
 }
-/* Último bloco (03) sem linha de baixo (29/12/2026), desktop e mobile. O 1px fica transparente para
-   manter a altura do bloco e a conta do empilhamento (garantia.js usa offsetHeight): o respiro de
-   120 / 100 até "Do envio ao reembolso" continua medido da base do 03, como antes. */
-.step:last-child { border-bottom: 1px solid transparent; }
+/* Último bloco (03) sem linha de baixo e sem espaço inferior (29/12/2026), desktop e mobile. O 1px fica
+   transparente (fundo branco por baixo). Sem o padding de baixo, o respiro de 120 / 100 até "Do envio ao
+   reembolso" passa a contar do fim do conteúdo do 03 (base da foto ou do texto, o que for mais baixo).
+   O 03 fica mais baixo que o 02: garantia.js lê a altura real (offsetHeight) e recorta o que sobra do
+   bloco de trás abaixo do 03, então nada do 02 aparece embaixo dele. */
+.step:last-child { padding-bottom: 0; border-bottom: 1px solid transparent; }
 .step__number {
   flex-shrink: 0;
   width: calc(303.5 * var(--u));
@@ -415,6 +417,7 @@ html.js .certs .cert[data-reveal]:nth-child(7) { transition-delay: 0.36s; }
 .is-mobile .steps { gap: calc(40 * var(--u)); padding: 0 calc(30 * var(--u) + var(--gx)) calc(100 * var(--u)); }
 .is-mobile .steps__title { font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); }
 .is-mobile .step { flex-direction: column; gap: calc(10 * var(--u)); padding: calc(30 * var(--u)) 0 calc(40 * var(--u)); }
+.is-mobile .step:last-child { padding-bottom: 0; } /* 03 sem espaço inferior: 100 até "Do envio ao reembolso" contam do fim do conteúdo */
 .is-mobile .step__number { width: auto; padding-top: 0; font-size: calc(12 * var(--u)); line-height: calc(22 * var(--u)); }
 .is-mobile .step__body { gap: calc(20 * var(--u)); }
 .is-mobile .step__title { font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); }
@@ -481,8 +484,8 @@ html.js .certs .cert[data-reveal]:nth-child(7) { transition-delay: 0.36s; }
    alto não cabe na tela (--stack-top) e controla quem é coberto: escala com origem no topo
    (--stack-scale), véu branco sobre o conteúdo (--stack-veil) e recorte embaixo (--stack-clip).
    O respiro de baixo da seção continua no padding de .steps (120 desktop / 100 mobile): quando a pilha
-   sai, a distância da base do 03 (sem linha de baixo, 1px transparente) até "Do envio ao reembolso"
-   é a do layout. O trecho parado
+   sai, a distância do fim do conteúdo do 03 (sem padding de baixo nem linha, 1px transparente) até
+   "Do envio ao reembolso" é a do layout. O trecho parado
    do fim (o 03 assenta antes de a pilha sair) fica dentro da lista, além desse respiro (::after,
    120 / 100). Com movimento reduzido, nada disso: blocos em fluxo normal.
    ========================================================= */
