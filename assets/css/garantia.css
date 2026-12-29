@@ -112,7 +112,10 @@
   padding: calc(30 * var(--u)) 0 calc(50 * var(--u));
   border-top: 1px solid var(--gray-200);
 }
-.step:last-child { border-bottom: 1px solid var(--gray-200); }
+/* Último bloco (03) sem linha de baixo (29/12/2026), desktop e mobile. O 1px fica transparente para
+   manter a altura do bloco e a conta do empilhamento (garantia.js usa offsetHeight): o respiro de
+   120 / 100 até "Do envio ao reembolso" continua medido da base do 03, como antes. */
+.step:last-child { border-bottom: 1px solid transparent; }
 .step__number {
   flex-shrink: 0;
   width: calc(303.5 * var(--u));
@@ -478,7 +481,8 @@ html.js .certs .cert[data-reveal]:nth-child(7) { transition-delay: 0.36s; }
    alto não cabe na tela (--stack-top) e controla quem é coberto: escala com origem no topo
    (--stack-scale), véu branco sobre o conteúdo (--stack-veil) e recorte embaixo (--stack-clip).
    O respiro de baixo da seção continua no padding de .steps (120 desktop / 100 mobile): quando a pilha
-   sai, a distância da linha de baixo do 03 até "Do envio ao reembolso" é a do layout. O trecho parado
+   sai, a distância da base do 03 (sem linha de baixo, 1px transparente) até "Do envio ao reembolso"
+   é a do layout. O trecho parado
    do fim (o 03 assenta antes de a pilha sair) fica dentro da lista, além desse respiro (::after,
    120 / 100). Com movimento reduzido, nada disso: blocos em fluxo normal.
    ========================================================= */
