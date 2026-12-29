@@ -32,7 +32,12 @@
   /* ---------------- escala ---------------- */
   // --u: 1px do Figma na largura atual (grid de 1640 no desktop e de 390 no mobile, até 480 de largura).
   // --fit-h: redução para telas mais baixas que a proporção do Figma (blocos de tela inteira, como o menu).
+  // --nav-h: altura da faixa do menu principal fixo (49 no desktop, 52 no mobile, px do frame), arredondada
+  // para o pixel inteiro do aparelho (29/12/2026): a faixa escondida sobe com translate de -1 × --nav-h e,
+  // com o valor fracionário (ex.: 40,81 px em 1366), a borda do submenu que a faixa leva na Garantia
+  // ficava borrada entre duas linhas de pixel. Diferença de no máximo meio pixel do aparelho na altura.
   let unit = 1;
+  let navH = 49;
   const resizeHandlers = [];
   const setUnit = () => {
     isMobile = MOBILE.matches && getComputedStyle(root).getPropertyValue('--mobile-layout').trim() === '1';
@@ -43,6 +48,9 @@
     root.style.setProperty('--gx', (isMobile ? Math.max(0, (cw - designW() * unit) / 2) : 0) + 'px');
     root.style.setProperty('--fit-h', Math.min(1, window.innerHeight / (designH() * unit)).toFixed(4));
     root.style.setProperty('--vh-u', (window.innerHeight / unit).toFixed(3)); // altura da viewport em px do Figma
+    const dpr = window.devicePixelRatio || 1;
+    navH = Math.round((isMobile ? 52 : 49) * unit * dpr) / dpr;
+    root.style.setProperty('--nav-h', navH + 'px');
   };
   setUnit();
   window.addEventListener('resize', () => { setUnit(); resizeHandlers.forEach((fn) => fn()); });
@@ -499,7 +507,8 @@
     let topH = navEl.offsetHeight / unit; // altura da nav tradicional (do topo), em px do Figma
     let slideMs = 0; // duração do deslocamento (--nav-dur); 0 com movimento reduzido
     const measure = () => {
-      navState.height = parseFloat(getComputedStyle(navEl, '::before').height) || navEl.offsetHeight;
+      // altura da faixa: --nav-h (não a do ::before, que na Garantia desce até a base do submenu preso)
+      navState.height = navH;
       if (!navEl.classList.contains('is-stuck')) topH = navEl.offsetHeight / unit;
       const dur = getComputedStyle(root).getPropertyValue('--nav-dur').trim();
       slideMs = reduceMotion ? 0 : (parseFloat(dur) || 0) * (/ms$/.test(dur) ? 1 : 1000);

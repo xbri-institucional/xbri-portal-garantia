@@ -209,6 +209,41 @@
     });
   })();
 
+  /* =========================================================
+     MENU PRINCIPAL + SUBMENU NUMA FAIXA SÓ (29/12/2026; estilos no fim de garantia.css)
+     Com o submenu preso no topo (sticky ativo: posição na tela = top calculado, inclusive durante a
+     transição), html.is-submenu-pinned: a faixa do menu principal (.nav::before) passa a desenhar também
+     o fundo e a borda do submenu, que fica só com os links. Antes eram duas faixas translúcidas
+     encostadas (a nav fixa e o submenu sticky, compostos em camadas diferentes); com escala fracionária
+     (Windows 125%/150%, zoom do navegador) e conforme a posição da rolagem, a linha de pixel da emenda
+     ficava meio coberta por cada uma e aparecia uma fresta clara/escura (medido no Playwright: até 1 px
+     do aparelho, linha com 34 a 166 de brilho contra 210 da faixa; na transição em qualquer escala).
+     --submenu-band: altura real do submenu (com a borda, arredondada ao pixel do aparelho), para a faixa
+     da nav cobrir o mesmo espaço.
+     ========================================================= */
+  (() => {
+    const submenu = document.querySelector('[data-submenu]');
+    if (!submenu) return;
+    let pinned = null;
+    let band = '';
+    let nextPinned = false;
+    let nextBand = '';
+    modules.push({
+      read() {
+        const top = parseFloat(getComputedStyle(submenu).top) || 0;
+        const r = submenu.getBoundingClientRect();
+        nextPinned = Math.abs(r.top - top) < 0.5; // preso no topo (e não saindo de cena no fim da seção)
+        // arredondada ao pixel do aparelho, como --nav-h (main.js): a borda de 1px fica nítida numa linha só
+        const dpr = window.devicePixelRatio || 1;
+        nextBand = `${Math.round(r.height * dpr) / dpr}px`;
+      },
+      write() {
+        if (nextBand !== band) { band = nextBand; root.style.setProperty('--submenu-band', band); }
+        if (nextPinned !== pinned) { pinned = nextPinned; root.classList.toggle('is-submenu-pinned', pinned); }
+      },
+    });
+  })();
+
   /* ---------------- ciclo ---------------- */
   const tick = () => {
     modules.forEach((mod) => mod.read && mod.read());

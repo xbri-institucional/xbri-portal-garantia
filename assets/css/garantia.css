@@ -648,6 +648,31 @@ html.js .certs .cert[data-reveal]:nth-child(7) { transition-delay: 0.36s; }
 :root { --submenu-h: calc(52 * var(--u) + 1px); } /* 15 + 22 + 15 + 1 da borda (Figma 29/12) */
 .submenu { transition: top var(--nav-dur) var(--nav-ease); }
 html.is-nav-shown .submenu { top: var(--nav-h); }
+/* FAIXA ÚNICA (29/12/2026, correção da fresta entre o menu principal e o submenu; garantia.js marca
+   html.is-submenu-pinned com o submenu preso no topo e mede --submenu-band).
+   Eram duas faixas translúcidas encostadas: a da nav fixa e a do submenu sticky, em camadas compostas
+   em espaços diferentes (a nav na tela, o submenu na área rolada). Em escala fracionária (Windows 125% e
+   150%, zoom do navegador) e conforme a posição da rolagem, a linha de pixel da emenda ficava meio coberta
+   por cada uma e surgia uma linha fina mais transparente (ou mais clara), às vezes sim, às vezes não; na
+   transição aparecia em qualquer escala. Arredondar --nav-h ao pixel não resolve (o submenu sticky
+   continua com deslocamento fracionário) e estender uma faixa por trás da outra clareia a de cima (o
+   desfoque de fundo dela passa a ver o branco da extensão).
+   Agora, com o submenu preso e a nav fixa, a faixa da nav (o mesmo branco a 80% com desfoque) desce até a
+   base do submenu e leva a borda de 1px dele: uma faixa só, sem emenda. O submenu fica transparente, só
+   com os links, acima da nav (81 contra 80) para os links ficarem por cima da faixa. Com a nav fora da tela
+   (rolando para baixo) a parte de baixo da faixa dela fica à vista exatamente no lugar do submenu
+   (topo 0 até --submenu-band), igual ao fundo dele. */
+html.is-nav-stuck.is-submenu-pinned .nav.is-stuck::before {
+  height: calc(var(--nav-h) + var(--submenu-band, var(--submenu-h)));
+  border-bottom: 1px solid var(--gray-200);
+}
+html.is-nav-stuck.is-submenu-pinned .submenu {
+  z-index: 81;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+  border-bottom-color: transparent;
+}
 @media (prefers-reduced-motion: reduce) {
   .submenu { transition: none; }
 }

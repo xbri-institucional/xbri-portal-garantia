@@ -44,6 +44,8 @@
   /* altura da faixa do menu principal fixo (versão light ao rolar): 15 + 35 + 15 no desktop, 64 no mobile.
      Outras páginas usam para encaixar o que fica fixo abaixo dele (ex.: submenu da Garantia). */
   --nav-h: calc(49 * var(--u)); /* faixa da nav fixa, mais contida (29/12): 7 acima e abaixo dos itens de 35 */
+  /* main.js sobrescreve --nav-h com o valor arredondado ao pixel inteiro do aparelho (29/12, sem borrar a
+     faixa escondida pelo translate); estes calc() valem só até o script rodar. */
 }
 html.is-mobile { --nav-h: calc(52 * var(--u)); }
 
@@ -288,7 +290,7 @@ img, video { display: block; }
 .nav.was-stuck { transition: transform var(--nav-dur) var(--nav-ease), color var(--dissolve); }
 .nav.is-stuck {
   position: fixed;
-  z-index: 80; /* acima do conteúdo (e do submenu fixo da Garantia), abaixo do aviso de cookies (90) e do menu (100) */
+  z-index: 80; /* acima do conteúdo (e do submenu da Garantia; preso no topo ele sobe para 81, ver garantia.css), abaixo do aviso de cookies (90) e do menu (100) */
   height: var(--nav-h);
   /* faixa de 49: itens (35) centralizados na vertical, 7 acima e 7 abaixo (sem o padding-top 15 da nav do topo) */
   align-items: center;
