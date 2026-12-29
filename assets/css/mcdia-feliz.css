@@ -743,6 +743,7 @@ html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s;
 
 /* header: 640, foto a 40%, título 22/32; sticker a 30 da direita e 80 da base */
 .is-mobile .hero--mcdia { height: calc(640 * var(--u)); }
+.is-mobile .hero--mcdia .hero__photo { object-position: 46.5% 50%; } /* Figma 29/12: foto deslocada para a direita (recorte de 30,5% a 64,8% da largura) */
 .is-mobile .hero--mcdia .hero__shade { background: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0, rgba(0, 0, 0, 0) calc(112.78 * var(--u))); }
 .is-mobile .hero--mcdia .hero__title {
   left: calc(30 * var(--u) + var(--gx));
