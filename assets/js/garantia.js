@@ -3,8 +3,9 @@
    Os módulos comuns (títulos em linhas, leitura das citações, parallax das imagens, letreiro,
    escada e linhas dos destaques, esfumaçado dos blocos de cor) vêm de mcdia-feliz.js.
    Aqui:
-   - COMO SOLICITAR: sanfona entre os blocos 01/02/03: cada divisória entra aberta pela base da tela
-     e fecha ao subir, sem um bloco cobrir o outro
+   - COMO SOLICITAR: os blocos 01/02/03 se aproximam com o scroll, no mesmo modelo linear e suave da
+     escada dos números da UNICEF: as distâncias entre as linhas começam maiores (+100) e terminam
+     um pouco menores (−40), sem um bloco cobrir o outro; o título acompanha o bloco 01
    - BLOCO VERMELHO: a imagem central cresce ~20% com o scroll (10% no mobile; nunca chega à largura da tela), com o
      parallax da foto por dentro; na saída, quando o botão sobe pela tela, o fundo troca de cor
      (vermelho → escuro do banner do manual), sem esfumaçado
@@ -26,47 +27,41 @@
   X.onFrame((d) => { dt = d || 1 / 60; });
 
   /* =========================================================
-     COMO SOLICITAR: efeito sanfona entre os blocos (29/12/2026, mais perceptível)
-     Cada divisória (01→02 e 02→03) tem a própria abertura, ligada à posição dela na tela: entra pela
-     base aberta (+120 do frame de 1640) e, enquanto sobe até 35% da altura da tela, fecha até −40
-     (curva suave). O bloco 01 e o título ficam no lugar; o 02 anda com a primeira abertura e o 03
-     soma as duas, então os blocos se afastam e se aproximam de forma visível ao rolar. O fechamento
-     (−40) é menor que o respiro de baixo de cada bloco (50): um bloco nunca cobre o conteúdo do outro.
+     COMO SOLICITAR: blocos que se aproximam (29/12/2026, suavizado)
+     Mesmo modelo da ESCADA dos números da UNICEF ("Compromisso de longo prazo com a infância",
+     data-stairs em unicef.js / mcdia-feliz.js): p linear com o scroll, de quando a lista entra pela
+     base até sair pelo topo, p = (H − topo) / (H + altura), lido da lista (que não se move), sem
+     curva nem atraso próprio; a maciez vem do Lenis (duration 1,15, expo-out), como lá.
+     O bloco do meio fica no lugar; o primeiro e o último andam em sentidos opostos, então a
+     distância entre as linhas começa maior (+100 do frame de 1640) e termina um pouco menor (−40)
+     enquanto a lista atravessa a tela. O fechamento (−40, nunca mais que 45) é menor que o respiro
+     de baixo de cada bloco (50): um bloco nunca cobre o conteúdo do anterior. O título da seção
+     acompanha o primeiro bloco, para a distância até ele não mudar.
      ========================================================= */
   (() => {
     const list = document.querySelector('[data-steps]');
     if (!list) return;
     const steps = [...list.querySelectorAll('[data-step]')];
     const title = list.parentElement.querySelector('.steps__title');
-    if (title) title.style.transform = '';
-    const OPEN = 120; // px do frame de 1640: abertura extra quando a divisória entra pela base
-    const CLOSE = 40; // px do frame: aproximação quando ela chega a 35% da tela (< 50 de respiro)
-    const TOP = 0.35;
-    const curve = X.ease.cubicInOut;
-    const st = { y: steps.map(() => 0), off: steps.map(() => 0), flat: false };
+    const OPEN = 100; // px do frame de 1640: distância extra entre as linhas na entrada
+    const CLOSE = 40; // px do frame: aproximação na saída (≤ 45; cada bloco tem 50 de respiro embaixo)
+    const mid = (steps.length - 1) / 2;
+    const st = { top: 0, h: 0, flat: false };
     modules.push({
-      read() {
-        // posição de cada bloco sem o deslocamento aplicado (a abertura não muda o próprio cálculo)
-        steps.forEach((s, i) => { st.y[i] = s.getBoundingClientRect().top - st.off[i]; });
-      },
+      read() { const r = list.getBoundingClientRect(); st.top = r.top; st.h = r.height; },
       write() {
         if (X.mobile || X.reduceMotion) {
-          if (!st.flat) { steps.forEach((s, i) => { s.style.transform = ''; st.off[i] = 0; }); st.flat = true; }
+          if (!st.flat) { steps.forEach((s) => { s.style.transform = ''; }); if (title) title.style.transform = ''; st.flat = true; }
           return;
         }
         st.flat = false;
         const H = vh();
-        const k = u();
-        let acc = 0;
-        steps.forEach((s, i) => {
-          if (i > 0) {
-            const t = curve(clamp((H - st.y[i]) / ((1 - TOP) * H)));
-            acc += (OPEN - (OPEN + CLOSE) * t) * k;
-          }
-          if (Math.abs(acc - st.off[i]) < 0.01) return;
-          st.off[i] = acc;
-          s.style.transform = `translate3d(0, ${acc.toFixed(2)}px, 0)`;
-        });
+        if (st.top > H + 200 || st.top + st.h < -200) return;
+        // linear com o scroll, de quando a lista entra pela base até sair pelo topo (como a escada)
+        const p = clamp((H - st.top) / (H + st.h));
+        const k = (OPEN - (OPEN + CLOSE) * p) * u(); // +OPEN na entrada, −CLOSE na saída
+        steps.forEach((s, i) => { s.style.transform = `translate3d(0, ${((i - mid) * k).toFixed(2)}px, 0)`; });
+        if (title) title.style.transform = `translate3d(0, ${(-mid * k).toFixed(2)}px, 0)`;
       },
     });
   })();
