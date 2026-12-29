@@ -3,9 +3,8 @@
    Os módulos comuns (títulos em linhas, leitura das citações, parallax das imagens, letreiro,
    escada e linhas dos destaques, esfumaçado dos blocos de cor) vêm de mcdia-feliz.js.
    Aqui:
-   - COMO SOLICITAR: os blocos 01/02/03 se aproximam com o scroll, no mesmo modelo linear e suave da
-     escada dos números da UNICEF: as distâncias entre as linhas começam maiores (+100) e terminam
-     um pouco menores (−40), sem um bloco cobrir o outro; o título acompanha o bloco 01
+   - COMO SOLICITAR: empilhamento dos blocos 01/02/03: ao descer, o 02 sobe e passa por cima do 01 e o 03
+     por cima do 02; o bloco coberto recua (escala até 0,92 no 01 e 0,96 no 02) e ganha um véu branco leve
    - BLOCO VERMELHO: a imagem central cresce ~20% com o scroll (10% no mobile; nunca chega à largura da tela), com o
      parallax da foto por dentro; na saída, quando o botão sobe pela tela, o fundo troca de cor
      (vermelho → escuro do banner do manual), sem esfumaçado
@@ -27,41 +26,51 @@
   X.onFrame((d) => { dt = d || 1 / 60; });
 
   /* =========================================================
-     COMO SOLICITAR: blocos que se aproximam (29/12/2026, suavizado)
-     Mesmo modelo da ESCADA dos números da UNICEF ("Compromisso de longo prazo com a infância",
-     data-stairs em unicef.js / mcdia-feliz.js): p linear com o scroll, de quando a lista entra pela
-     base até sair pelo topo, p = (H − topo) / (H + altura), lido da lista (que não se move), sem
-     curva nem atraso próprio; a maciez vem do Lenis (duration 1,15, expo-out), como lá.
-     O bloco do meio fica no lugar; o primeiro e o último andam em sentidos opostos, então a
-     distância entre as linhas começa maior (+100 do frame de 1640) e termina um pouco menor (−40)
-     enquanto a lista atravessa a tela. O fechamento (−40, nunca mais que 45) é menor que o respiro
-     de baixo de cada bloco (50): um bloco nunca cobre o conteúdo do anterior. O título da seção
-     acompanha o primeiro bloco, para a distância até ele não mudar.
+     COMO SOLICITAR: empilhamento dos blocos (29/12/2026)
+     Cada bloco é sticky (garantia.css): ao descer, o 02 sobe e passa por cima do 01; descendo mais,
+     o 03 passa por cima do 02 (e do 01). Aqui só se controla o recuo de quem está sendo coberto:
+     - cobertura p do bloco j sobre o anterior: 0 quando o anterior acabou de parar (o j está logo
+       abaixo dele) e 1 quando o j chega ao seu próprio topo; linear com o scroll (a maciez vem do Lenis)
+     - profundidade de cada bloco = soma das coberturas dos blocos seguintes (01: até 2; 02: até 1)
+     - escala = 1 − 0,04 × profundidade (01 termina em 0,92, 02 em 0,96; origem no topo, então a linha de
+       cima de cada bloco fica no lugar e a pilha aparece como faixas de largura decrescente)
+     - véu branco por cima do conteúdo = 0,35 × min(1, profundidade); a linha de cima não é coberta
+     Topos da pilha: desktop 110 + i × 20 e mobile 80 + i × 12 (px do frame); se o bloco não couber
+     entre o topo e a base da tela (20 de folga), o topo sobe o necessário para o bloco ser lido inteiro.
+     Com movimento reduzido nada disso roda e o CSS deixa os blocos em fluxo normal.
      ========================================================= */
   (() => {
     const list = document.querySelector('[data-steps]');
-    if (!list) return;
+    if (!list || X.reduceMotion) return;
     const steps = [...list.querySelectorAll('[data-step]')];
-    const title = list.parentElement.querySelector('.steps__title');
-    const OPEN = 100; // px do frame de 1640: distância extra entre as linhas na entrada
-    const CLOSE = 40; // px do frame: aproximação na saída (≤ 45; cada bloco tem 50 de respiro embaixo)
-    const mid = (steps.length - 1) / 2;
-    const st = { top: 0, h: 0, flat: false };
+    if (!steps.length) return;
+    const TOP = { desk: [110, 20], mob: [80, 12] }; // px do frame: topo do 1º bloco e degrau entre os blocos
+    const FIT = 20; // px do frame: folga embaixo quando o bloco é mais alto que o espaço até a base da tela
+    const SCALE = 0.04; // recuo da escala por bloco que passa por cima
+    const VEIL = 0.35; // opacidade máxima do véu branco
+    const st = steps.map(() => ({ top: 0, h: 0, stick: 0, wTop: '', wScale: '', wVeil: '' }));
+    const set = (el, o, key, prop, v) => { if (o[key] !== v) { o[key] = v; el.style.setProperty(prop, v); } };
     modules.push({
-      read() { const r = list.getBoundingClientRect(); st.top = r.top; st.h = r.height; },
+      read() { steps.forEach((s, i) => { st[i].top = s.getBoundingClientRect().top; st[i].h = s.offsetHeight; }); },
       write() {
-        if (X.mobile || X.reduceMotion) {
-          if (!st.flat) { steps.forEach((s) => { s.style.transform = ''; }); if (title) title.style.transform = ''; st.flat = true; }
-          return;
-        }
-        st.flat = false;
+        const k = u();
         const H = vh();
-        if (st.top > H + 200 || st.top + st.h < -200) return;
-        // linear com o scroll, de quando a lista entra pela base até sair pelo topo (como a escada)
-        const p = clamp((H - st.top) / (H + st.h));
-        const k = (OPEN - (OPEN + CLOSE) * p) * u(); // +OPEN na entrada, −CLOSE na saída
-        steps.forEach((s, i) => { s.style.transform = `translate3d(0, ${((i - mid) * k).toFixed(2)}px, 0)`; });
-        if (title) title.style.transform = `translate3d(0, ${(-mid * k).toFixed(2)}px, 0)`;
+        const [base, gap] = X.mobile ? TOP.mob : TOP.desk;
+        st.forEach((o, i) => { o.stick = Math.min((base + i * gap) * k, H - o.h - FIT * k); });
+        // cobertura de cada bloco sobre o anterior (o 1º não cobre ninguém)
+        const cover = st.map((o, j) => {
+          if (!j) return 0;
+          const from = st[j - 1].stick + st[j - 1].h; // o anterior acabou de parar e este está colado embaixo
+          return clamp((from - o.top) / Math.max(1, from - o.stick));
+        });
+        steps.forEach((s, i) => {
+          const o = st[i];
+          let depth = 0;
+          for (let j = i + 1; j < steps.length; j++) depth += cover[j];
+          set(s, o, 'wTop', '--stack-top', `${o.stick.toFixed(2)}px`);
+          set(s, o, 'wScale', '--stack-scale', (1 - SCALE * depth).toFixed(4));
+          set(s, o, 'wVeil', '--stack-veil', (VEIL * Math.min(1, depth)).toFixed(3));
+        });
       },
     });
   })();

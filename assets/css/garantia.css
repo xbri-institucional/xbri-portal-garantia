@@ -88,6 +88,7 @@
    COMO SOLICITAR A GARANTIA (Card/Warranty step expanded)
    Grid 12 colunas (138 de margem, 50 de gutter): número em 3 colunas, título e imagem a partir da coluna 4,
    imagem de 5 colunas (539 × 334) e texto nas colunas 9 a 12 (421).
+   Com o scroll os blocos se empilham (sticky, no fim do arquivo; recuo e véu em garantia.js).
    ========================================================= */
 .steps {
   display: flex;
@@ -110,7 +111,6 @@
   gap: calc(50 * var(--u));
   padding: calc(30 * var(--u)) 0 calc(50 * var(--u));
   border-top: 1px solid var(--gray-200);
-  will-change: transform;
 }
 .step:last-child { border-bottom: 1px solid var(--gray-200); }
 .step__number {
@@ -469,3 +469,45 @@ html.js .certs .cert[data-reveal]:nth-child(7) { transition-delay: 0.36s; }
 .is-mobile .cert--5 { grid-area: 3 / 1; border-top: 0; }
 .is-mobile .cert--6 { grid-area: 3 / 2; border-left: 0; border-top: 0; }
 .is-mobile .cert--7 { grid-area: 4 / 1; border-top: 0; }
+
+/* =========================================================
+   COMO SOLICITAR: empilhamento (29/12/2026)
+   Cada bloco fica sticky com fundo branco e z-index crescente: ao descer, o 02 passa por cima do 01
+   e o 03 por cima do 02. Topos escalonados (desktop 110 + i × 20; mobile 80 + i × 12, px do frame):
+   a linha de cima de cada bloco segue visível como uma faixa da pilha. garantia.js ajusta o topo
+   quando o bloco não cabe na tela (--stack-top) e controla o recuo de quem é coberto: escala com
+   origem no topo (--stack-scale) e véu branco sobre o conteúdo (--stack-veil, a linha não é coberta).
+   O respiro de baixo da seção (120 desktop / 100 mobile) passa para dentro da lista (::after): o 03
+   assenta e a pilha fica parada por esse trecho antes de sair junto; a distância até "Do envio ao
+   reembolso" continua a do layout. Com movimento reduzido, nada disso: blocos em fluxo normal.
+   ========================================================= */
+@media (prefers-reduced-motion: no-preference) {
+  .steps { padding-bottom: 0; }
+  .steps__list::after { content: ""; flex-shrink: 0; height: calc(120 * var(--u)); }
+  .step {
+    position: sticky;
+    z-index: 1;
+    top: var(--stack-top, calc(110 * var(--u)));
+    background: var(--white);
+    transform-origin: 50% 0;
+    scale: var(--stack-scale, 1);
+    will-change: transform;
+  }
+  .step:nth-child(2) { z-index: 2; top: var(--stack-top, calc(130 * var(--u))); }
+  .step:nth-child(3) { z-index: 3; top: var(--stack-top, calc(150 * var(--u))); }
+  .step::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--white);
+    opacity: var(--stack-veil, 0);
+    pointer-events: none;
+  }
+
+  .is-mobile .steps { padding-bottom: 0; }
+  .is-mobile .steps__list::after { height: calc(100 * var(--u)); }
+  .is-mobile .step { top: var(--stack-top, calc(80 * var(--u))); }
+  .is-mobile .step:nth-child(2) { top: var(--stack-top, calc(92 * var(--u))); }
+  .is-mobile .step:nth-child(3) { top: var(--stack-top, calc(104 * var(--u))); }
+}
