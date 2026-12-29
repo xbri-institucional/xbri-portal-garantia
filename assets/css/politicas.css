@@ -19,7 +19,7 @@
 .doc-header__container {
   width: calc(1340 * var(--u));
   margin: 0 auto;
-  padding: calc(120 * var(--u)) 0; /* título com mais respiro (Figma: 120 em cima e embaixo) */
+  padding: calc(140 * var(--u)) 0; /* título com mais respiro (Figma 29/12: 140 em cima e embaixo) */
 }
 .doc-header__title {
   font-family: var(--font-display);

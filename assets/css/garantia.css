@@ -14,13 +14,17 @@
 /* =========================================================
    HEADER (Figma V01, 29/12): foto do pneu XBRI a 70% sobre o preto, com dois degradês por cima
    (diagonal para o título e faixa do topo para a nav) e só o título "Proteção em / todos os caminhos".
-   Desktop: recorte da foto no Figma = largura inteira, a partir de 8,25% da altura (object-position 13,8%).
+   Desktop: recorte da foto no Figma = largura inteira, a partir de 8,25% da altura da foto. A foto fica
+   presa à largura (como no Figma) e sobe 168 px do frame de 1640, em qualquer proporção de tela; a
+   altura do hero só mostra mais ou menos da parte de baixo, sem mudar o enquadramento do topo.
    ========================================================= */
 .hero--garantia .hero__photo {
+  position: absolute;
+  left: 0;
+  top: calc(12% / 1.24 + 0px); /* compensa o inset de -12% do .hero__media (parallax) */
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 13.8%;
+  height: auto;
+  margin-top: calc(-168 * var(--u));
   opacity: 0.7;
 }
 .hero--garantia .hero__shade {
@@ -92,7 +96,10 @@
   position: sticky;
   top: 0;
   z-index: 20; /* acima dos blocos da página (os passos empilhados vão até 3) */
-  background: var(--white);
+  /* mesma transparência da nav fixa (29/12): branco a 80% com desfoque de fundo 7,5 */
+  background: rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(calc(7.5 * var(--u)));
+          backdrop-filter: blur(calc(7.5 * var(--u)));
   border-bottom: 1px solid var(--gray-200);
 }
 .submenu__inner {
@@ -414,14 +421,18 @@
 .cert--3 img { height: calc(40 * var(--u)); }
 .cert--1 { grid-area: 1 / 1; }
 /* tooltip com o nome da certificação (Figma 29/12, componente Tooltip do Portal): azul escuro, texto
-   Montserrat 12/22 branco, ponta de 10 × 5 para baixo, centralizado a 8 do topo do selo. Aparece no
+   Montserrat 12/22 branco, ponta de 10 × 5 para baixo, centralizado a 8 acima da caixa do selo (Figma 29/12). Aparece no
    hover, no foco do teclado e no toque (a caixa recebe foco), em dissolve; some ao sair ou tocar fora. */
 .cert { position: relative; outline: none; }
-.cert__mark { position: relative; display: inline-flex; }
+.cert:hover, .cert:focus { z-index: 3; }
+/* hover do bloco (29/12): o selo cai para 80% de opacidade junto com a entrada do tooltip, em dissolve */
+.cert img { transition: opacity var(--dissolve); }
+.cert:hover img, .cert:focus img { opacity: 0.8; }
+.cert__mark { display: inline-flex; }
 .cert__tip {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 13 * var(--u));
+  bottom: calc(100% + 13 * var(--u)); /* 8 de espaço + 5 da ponta */
   z-index: 2;
   width: max-content;
   max-width: calc(300 * var(--u));
@@ -473,7 +484,7 @@ html.js .certs .cert[data-reveal]:nth-child(7) { transition-delay: 0.36s; }
    MOBILE (390; html.is-mobile, --u = 1px do frame de 390), Figma GAR-GRT-01.01 Mobile
    ========================================================= */
 .is-mobile .hero--garantia { height: calc(640 * var(--u)); }
-.is-mobile .hero--garantia .hero__photo { object-position: 50% 50%; }
+.is-mobile .hero--garantia .hero__photo { position: static; width: 100%; height: 100%; margin-top: 0; object-fit: cover; object-position: 50% 50%; }
 /* degradês ajustados no Figma Mobile V01 (29/12) */
 .is-mobile .hero--garantia .hero__shade {
   background:
