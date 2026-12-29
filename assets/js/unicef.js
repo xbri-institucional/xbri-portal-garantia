@@ -209,6 +209,7 @@
     const banner = zoom.querySelector('[data-zoom-banner]');
     const bannerImg = zoom.querySelector('[data-zoom-banner-media] img');
     const bannerWords = banner.querySelector('[data-split-group]');
+    const bannerText = banner.querySelector('.banner__text--cuidar');
     const smoke = zoom.querySelector('[data-zoom-smoke]');
     const curve = bezier(0.75, 0, 0.67, 1);
     // distâncias em telas de rolagem, como no McDia Feliz (24/12): o percurso do palco tem 1,90 tela;
@@ -275,7 +276,12 @@
       // se já passou do meio, o zoom começa um pouco antes de o palco prender
       // (sem subir mais do que o respiro de baixo do palco, para ele continuar cobrindo a tela)
       m.off = Math.max(H / 2 - m.cy, H - sticky.offsetHeight);
-      sticky.style.top = `${Math.min(0, m.off).toFixed(2)}px`;
+      const top = Math.min(0, m.off);
+      sticky.style.top = `${top.toFixed(2)}px`;
+      // composição do banner no meio da tela com o palco preso (29/12, como no McDia Feliz) e altura real do
+      // descritivo, para o bloco título + 20 + descritivo ficar centralizado na vertical (só o desktop usa)
+      sticky.style.setProperty('--zoom-shift', `${(-top).toFixed(2)}px`);
+      if (bannerText) banner.style.setProperty('--cuidar-text-h', `${bannerText.offsetHeight}px`);
       st.s = -1;
     };
 

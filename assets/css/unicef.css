@@ -201,7 +201,10 @@
   height: calc(794 * var(--u));
   margin-top: calc(-397 * var(--u));
 }
-.zoom .banner__frame { top: 50vh; } /* composição no meio da primeira tela */
+/* composição no meio da tela com o palco preso: o palco pode prender acima do topo (top negativo, para o zoom
+   começar com a palavra no meio da tela); --zoom-shift (JS) devolve essa diferença, e o texto do banner Cuidar
+   fica centralizado na área visível (29/12, como no McDia Feliz) */
+.zoom .banner__frame { top: calc(50vh + var(--zoom-shift, 0px)); }
 .banner--cuidar .banner__shade {
   position: absolute;
   inset: 0;
@@ -220,10 +223,18 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+/* Figma 29/12 (section/banner-cuidar): título (155) + gap 20 + descritivo, o conjunto (537 × 259) centralizado
+   na vertical da composição de 794, que fica no meio da área visível do banner (antes o bloco ficava para cima).
+   --cuidar-text-h: altura real do descritivo, medida pelo JS; sem ela, as 3 linhas de 28 do Figma.
+   No mobile as regras .is-mobile mais abaixo continuam definindo os tops (outra diagramação). */
+.banner--cuidar {
+  --cuidar-block: calc(175 * var(--u) + var(--cuidar-text-h, 84 * var(--tu))); /* 155 + 20 + descritivo */
+  --cuidar-top: calc(50% - var(--cuidar-block) / 2); /* topo do título dentro da composição */
+}
 .banner__word { position: absolute; display: block; }
-.banner__word--1 { left: calc(140 * var(--u)); top: calc(228 * var(--u)); }
-.banner__word--2 { left: calc(180 * var(--u)); top: calc(278.74 * var(--u)); }
-.banner__word--3 { left: calc(140 * var(--u)); top: calc(331 * var(--u)); }
+.banner__word--1 { left: calc(140 * var(--u)); top: var(--cuidar-top); }
+.banner__word--2 { left: calc(180 * var(--u)); top: calc(var(--cuidar-top) + 50.74 * var(--u)); } /* Figma: 0 / 50,74 / 103 */
+.banner__word--3 { left: calc(140 * var(--u)); top: calc(var(--cuidar-top) + 103 * var(--u)); }
 .banner__text {
   font-family: var(--font-body);
   font-weight: 400;
@@ -231,7 +242,7 @@
 .banner__text--cuidar {
   position: absolute;
   left: calc(140 * var(--u));
-  top: calc(481.58 * var(--u));
+  top: calc(var(--cuidar-top) + 175 * var(--u)); /* 20 abaixo do título (155) */
   width: calc(537 * var(--tu));
   font-size: calc(18 * var(--tu)); /* Body Copy/01/Regular */
   line-height: calc(28 * var(--tu));
