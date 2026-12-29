@@ -6,8 +6,8 @@
    - COMO SOLICITAR: empilhamento dos blocos 01/02/03: ao descer, o 02 sobe e passa por cima do 01 e o 03
      por cima do 02; o bloco coberto recua (escala até 0,92 no 01 e 0,96 no 02) e ganha um véu branco leve
    - BLOCO VERMELHO: a imagem central cresce ~20% com o scroll (10% no mobile; nunca chega à largura da tela), com o
-     parallax da foto por dentro; na saída, quando o botão sobe pela tela, o fundo troca de cor
-     (vermelho → escuro do banner do manual), sem esfumaçado
+     parallax da foto por dentro; na saída, do botão entrando pela base até o manual chegar a 20% da tela,
+     o fundo troca de cor (vermelho → escuro do banner do manual) com curva suave e inércia, sem esfumaçado
    - MANUAL: parallax com o mouse entre a luz de fundo, o X e o título (suavizado)
    Depende de main.js (window.XBRI) e roda depois de mcdia-feliz.js.
    ========================================================= */
@@ -102,21 +102,42 @@
   })();
 
   /* =========================================================
-     SAÍDA DO BLOCO VERMELHO: troca de cor do fundo
-     Quando o botão sobe de 55% para 15% da altura da tela, a camada escura (cor do banner do manual)
-     vai de 0 a 100%: o bloco termina na mesma cor do banner, sem corte.
+     SAÍDA DO BLOCO VERMELHO: troca de cor do fundo (29/12/2026, mais fluida)
+     A camada escura (cor do banner do manual) vai de 0 a 100% num percurso longo: começa quando o
+     botão está a 95% da altura da tela (logo que aparece embaixo) e termina quando o topo do banner
+     do manual chega a 20% da tela. O alvo segue o scroll numa curva sine in-out (sem arranque) e o
+     valor exibido persegue o alvo com inércia exponencial (τ = 0,45 s): numa rolagem rápida a cor
+     ainda escorre em ~0,5–0,8 s, em vez de mudar de uma vez. No fim do percurso a camada está a 100%:
+     o bloco termina na mesma cor do banner. Com movimento reduzido, sem inércia.
      ========================================================= */
   (() => {
     const dark = document.querySelector('[data-benefits-dark]');
     const btn = document.querySelector('[data-benefits-btn]');
     if (!dark || !btn) return;
-    const curve = X.ease.cubicInOut;
-    const st = { top: 0, last: -1 };
+    const manual = document.querySelector('.manual__banner') || document.querySelector('.manual');
+    const START = 0.95; // fração da tela: posição do botão no início
+    const END = 0.2; // fração da tela: posição do topo do banner do manual no fim
+    const TAU = 0.45; // s, inércia da cor
+    const curve = (t) => -(Math.cos(Math.PI * t) - 1) / 2; // sine in-out
+    const st = { btn: 0, gap: 0, v: 0, first: true, last: -1 };
     modules.push({
-      read() { st.top = btn.getBoundingClientRect().top; },
+      read() {
+        st.btn = btn.getBoundingClientRect().top;
+        // distância do botão ao topo do manual (constante com o scroll); sem o manual, a base do bloco vermelho
+        const end = manual ? manual.getBoundingClientRect().top : dark.getBoundingClientRect().bottom;
+        st.gap = Math.max(0, end - st.btn);
+      },
       write() {
         const H = vh();
-        const v = Math.round(curve(clamp((0.55 * H - st.top) / (0.4 * H))) * 1000) / 1000;
+        const from = START * H; // topo do botão no início
+        const to = END * H - st.gap; // topo do botão quando o manual chega a 20%
+        const target = curve(clamp((from - st.btn) / Math.max(1, from - to)));
+        if (st.first || X.reduceMotion) { st.v = target; st.first = false; } // na carga, já na cor certa
+        else {
+          st.v += (target - st.v) * (1 - Math.exp(-dt / TAU));
+          if (Math.abs(target - st.v) < 0.0005) st.v = target;
+        }
+        const v = Math.round(st.v * 1000) / 1000;
         if (v === st.last) return;
         st.last = v;
         dark.style.opacity = String(v);
