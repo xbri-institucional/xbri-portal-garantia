@@ -999,6 +999,8 @@ html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s;
   overflow: visible;
 }
 .vplayer__estrelas--m { display: none; }
+/* parallax em camadas da imagem do vídeo (mcdia-feliz.js) */
+.vplayer__fundo, .vplayer__box, .vplayer__menina, .vplayer__estrelas { will-change: transform; }
 /* botão play em vidro: branco 18% com desfoque do fundo (84,6, raio cheio) */
 .vplayer__play {
   position: absolute;

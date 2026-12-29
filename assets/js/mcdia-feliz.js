@@ -660,6 +660,42 @@
   })();
 
   /* =========================================================
+     PARALLAX DA IMAGEM DO VÍDEO ("Um Dia em que Cada Big Mac Vira Esperança", 29/12/2026)
+     Enquanto o player atravessa a tela, as camadas da composição andam em ritmos diferentes,
+     dando profundidade: o fundo desfocado e o bloco vermelho ficam para trás (descem dentro do
+     quadro, como as fotos), a mulher e as estrelas vêm para a frente (sobem). O botão play fica
+     parado. Deslocamento = fator × altura do player × (2p − 1), p de 0 (entra por baixo) a 1 (sai
+     por cima). A sobra de baixo da imagem da mulher (62 no desktop, 41 no mobile) cobre a subida;
+     o fundo amplia o mínimo para as bordas do desfoque não aparecerem.
+     ========================================================= */
+  (() => {
+    const player = document.querySelector('.vplayer');
+    if (!player) return;
+    const LAYERS = [
+      ['.vplayer__fundo', 0.05],
+      ['.vplayer__box', 0.02],
+      ['.vplayer__menina', -0.035],
+      ['.vplayer__estrelas', -0.07],
+    ];
+    const layers = LAYERS.flatMap(([sel, k]) => [...player.querySelectorAll(sel)].map((el) => ({ el, k, fundo: sel === '.vplayer__fundo' })));
+    const st = { top: 0, h: 0 };
+    modules.push({
+      read() { const r = player.getBoundingClientRect(); st.top = r.top; st.h = r.height; },
+      write() {
+        const H = vh();
+        if (!st.h || st.top > H + 40 || st.top + st.h < -40) return;
+        const m = X.reduceMotion ? 0 : 1;
+        const d = (2 * clamp((H - st.top) / (H + st.h)) - 1) * m;
+        layers.forEach((l) => {
+          const ty = l.k * st.h * d;
+          const s = l.fundo && m ? 1.1 : 1;
+          l.el.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0)${s !== 1 ? ` scale(${s})` : ''}`;
+        });
+      },
+    });
+  })();
+
+  /* =========================================================
      VÍDEO EM MODAL (section/video → GAR-RSO-03.02_ModalVideo)
      O player da chamada abre o modal do tamanho da tela e o vídeo começa tocando (com som: o clique libera).
      Controles: play/pause; progresso clicável e arrastável; volume (o ícone liga e desliga o som e a barra
