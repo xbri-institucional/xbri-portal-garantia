@@ -21,6 +21,7 @@
   --gray-800: #333333;
   --gray-500: #6d6d6d;
   --gray-300: #bcbcbc;
+  --gray-200: #e4e4e4; /* border/default (o mesmo das páginas de Responsabilidade Social e Garantia) */
   --red-500: #e3151a; /* hover padrão (VR10) */
   --red-700: #b90004;
   --red-800: #890003;
@@ -37,7 +38,14 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --dissolve: 0.7s cubic-bezier(0.33, 0, 0.2, 1); /* hovers de cor/fundo (idiomas, sociais) */
+  --nav-ease: cubic-bezier(0.19, 1, 0.22, 1); /* menu principal fixo: entrada e saída (e o submenu da Garantia) */
+  --nav-dur: 1.1s;
+
+  /* altura da faixa do menu principal fixo (versão light ao rolar): 15 + 35 + 15 no desktop, 64 no mobile.
+     Outras páginas usam para encaixar o que fica fixo abaixo dele (ex.: submenu da Garantia). */
+  --nav-h: calc(65 * var(--u));
 }
+html.is-mobile { --nav-h: calc(64 * var(--u)); }
 
 *,
 *::before,
@@ -143,7 +151,7 @@ img, video { display: block; }
   text-transform: uppercase;
   color: var(--white);
   background: rgba(255, 255, 255, 0);
-  transition: background-color var(--dissolve);
+  transition: background-color var(--dissolve), color var(--dissolve);
 }
 .lang:hover { background: rgba(255, 255, 255, 0.13); }
 .lang.is-selected { background: rgba(185, 0, 4, 0.75); }
@@ -244,6 +252,61 @@ img, video { display: block; }
 /* entrada da nav */
 .nav { opacity: 0; transform: translateY(calc(-12 * var(--u))); transition: opacity 1s var(--ease-out-expo) 0.55s, transform 1s var(--ease-out-expo) 0.55s; }
 .is-ready .nav { opacity: 1; transform: none; }
+
+/* ---------- menu principal ao rolar (29/12/2026, todas as páginas; main.js, bloco NAV AO ROLAR) ----------
+   No topo da página a nav fica como em cada página (sobre o hero ou o fundo claro, sem faixa).
+   Rolando para baixo depois do hero (ou de 120 px nas páginas sem hero alto) ela sai de cena; rolando
+   para cima ela desce fixa no topo na versão light: faixa branca a 80% com desfoque de fundo 7,5 (o mesmo
+   do aviso de cookies, Figma background blur 15), borda inferior gray-200, idiomas e logo escuros.
+   De volta ao topo (scroll ~0) a faixa se dissolve e a nav volta ao estado original.
+   Deslocamento em 1,1 s na curva longa do site; fundo e cores em dissolve.
+   Classes (main.js): .is-stuck (fixa, versão light), .is-hidden (fora da tela), .was-stuck (já ficou fixa:
+   troca a transição de entrada da página pela do deslocamento), .is-instant (troca sem transição).
+   No html: .is-nav-stuck e .is-nav-shown (fixa e à vista); altura da faixa em --nav-h. */
+.nav::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-h);
+  background: rgba(255, 255, 255, 0.8);
+  border-bottom: 1px solid var(--gray-200);
+  -webkit-backdrop-filter: blur(calc(7.5 * var(--u)));
+          backdrop-filter: blur(calc(7.5 * var(--u)));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dissolve);
+}
+.nav.is-stuck,
+.nav.was-stuck { transition: transform var(--nav-dur) var(--nav-ease), color var(--dissolve); }
+.nav.is-stuck {
+  position: fixed;
+  z-index: 80; /* acima do conteúdo (e do submenu fixo da Garantia), abaixo do aviso de cookies (90) e do menu (100) */
+  height: var(--nav-h);
+  padding-bottom: calc(15 * var(--u)); /* faixa de 65: 15 acima e abaixo dos itens (35) */
+  color: var(--gray-800);
+  will-change: transform;
+}
+.nav.is-stuck::before { opacity: 1; }
+.nav.is-stuck.is-hidden { transform: translate3d(0, calc(-1 * var(--nav-h)), 0); }
+.nav.is-instant,
+.nav.is-instant::before,
+.nav.is-instant * { transition: none !important; }
+.nav.is-stuck .nav__logo { bottom: calc(15 * var(--u) + 1px); }
+/* logo: o claro (logo.svg) se dissolve no escuro (logo-positive.svg, inserido pelo main.js) */
+.nav__logo img { transition: opacity var(--dissolve); }
+.nav__logo .nav__logo-alt { position: absolute; inset: 0; opacity: 0; }
+.nav.is-stuck .nav__logo--swap img:not(.nav__logo-alt) { opacity: 0; }
+.nav.is-stuck .nav__logo--swap .nav__logo-alt { opacity: 1; }
+/* idiomas e botões de texto escuros sobre a faixa clara (como no Nav/Header claro do blog) */
+.nav.is-stuck .lang { color: var(--gray-800); }
+.nav.is-stuck .lang:hover { background: rgba(51, 51, 51, 0.08); }
+.nav.is-stuck .lang.is-selected { color: var(--white); background: rgba(185, 0, 4, 0.75); }
+.nav.is-stuck .btn-text { color: var(--gray-800); }
+.nav.is-stuck .btn-text:hover,
+.nav.is-stuck .btn-text:focus-visible { color: var(--red-500); }
 
 /* =========================================================
    CONTEÚDO
@@ -728,8 +791,11 @@ html.is-mobile { --tu: var(--u); --tm: var(--u); --tl: var(--u); } /* no mobile 
   padding: 0 calc(30 * var(--u) + var(--gx));
 }
 .is-mobile .nav__langs { display: none; }
-.is-mobile .nav__logo {
-  position: static;
+.is-mobile .nav__logo,
+.is-mobile .nav.is-stuck .nav__logo {
+  position: relative; /* no fluxo (como static), mas referência para o logo escuro da nav fixa */
+  left: auto;
+  bottom: auto;
   transform: none;
   width: calc(100 * var(--u));
   height: calc(18.248 * var(--u));
@@ -1018,4 +1084,6 @@ html.js .btn-core[data-reveal] {
   .cookie.is-in, .cookie.is-out { transition-duration: 0.01s; }
   [data-reveal] { transition-duration: 0.01s; }
   html.js .btn-core[data-reveal] { transition-duration: 0.01s, 0.01s, 0.7s, 0.7s; }
+  /* menu principal fixo: aparece e some direto, sem deslocamento (fundo e cores continuam em dissolve) */
+  .nav.is-stuck, .nav.was-stuck { transition: color var(--dissolve); }
 }

@@ -5,6 +5,7 @@
    - header com vídeo: parallax + esfumaçado
    - texto por caractere ([data-split]) e reveal ao rolar ([data-reveal])
    - menu em tela cheia (wipe vertical, cascata dos itens, troca de imagem no hover com desfoque + zoom out)
+   - nav ao rolar: some ao descer e volta fixa (versão light) ao subir, em todas as páginas
    Cada página pode somar o seu próprio script, que usa window.XBRI.
    ========================================================= */
 (() => {
@@ -452,6 +453,99 @@
     });
   }
 
+  /* =========================================================
+     NAV AO ROLAR (29/12/2026, todas as páginas; estilos em main.css)
+     - topo da página: a nav fica como em cada página (absoluta, sem faixa) e rola junto com o conteúdo
+     - passou do hero (fim do hero menos a altura da faixa; 120 px nas páginas sem hero alto): a nav vira
+       fixa e fica fora da tela, já na versão light (a troca é instantânea, ela já saiu de cena rolando)
+     - rolando para cima: desce fixa no topo (faixa branca 80% + desfoque); rolando para baixo: sobe e some
+     - de volta ao topo (scroll ≤ 2 px): volta a ser a nav original, a faixa se dissolve
+     O sentido do scroll só vale depois de 6 px seguidos no mesmo sentido (não pisca com o tremor do
+     trackpad nem com a inércia do Lenis). Com o menu em tela cheia aberto nada muda; com foco do teclado
+     numa nav escondida, ela aparece. Estado para as páginas: html.is-nav-stuck, html.is-nav-shown,
+     --nav-h (altura da faixa) e XBRI.nav / XBRI.onNav(fn).
+     ========================================================= */
+  const navState = { stuck: false, shown: false, height: 0 };
+  const navHandlers = [];
+  const navEl = document.querySelector('.nav');
+  if (navEl) {
+    const menuEl = document.querySelector('[data-menu]');
+    const DIR_MIN = 6; // px seguidos no mesmo sentido para mostrar/esconder
+    const TOP_MAX = 2; // px: no topo a nav volta ao estado original
+    const NO_HERO = 120; // px: limite nas páginas sem hero alto
+
+    // logo claro (logo.svg, sobre o hero escuro): a versão escura entra por cima e se dissolve na faixa clara
+    const logo = navEl.querySelector('.nav__logo');
+    const logoImg = logo && logo.querySelector('img');
+    const logoSrc = logoImg ? logoImg.getAttribute('src') || '' : '';
+    if (logoImg && /(^|\/)logo\.svg([?#]|$)/.test(logoSrc)) {
+      const alt = document.createElement('img');
+      alt.className = 'nav__logo-alt';
+      alt.src = logoSrc.replace(/logo\.svg/, 'logo-positive.svg');
+      alt.alt = '';
+      alt.setAttribute('aria-hidden', 'true');
+      alt.decoding = 'async';
+      logo.classList.add('nav__logo--swap');
+      logo.appendChild(alt);
+    }
+
+    let limit = NO_HERO;
+    const measure = () => {
+      navState.height = parseFloat(getComputedStyle(navEl, '::before').height) || navEl.offsetHeight;
+      const heroH = hero ? hero.offsetHeight : 0;
+      limit = heroH > 300
+        ? Math.max(NO_HERO, hero.getBoundingClientRect().top + scrollY() + heroH - navState.height)
+        : NO_HERO;
+    };
+
+    let stuck = false;
+    let hidden = false;
+    let lastY = scrollY();
+    let acc = 0; // rolagem acumulada no sentido atual (+ desce, − sobe)
+    const render = (instant) => {
+      if (instant) navEl.classList.add('is-instant');
+      navEl.classList.toggle('is-stuck', stuck);
+      navEl.classList.toggle('is-hidden', stuck && hidden);
+      if (stuck) navEl.classList.add('was-stuck');
+      root.classList.toggle('is-nav-stuck', stuck);
+      root.classList.toggle('is-nav-shown', stuck && !hidden);
+      if (instant) {
+        void navEl.offsetWidth; // aplica sem transição antes de devolver as transições
+        requestAnimationFrame(() => navEl.classList.remove('is-instant'));
+      }
+      navState.stuck = stuck;
+      navState.shown = stuck && !hidden;
+      navHandlers.forEach((fn) => fn({ ...navState }));
+    };
+
+    const onNavScroll = (y) => {
+      const d = y - lastY;
+      lastY = y;
+      if (menuEl && menuEl.classList.contains('is-active')) { acc = 0; return; } // menu aberto: não esconde nada
+      if (d) acc = (acc > 0) === (d > 0) && acc !== 0 ? acc + d : d;
+      if (y <= TOP_MAX) {
+        acc = 0;
+        if (stuck) { stuck = false; hidden = false; render(); }
+        return;
+      }
+      if (!stuck) {
+        if (y > limit) { stuck = true; hidden = true; acc = 0; render(true); }
+        return;
+      }
+      if (acc >= DIR_MIN && !hidden) { hidden = true; render(); }
+      else if (acc <= -DIR_MIN && hidden) { hidden = false; render(); }
+    };
+
+    navEl.addEventListener('focusin', () => {
+      if (stuck && hidden) { hidden = false; acc = 0; render(); }
+    });
+    measure();
+    scrollHandlers.push(onNavScroll);
+    resizeHandlers.push(() => { measure(); onNavScroll(scrollY()); });
+    window.addEventListener('load', () => { measure(); onNavScroll(scrollY()); });
+    onNavScroll(scrollY());
+  }
+
 
   /* =========================================================
      AVISO DE COOKIES
@@ -549,5 +643,7 @@
     onResize: (fn) => { resizeHandlers.push(fn); },
     onReady: (fn) => { if (isReady) fn(); else readyHandlers.push(fn); },
     get consent() { return consent; }, // { choice: 'accepted' | 'rejected' | null (exibido, sem escolha), date, version } ou null
+    get nav() { return { ...navState }; }, // { stuck: fixa na versão light, shown: fixa e à vista, height: px da faixa }
+    onNav: (fn) => { navHandlers.push(fn); },
   };
 })();
