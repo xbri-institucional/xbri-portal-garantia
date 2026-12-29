@@ -3,8 +3,8 @@
    Os módulos comuns (títulos em linhas, leitura das citações, parallax das imagens, letreiro,
    escada e linhas dos destaques, esfumaçado dos blocos de cor) vêm de mcdia-feliz.js.
    Aqui:
-   - COMO SOLICITAR: empilhamento dos blocos 01/02/03: ao descer, o 02 sobe e passa por cima do 01 e o 03
-     por cima do 02; o bloco coberto recua (escala até 0,92 no 01 e 0,96 no 02) e ganha um véu branco leve
+   - COMO SOLICITAR: empilhamento dos blocos 01/02/03: ao descer, o 02 sobe e cobre o 01 inteiro e o 03
+     cobre o 02; o bloco coberto recua (escala até 0,92 no 01 e 0,96 no 02) e ganha um véu branco leve
    - BLOCO VERMELHO: a imagem central cresce ~20% com o scroll (10% no mobile; nunca chega à largura da tela), com o
      parallax da foto por dentro; na saída, do botão ainda abaixo da dobra até o manual chegar à base da tela,
      o fundo troca de cor (vermelho → escuro do banner do manual) com curva suave e inércia, sem esfumaçado
@@ -26,17 +26,22 @@
   X.onFrame((d) => { dt = d || 1 / 60; });
 
   /* =========================================================
-     COMO SOLICITAR: empilhamento dos blocos (29/12/2026)
-     Cada bloco é sticky (garantia.css): ao descer, o 02 sobe e passa por cima do 01; descendo mais,
-     o 03 passa por cima do 02 (e do 01). Aqui só se controla o recuo de quem está sendo coberto:
+     COMO SOLICITAR: empilhamento dos blocos (29/12/2026, cobertura total)
+     Cada bloco é sticky no mesmo topo (garantia.css): ao descer, o 02 sobe e cobre o 01 inteiro,
+     linha de cima inclusive; descendo mais, o 03 cobre o 02 (e o 01). Fica à vista só a linha do bloco
+     que está por cima. Aqui se controla o recuo de quem está sendo coberto:
      - cobertura p do bloco j sobre o anterior: 0 quando o anterior acabou de parar (o j está logo
-       abaixo dele) e 1 quando o j chega ao seu próprio topo; linear com o scroll (a maciez vem do Lenis)
+       abaixo dele) e 1 quando o j chega ao topo; linear com o scroll (a maciez vem do Lenis)
      - profundidade de cada bloco = soma das coberturas dos blocos seguintes (01: até 2; 02: até 1)
-     - escala = 1 − 0,04 × profundidade (01 termina em 0,92, 02 em 0,96; origem no topo, então a linha de
-       cima de cada bloco fica no lugar e a pilha aparece como faixas de largura decrescente)
-     - véu branco por cima do conteúdo = 0,35 × min(1, profundidade); a linha de cima não é coberta
-     Topos da pilha: desktop 110 + i × 20 e mobile 80 + i × 12 (px do frame); se o bloco não couber
-     entre o topo e a base da tela (20 de folga), o topo sobe o necessário para o bloco ser lido inteiro.
+     - escala = 1 − 0,04 × profundidade (01 termina em 0,92, 02 em 0,96), com origem no topo: o bloco
+       de trás fica mais estreito e com a linha na mesma altura da linha do de cima, então nada dele
+       aparece acima nem dos lados
+     - véu branco por cima do conteúdo = 0,35 × min(1, profundidade)
+     - recorte (--stack-clip): se o bloco de trás for mais alto que os que o cobrem, a sobra embaixo
+       é recortada; com a cobertura completa (o seguinte chegou ao topo) ele fica todo recortado, para
+       não aparecer nada dele nem quando a pilha sai junta
+     Topo comum: desktop 110 e mobile 80 (px do frame); se o bloco mais alto não couber entre o topo e
+     a base da tela (20 de folga), o topo sobe o necessário para ele ser lido inteiro.
      Com movimento reduzido nada disso roda e o CSS deixa os blocos em fluxo normal.
      ========================================================= */
   (() => {
@@ -44,32 +49,40 @@
     if (!list || X.reduceMotion) return;
     const steps = [...list.querySelectorAll('[data-step]')];
     if (!steps.length) return;
-    const TOP = { desk: [110, 20], mob: [80, 12] }; // px do frame: topo do 1º bloco e degrau entre os blocos
+    const TOP = { desk: 110, mob: 80 }; // px do frame: topo da pilha
     const FIT = 20; // px do frame: folga embaixo quando o bloco é mais alto que o espaço até a base da tela
     const SCALE = 0.04; // recuo da escala por bloco que passa por cima
     const VEIL = 0.35; // opacidade máxima do véu branco
-    const st = steps.map(() => ({ top: 0, h: 0, stick: 0, wTop: '', wScale: '', wVeil: '' }));
+    const n = steps.length;
+    const st = steps.map(() => ({ top: 0, h: 0, wTop: '', wScale: '', wVeil: '', wClip: '' }));
     const set = (el, o, key, prop, v) => { if (o[key] !== v) { o[key] = v; el.style.setProperty(prop, v); } };
     modules.push({
       read() { steps.forEach((s, i) => { st[i].top = s.getBoundingClientRect().top; st[i].h = s.offsetHeight; }); },
       write() {
         const k = u();
         const H = vh();
-        const [base, gap] = X.mobile ? TOP.mob : TOP.desk;
-        st.forEach((o, i) => { o.stick = Math.min((base + i * gap) * k, H - o.h - FIT * k); });
+        const maxH = Math.max(...st.map((o) => o.h));
+        const stick = Math.min((X.mobile ? TOP.mob : TOP.desk) * k, H - maxH - FIT * k);
         // cobertura de cada bloco sobre o anterior (o 1º não cobre ninguém)
-        const cover = st.map((o, j) => {
-          if (!j) return 0;
-          const from = st[j - 1].stick + st[j - 1].h; // o anterior acabou de parar e este está colado embaixo
-          return clamp((from - o.top) / Math.max(1, from - o.stick));
-        });
+        const cover = st.map((o, j) => (j ? clamp((stick + st[j - 1].h - o.top) / Math.max(1, st[j - 1].h)) : 0));
+        const lastBottom = st[n - 1].top + st[n - 1].h; // os blocos que cobrem estão colados até o último
         steps.forEach((s, i) => {
           const o = st[i];
           let depth = 0;
-          for (let j = i + 1; j < steps.length; j++) depth += cover[j];
-          set(s, o, 'wTop', '--stack-top', `${o.stick.toFixed(2)}px`);
-          set(s, o, 'wScale', '--stack-scale', (1 - SCALE * depth).toFixed(4));
+          for (let j = i + 1; j < n; j++) depth += cover[j];
+          const sc = 1 - SCALE * depth;
+          let clip = '0px';
+          if (i < n - 1) {
+            if (cover[i + 1] >= 1) clip = '100%';
+            else {
+              const extra = o.top + o.h * sc - lastBottom; // sobra embaixo, além do último bloco
+              if (extra > 0) clip = `${(extra / sc).toFixed(2)}px`;
+            }
+          }
+          set(s, o, 'wTop', '--stack-top', `${stick.toFixed(2)}px`);
+          set(s, o, 'wScale', '--stack-scale', sc.toFixed(4));
           set(s, o, 'wVeil', '--stack-veil', (VEIL * Math.min(1, depth)).toFixed(3));
+          set(s, o, 'wClip', '--stack-clip', clip);
         });
       },
     });
