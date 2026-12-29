@@ -985,6 +985,22 @@ html.is-mobile { --tu: var(--u); --tm: var(--u); --tl: var(--u); } /* no mobile 
 .btn-core--secondary:focus-visible { color: var(--red-500); outline: none; }
 .btn-core--secondary:hover::after,
 .btn-core--secondary:focus-visible::after { transform: scaleX(1); }
+/* Button/Core Secondary (contorno) no fundo escuro/vermelho: contorno e texto brancos; hover preenche de branco.
+   Componente único do site (antes repetido em blog.css e garantia.css). */
+.btn-core--outline {
+  height: calc(40 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  color: var(--white);
+  box-shadow: inset 0 0 0 1px var(--white);
+  transition: background-color var(--dissolve), color var(--dissolve);
+}
+.btn-core--outline:hover,
+.btn-core--outline:focus-visible { background: var(--white); color: var(--gray-800); outline: none; }
+/* Button/Core com entrada ao rolar ([data-reveal]): a transição da entrada não pode apagar o dissolve do
+   hover (29/12/2026: na Garantia o hover dos botões "Acessar portal de garantia" trocava seco) */
+html.js .btn-core[data-reveal] {
+  transition: opacity 1s var(--ease-out-quart), transform 1.2s var(--ease-out-quart), background-color var(--dissolve), color var(--dissolve);
+}
 
 /* mobile (html.is-mobile: até 1023px, nas páginas que já têm o layout mobile) */
 .is-mobile .cookie {
@@ -1001,4 +1017,5 @@ html.is-mobile { --tu: var(--u); --tm: var(--u); --tl: var(--u); } /* no mobile 
   .split__char { transition-duration: 0.01s; }
   .cookie.is-in, .cookie.is-out { transition-duration: 0.01s; }
   [data-reveal] { transition-duration: 0.01s; }
+  html.js .btn-core[data-reveal] { transition-duration: 0.01s, 0.01s, 0.7s, 0.7s; }
 }
