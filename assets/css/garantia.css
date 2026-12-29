@@ -63,6 +63,33 @@
 .portal-seal:focus-visible { background: rgba(185, 0, 4, 0.7); outline: none; } /* interactive/primary #B90004 a 70% */
 
 /* =========================================================
+   SUBMENU (section/submenu, Figma V01, 29/12/2026): atalhos logo abaixo do hero
+   Faixa de largura total, fundo branco, borda inferior de 1px na cor da linha dos passos do
+   "Como solicitar" (gray-200). 10 de respiro em cima e embaixo; três Button/Core Tertiary
+   (.btn-core--secondary: texto com sublinhado que cresce no hover) centralizados, 40 entre eles.
+   Ao rolar, quando chega ao topo da tela ele fica fixo (sticky) e acompanha a navegação, acima do
+   conteúdo e abaixo do menu principal (z-index 80 em main.css). Os dois níveis (o submenu descendo
+   para baixo do menu principal quando ele reaparece) ficam no fim do arquivo.
+   O respiro vai no .submenu__inner (não na faixa): no mobile ele é a área rolável e o sublinhado
+   (1px abaixo do texto) fica dentro dela, sem criar rolagem vertical.
+   ========================================================= */
+.submenu {
+  position: sticky;
+  top: 0;
+  z-index: 20; /* acima dos blocos da página (os passos empilhados vão até 3) */
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+}
+.submenu__inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(40 * var(--u));
+  padding: calc(10 * var(--u)) calc(138 * var(--u));
+}
+.submenu__link { flex-shrink: 0; }
+
+/* =========================================================
    DESTAQUE (section/destaque): texto central com a leitura das citações
    ========================================================= */
 .gar-intro {
@@ -410,6 +437,24 @@ html.js .certs .cert[data-reveal]:nth-child(7) { transition-delay: 0.36s; }
   padding: calc(16 * var(--u));
 }
 .is-mobile .portal-seal__label { font-size: calc(12 * var(--u)); line-height: calc(22 * var(--u)); }
+
+/* submenu no mobile: PROVISÓRIO (29/12/2026), ainda sem layout no Figma. Uma linha rolável na
+   horizontal: links sem quebra, 30 de margem lateral (a mesma das colunas), 24 entre eles e sem barra
+   de rolagem visível; continua fixo no topo ao rolar. Revisar quando o Figma mobile chegar. */
+.is-mobile .submenu__inner {
+  justify-content: flex-start;
+  gap: calc(24 * var(--u));
+  padding: calc(10 * var(--u)) 0 calc(10 * var(--u)) calc(30 * var(--u) + var(--gx));
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.is-mobile .submenu__inner::-webkit-scrollbar { display: none; }
+/* margem da direita no fim da rolagem (o padding final de um flex rolável não vale em todo Safari): 24 do gap + 6 = 30 */
+.is-mobile .submenu__inner::after { content: ""; flex: 0 0 calc(6 * var(--u) + var(--gx)); align-self: stretch; }
+.is-mobile .submenu__link { white-space: nowrap; }
 
 .is-mobile .gar-intro { padding: calc(100 * var(--u)) calc(30 * var(--u) + var(--gx)) calc(120 * var(--u)); }
 .is-mobile .gar-intro__text { width: 100%; font-size: calc(22 * var(--u)); line-height: calc(32 * var(--u)); } /* Headline/02/Light */
