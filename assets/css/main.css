@@ -43,9 +43,9 @@
 
   /* altura da faixa do menu principal fixo (versão light ao rolar): 15 + 35 + 15 no desktop, 64 no mobile.
      Outras páginas usam para encaixar o que fica fixo abaixo dele (ex.: submenu da Garantia). */
-  --nav-h: calc(65 * var(--u));
+  --nav-h: calc(49 * var(--u)); /* faixa da nav fixa, mais contida (29/12): 7 acima e abaixo dos itens de 35 */
 }
-html.is-mobile { --nav-h: calc(64 * var(--u)); }
+html.is-mobile { --nav-h: calc(52 * var(--u)); }
 
 *,
 *::before,
@@ -285,7 +285,7 @@ img, video { display: block; }
   position: fixed;
   z-index: 80; /* acima do conteúdo (e do submenu fixo da Garantia), abaixo do aviso de cookies (90) e do menu (100) */
   height: var(--nav-h);
-  padding-bottom: calc(15 * var(--u)); /* faixa de 65: 15 acima e abaixo dos itens (35) */
+  padding-bottom: calc(7 * var(--u)); /* faixa de 49: 7 acima e abaixo dos itens (35) */
   color: var(--gray-800);
   will-change: transform;
 }
@@ -294,7 +294,7 @@ img, video { display: block; }
 .nav.is-instant,
 .nav.is-instant::before,
 .nav.is-instant * { transition: none !important; }
-.nav.is-stuck .nav__logo { bottom: calc(15 * var(--u) + 1px); }
+.nav.is-stuck .nav__logo { bottom: calc(7 * var(--u) + 1px); }
 /* logo: o claro (logo.svg) se dissolve no escuro (logo-positive.svg, inserido pelo main.js) */
 .nav__logo img { transition: opacity var(--dissolve); }
 .nav__logo .nav__logo-alt { position: absolute; inset: 0; opacity: 0; }
@@ -790,6 +790,7 @@ html.is-mobile { --tu: var(--u); --tm: var(--u); --tl: var(--u); } /* no mobile 
   height: calc(64 * var(--u));
   padding: 0 calc(30 * var(--u) + var(--gx));
 }
+.is-mobile .nav.is-stuck { height: var(--nav-h); padding-bottom: 0; } /* faixa fixa mais contida: 52, itens centralizados */
 .is-mobile .nav__langs { display: none; }
 .is-mobile .nav__logo,
 .is-mobile .nav.is-stuck .nav__logo {

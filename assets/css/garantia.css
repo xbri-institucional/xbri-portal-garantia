@@ -12,12 +12,26 @@
 }
 
 /* =========================================================
-   HEADER: vídeo do Portal, título como nas páginas de Responsabilidade Social
+   HEADER (Figma V01, 29/12): foto do pneu XBRI a 70% sobre o preto, com dois degradês por cima
+   (diagonal para o título e faixa do topo para a nav) e só o título "Proteção em / todos os caminhos".
+   Desktop: recorte da foto no Figma = largura inteira, a partir de 8,25% da altura (object-position 13,8%).
    ========================================================= */
+.hero--garantia .hero__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 13.8%;
+  opacity: 0.7;
+}
+.hero--garantia .hero__shade {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0) 30.09%),
+    linear-gradient(110.9deg, rgba(0, 0, 0, 0.8) 33%, rgba(0, 0, 0, 0) 61.13%);
+}
 .hero--garantia .hero__title {
   left: calc(138 * var(--u));
   top: 50%;
-  margin-top: calc(-88.5 * var(--u));
+  margin-top: calc(-72 * var(--u)); /* bloco de 104 (2 linhas de 52) com o topo em 338 de 820 */
   gap: calc(10 * var(--u));
   width: calc(897 * var(--u));
   font-size: inherit;
@@ -65,8 +79,9 @@
 /* =========================================================
    SUBMENU (section/submenu, Figma V01, 29/12/2026): atalhos logo abaixo do hero
    Faixa de largura total, fundo branco, borda inferior de 1px na cor da linha dos passos do
-   "Como solicitar" (gray-200). 10 de respiro em cima e embaixo; três Button/Core Tertiary
-   (.btn-core--secondary: texto com sublinhado que cresce no hover) centralizados, 40 entre eles.
+   "Como solicitar" (gray-200). 15 de respiro em cima e embaixo; três Button/Text Default
+   (.btn-text--light, o mesmo do "Área do revendedor" do rodapé: Montserrat 12 em caixa alta, hover
+   vermelho em dissolve), centralizados, 40 entre eles (Figma 29/12).
    Ao rolar, quando chega ao topo da tela ele fica fixo (sticky) e acompanha a navegação, acima do
    conteúdo e abaixo do menu principal (z-index 80 em main.css). Os dois níveis (o submenu descendo
    para baixo do menu principal quando ele reaparece) ficam no fim do arquivo.
@@ -85,7 +100,7 @@
   align-items: center;
   justify-content: center;
   gap: calc(40 * var(--u));
-  padding: calc(10 * var(--u)) calc(138 * var(--u));
+  padding: calc(15 * var(--u)) calc(138 * var(--u));
 }
 .submenu__link { flex-shrink: 0; }
 
@@ -398,6 +413,45 @@
 .cert--1 img, .cert--2 img, .cert--5 img { height: calc(44 * var(--u)); }
 .cert--3 img { height: calc(40 * var(--u)); }
 .cert--1 { grid-area: 1 / 1; }
+/* tooltip com o nome da certificação (Figma 29/12, componente Tooltip do Portal): azul escuro, texto
+   Montserrat 12/22 branco, ponta de 10 × 5 para baixo, centralizado a 8 do topo do selo. Aparece no
+   hover, no foco do teclado e no toque (a caixa recebe foco), em dissolve; some ao sair ou tocar fora. */
+.cert { position: relative; outline: none; }
+.cert__mark { position: relative; display: inline-flex; }
+.cert__tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 13 * var(--u));
+  z-index: 2;
+  width: max-content;
+  max-width: calc(300 * var(--u));
+  padding: calc(2 * var(--u)) calc(8 * var(--u));
+  background: #334665;
+  color: var(--white);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: calc(12 * var(--tu));
+  line-height: calc(22 * var(--tu));
+  text-align: center;
+  white-space: normal;
+  opacity: 0;
+  transform: translate3d(-50%, calc(4 * var(--u)), 0);
+  transition: opacity var(--dissolve), transform var(--dissolve);
+  pointer-events: none;
+}
+.cert__tip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: calc(-5 * var(--u));
+  border: calc(5 * var(--u)) solid transparent;
+  border-bottom: 0;
+  border-top-color: #334665;
+}
+.cert:hover .cert__tip,
+.cert:focus .cert__tip { opacity: 1; transform: translate3d(-50%, 0, 0); }
+.cert:focus-visible { box-shadow: inset 0 0 0 1px var(--gray-500); }
 .cert--2 { grid-area: 1 / 2; border-left: 0; }
 .cert--3 { grid-area: 2 / 2; border-top: 0; }
 .cert--4 { grid-area: 2 / 3; border-left: 0; }
@@ -419,10 +473,16 @@ html.js .certs .cert[data-reveal]:nth-child(7) { transition-delay: 0.36s; }
    MOBILE (390; html.is-mobile, --u = 1px do frame de 390), Figma GAR-GRT-01.01 Mobile
    ========================================================= */
 .is-mobile .hero--garantia { height: calc(640 * var(--u)); }
-.is-mobile .hero--garantia .hero__shade { background: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0, rgba(0, 0, 0, 0) calc(112.78 * var(--u))), linear-gradient(160deg, rgba(0, 0, 0, 0.6) 20%, rgba(0, 0, 0, 0) 70%); }
+.is-mobile .hero--garantia .hero__photo { object-position: 50% 50%; }
+/* degradês ajustados no Figma Mobile V01 (29/12) */
+.is-mobile .hero--garantia .hero__shade {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0) 34.97%),
+    linear-gradient(70.1deg, rgba(0, 0, 0, 0.8) 23.69%, rgba(0, 0, 0, 0) 78.99%);
+}
 .is-mobile .hero--garantia .hero__title {
   left: calc(30 * var(--u) + var(--gx));
-  top: calc(249.17 * var(--u));
+  top: calc(272 * var(--u));
   margin-top: 0;
   width: calc(330 * var(--u));
   white-space: normal;
@@ -438,13 +498,13 @@ html.js .certs .cert[data-reveal]:nth-child(7) { transition-delay: 0.36s; }
 }
 .is-mobile .portal-seal__label { font-size: calc(12 * var(--u)); line-height: calc(22 * var(--u)); }
 
-/* submenu no mobile: PROVISÓRIO (29/12/2026), ainda sem layout no Figma. Uma linha rolável na
+/* submenu no mobile (Figma Mobile V01, 29/12/2026): uma linha rolável na
    horizontal: links sem quebra, 30 de margem lateral (a mesma das colunas), 24 entre eles e sem barra
-   de rolagem visível; continua fixo no topo ao rolar. Revisar quando o Figma mobile chegar. */
+   de rolagem visível; continua fixo no topo ao rolar. */
 .is-mobile .submenu__inner {
   justify-content: flex-start;
   gap: calc(24 * var(--u));
-  padding: calc(10 * var(--u)) 0 calc(10 * var(--u)) calc(30 * var(--u) + var(--gx));
+  padding: calc(15 * var(--u)) 0 calc(15 * var(--u)) calc(30 * var(--u) + var(--gx));
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -513,6 +573,7 @@ html.js .certs .cert[data-reveal]:nth-child(7) { transition-delay: 0.36s; }
 .is-mobile .cert--7 img { height: calc(45 * var(--u)); }
 .is-mobile .cert--1 img, .is-mobile .cert--2 img, .is-mobile .cert--5 img { height: calc(31 * var(--u)); }
 .is-mobile .cert--3 img { height: calc(28 * var(--u)); }
+.is-mobile .cert__tip { max-width: calc(200 * var(--u)); font-size: calc(12 * var(--u)); line-height: calc(18 * var(--u)); padding: calc(4 * var(--u)) calc(8 * var(--u)); }
 .is-mobile .cert--1 { grid-area: 1 / 1; }
 .is-mobile .cert--2 { grid-area: 1 / 2; border-left: 0; }
 .is-mobile .cert--3 { grid-area: 2 / 1; border-top: 0; }
@@ -573,7 +634,7 @@ html.js .certs .cert[data-reveal]:nth-child(7) { transition-delay: 0.36s; }
    --submenu-h: altura da faixa (10 + 8 + linha de 22 + 8 + 10 + 1 da borda), só para o topo inicial
    dos blocos antes do script.
    ========================================================= */
-:root { --submenu-h: calc(36 * var(--u) + 22 * var(--tu) + 1px); }
+:root { --submenu-h: calc(52 * var(--u) + 1px); } /* 15 + 22 + 15 + 1 da borda (Figma 29/12) */
 .submenu { transition: top var(--nav-dur) var(--nav-ease); }
 html.is-nav-shown .submenu { top: var(--nav-h); }
 @media (prefers-reduced-motion: reduce) {
