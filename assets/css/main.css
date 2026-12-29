@@ -255,10 +255,16 @@ img, video { display: block; }
 
 /* ---------- menu principal ao rolar (29/12/2026, todas as páginas; main.js, bloco NAV AO ROLAR) ----------
    No topo da página a nav fica como em cada página (sobre o hero ou o fundo claro, sem faixa).
-   Rolando para baixo depois do hero (ou de 120 px nas páginas sem hero alto) ela sai de cena; rolando
+   Rolando para baixo depois do hero (ou de meia tela nas páginas sem hero alto) ela sai de cena; rolando
    para cima ela desce fixa no topo na versão light: faixa branca a 80% com desfoque de fundo 7,5 (o mesmo
-   do aviso de cookies, Figma background blur 15), borda inferior gray-200, idiomas e logo escuros.
-   De volta ao topo (scroll ~0) a faixa se dissolve e a nav volta ao estado original.
+   do aviso de cookies, Figma background blur 15), sem linha inferior (29/12: só o bloco branco), idiomas
+   e logo escuros. Idiomas, logo e botão do menu ficam centralizados na vertical na faixa (mesmo espaço
+   em cima e embaixo: 7 + 35 + 7 no desktop; o logo de 24 fica a 12,5 do topo e da base).
+   Voltando para o hero (scroll abaixo do ponto em que ela ficou fixa: fim do hero menos a faixa; meia
+   tela nas páginas sem hero alto) a faixa sobe e some no mesmo deslocamento da saída rolando para baixo;
+   já fora da tela ela volta a ser a nav tradicional, que rola junto com a página e aparece sozinha quando o
+   topo chega (sem a faixa se dissolvendo em cima da nav tradicional). Num salto direto ao topo com a faixa
+   à vista (tecla Home, âncora) a faixa ainda se dissolve no lugar.
    Deslocamento em 1,1 s na curva longa do site; fundo e cores em dissolve.
    Classes (main.js): .is-stuck (fixa, versão light), .is-hidden (fora da tela), .was-stuck (já ficou fixa:
    troca a transição de entrada da página pela do deslocamento), .is-instant (troca sem transição).
@@ -271,8 +277,7 @@ img, video { display: block; }
   left: 0;
   right: 0;
   height: var(--nav-h);
-  background: rgba(255, 255, 255, 0.8);
-  border-bottom: 1px solid var(--gray-200);
+  background: rgba(255, 255, 255, 0.8); /* sem border-bottom (29/12): só o bloco branco com desfoque */
   -webkit-backdrop-filter: blur(calc(7.5 * var(--u)));
           backdrop-filter: blur(calc(7.5 * var(--u)));
   opacity: 0;
@@ -285,7 +290,10 @@ img, video { display: block; }
   position: fixed;
   z-index: 80; /* acima do conteúdo (e do submenu fixo da Garantia), abaixo do aviso de cookies (90) e do menu (100) */
   height: var(--nav-h);
-  padding-bottom: calc(7 * var(--u)); /* faixa de 49: 7 acima e abaixo dos itens (35) */
+  /* faixa de 49: itens (35) centralizados na vertical, 7 acima e 7 abaixo (sem o padding-top 15 da nav do topo) */
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
   color: var(--gray-800);
   will-change: transform;
 }
@@ -294,7 +302,8 @@ img, video { display: block; }
 .nav.is-instant,
 .nav.is-instant::before,
 .nav.is-instant * { transition: none !important; }
-.nav.is-stuck .nav__logo { bottom: calc(7 * var(--u) + 1px); }
+/* logo (24) no centro da faixa, como os idiomas e o botão do menu (na nav do topo ele segue o bottom 1px) */
+.nav.is-stuck .nav__logo { top: 50%; bottom: auto; transform: translate(-50%, -50%); }
 /* logo: o claro (logo.svg) se dissolve no escuro (logo-positive.svg, inserido pelo main.js) */
 .nav__logo img { transition: opacity var(--dissolve); }
 .nav__logo .nav__logo-alt { position: absolute; inset: 0; opacity: 0; }
@@ -796,6 +805,7 @@ html.is-mobile { --tu: var(--u); --tm: var(--u); --tl: var(--u); } /* no mobile 
 .is-mobile .nav.is-stuck .nav__logo {
   position: relative; /* no fluxo (como static), mas referência para o logo escuro da nav fixa */
   left: auto;
+  top: auto;
   bottom: auto;
   transform: none;
   width: calc(100 * var(--u));

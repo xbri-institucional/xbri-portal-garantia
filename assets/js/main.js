@@ -456,10 +456,17 @@
   /* =========================================================
      NAV AO ROLAR (29/12/2026, todas as páginas; estilos em main.css)
      - topo da página: a nav fica como em cada página (absoluta, sem faixa) e rola junto com o conteúdo
-     - passou do hero (fim do hero menos a altura da faixa; 120 px nas páginas sem hero alto): a nav vira
-       fixa e fica fora da tela, já na versão light (a troca é instantânea, ela já saiu de cena rolando)
+     - passou do hero (fim do hero menos a altura da faixa; nas páginas sem hero alto, metade da altura da
+       tela, no mínimo 120 px): a nav vira fixa e fica fora da tela, já na versão light (a troca é
+       instantânea, ela já saiu de cena rolando)
      - rolando para cima: desce fixa no topo (faixa branca 80% + desfoque); rolando para baixo: sobe e some
-     - de volta ao topo (scroll ≤ 2 px): volta a ser a nav original, a faixa se dissolve
+     - voltando para o hero (scroll ≤ esse mesmo limite): a faixa sobe e some (mesma curva e duração da
+       saída rolando para baixo) e não volta a descer ali; assim que ela sai inteira da tela (conferido a
+       cada quadro), volta a ser a nav tradicional sem transição (rola junto com a página e aparece sozinha
+       quando o topo chega, sem a faixa se dissolvendo por cima dela). Se o topo chega antes (rolagem muito
+       rápida), a troca acontece na hora. Nas páginas sem hero alto o limite é metade da tela (não 120 px)
+       para a faixa ter espaço de sair antes de a nav tradicional aparecer, sem salto. Salto direto ao topo
+       com a faixa à vista (Home, âncora): a faixa se dissolve no lugar, como antes.
      O sentido do scroll só vale depois de 6 px seguidos no mesmo sentido (não pisca com o tremor do
      trackpad nem com a inércia do Lenis). Com o menu em tela cheia aberto nada muda; com foco do teclado
      numa nav escondida, ela aparece. Estado para as páginas: html.is-nav-stuck, html.is-nav-shown,
@@ -471,8 +478,7 @@
   if (navEl) {
     const menuEl = document.querySelector('[data-menu]');
     const DIR_MIN = 6; // px seguidos no mesmo sentido para mostrar/esconder
-    const TOP_MAX = 2; // px: no topo a nav volta ao estado original
-    const NO_HERO = 120; // px: limite nas páginas sem hero alto
+    const NO_HERO = 120; // px: limite mínimo nas páginas sem hero alto (o limite é metade da altura da tela)
 
     // logo claro (logo.svg, sobre o hero escuro): a versão escura entra por cima e se dissolve na faixa clara
     const logo = navEl.querySelector('.nav__logo');
@@ -490,18 +496,25 @@
     }
 
     let limit = NO_HERO;
+    let topH = navEl.offsetHeight / unit; // altura da nav tradicional (do topo), em px do Figma
+    let slideMs = 0; // duração do deslocamento (--nav-dur); 0 com movimento reduzido
     const measure = () => {
       navState.height = parseFloat(getComputedStyle(navEl, '::before').height) || navEl.offsetHeight;
+      if (!navEl.classList.contains('is-stuck')) topH = navEl.offsetHeight / unit;
+      const dur = getComputedStyle(root).getPropertyValue('--nav-dur').trim();
+      slideMs = reduceMotion ? 0 : (parseFloat(dur) || 0) * (/ms$/.test(dur) ? 1 : 1000);
       const heroH = hero ? hero.offsetHeight : 0;
       limit = heroH > 300
         ? Math.max(NO_HERO, hero.getBoundingClientRect().top + scrollY() + heroH - navState.height)
-        : NO_HERO;
+        : Math.max(NO_HERO, window.innerHeight * 0.5);
     };
 
     let stuck = false;
     let hidden = false;
     let lastY = scrollY();
     let acc = 0; // rolagem acumulada no sentido atual (+ desce, − sobe)
+    let outEnd = 0; // fim (performance.now) da última saída da faixa para cima
+    let releasing = false; // de volta ao hero: esperando a faixa sair da tela para virar a nav tradicional
     const render = (instant) => {
       if (instant) navEl.classList.add('is-instant');
       navEl.classList.toggle('is-stuck', stuck);
@@ -518,26 +531,49 @@
       navHandlers.forEach((fn) => fn({ ...navState }));
     };
 
+    // faixa já fora da tela, de volta à área do hero: volta a ser a nav tradicional, sem transição
+    const release = () => {
+      releasing = false;
+      if (!stuck || !hidden || scrollY() > limit) return;
+      stuck = false;
+      hidden = false;
+      render(true);
+    };
+    frameHandlers.push(() => {
+      if (!releasing) return;
+      if (!stuck || !hidden || scrollY() > limit) { releasing = false; return; }
+      if (performance.now() >= outEnd || navEl.getBoundingClientRect().bottom <= 0.5) release();
+    });
+
     const onNavScroll = (y) => {
       const d = y - lastY;
       lastY = y;
       if (menuEl && menuEl.classList.contains('is-active')) { acc = 0; return; } // menu aberto: não esconde nada
       if (d) acc = (acc > 0) === (d > 0) && acc !== 0 ? acc + d : d;
-      if (y <= TOP_MAX) {
-        acc = 0;
-        if (stuck) { stuck = false; hidden = false; render(); }
-        return;
-      }
       if (!stuck) {
         if (y > limit) { stuck = true; hidden = true; acc = 0; render(true); }
         return;
       }
-      if (acc >= DIR_MIN && !hidden) { hidden = true; render(); }
+      if (y <= limit) {
+        // área do hero (ou topo das páginas sem hero alto): a faixa não fica à vista aqui
+        acc = 0;
+        const atTop = y <= topH * unit; // a nav tradicional já estaria aparecendo
+        if (!hidden) {
+          if (atTop) { stuck = false; render(); return; } // salto direto ao topo: a faixa se dissolve no lugar
+          hidden = true;
+          outEnd = performance.now() + slideMs;
+          render();
+        }
+        if (atTop || performance.now() >= outEnd) release();
+        else releasing = true;
+        return;
+      }
+      if (acc >= DIR_MIN && !hidden) { hidden = true; outEnd = performance.now() + slideMs; render(); }
       else if (acc <= -DIR_MIN && hidden) { hidden = false; render(); }
     };
 
     navEl.addEventListener('focusin', () => {
-      if (stuck && hidden) { hidden = false; acc = 0; render(); }
+      if (stuck && hidden && scrollY() > limit) { hidden = false; acc = 0; render(); }
     });
     measure();
     scrollHandlers.push(onNavScroll);
