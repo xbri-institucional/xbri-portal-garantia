@@ -523,7 +523,8 @@ html.js .certs .cert[data-reveal]:nth-child(7) { transition-delay: 0.36s; }
 
 /* =========================================================
    COMO SOLICITAR: empilhamento (29/12/2026, cobertura total)
-   Cada bloco fica sticky no mesmo topo (desktop 110, mobile 80, px do frame), com fundo branco e
+   Cada bloco fica sticky no mesmo topo (desktop 110, mobile 80, px do frame, contados da base do submenu
+   fixo, que desce junto quando o menu principal aparece), com fundo branco e
    z-index crescente: ao descer, o 02 cobre o 01 inteiro (linha de cima inclusive) e o 03 cobre o 02.
    Só a linha do bloco que está por cima fica à vista. garantia.js ajusta o topo quando o bloco mais
    alto não cabe na tela (--stack-top) e controla quem é coberto: escala com origem no topo
@@ -539,7 +540,7 @@ html.js .certs .cert[data-reveal]:nth-child(7) { transition-delay: 0.36s; }
   .step {
     position: sticky;
     z-index: 1;
-    top: var(--stack-top, calc(110 * var(--u)));
+    top: var(--stack-top, calc(110 * var(--u) + var(--submenu-h, 0px)));
     background: var(--white);
     transform-origin: 50% 0;
     scale: var(--stack-scale, 1);
@@ -559,5 +560,22 @@ html.js .certs .cert[data-reveal]:nth-child(7) { transition-delay: 0.36s; }
   }
 
   .is-mobile .steps__list::after { height: calc(100 * var(--u)); }
-  .is-mobile .step { top: var(--stack-top, calc(80 * var(--u))); }
+  .is-mobile .step { top: var(--stack-top, calc(80 * var(--u) + var(--submenu-h, 0px))); }
+}
+
+/* =========================================================
+   DOIS NÍVEIS: MENU PRINCIPAL + SUBMENU (29/12/2026)
+   Quando o menu principal reaparece fixo (html.is-nav-shown, main.js), o submenu fixo desce para logo
+   abaixo dele (top = --nav-h) na mesma curva e duração do menu (--nav-ease, --nav-dur); o menu fica por
+   cima (z-index 80 contra 20). Rolando para baixo o menu some e o submenu sobe de volta para o topo 0,
+   sempre fixo. Os blocos do Como solicitar param abaixo dos dois (garantia.js soma ao topo deles a base
+   atual do submenu, lida a cada quadro, inclusive durante a transição).
+   --submenu-h: altura da faixa (10 + 8 + linha de 22 + 8 + 10 + 1 da borda), só para o topo inicial
+   dos blocos antes do script.
+   ========================================================= */
+:root { --submenu-h: calc(36 * var(--u) + 22 * var(--tu) + 1px); }
+.submenu { transition: top var(--nav-dur) var(--nav-ease); }
+html.is-nav-shown .submenu { top: var(--nav-h); }
+@media (prefers-reduced-motion: reduce) {
+  .submenu { transition: none; }
 }

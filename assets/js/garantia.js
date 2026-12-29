@@ -4,7 +4,8 @@
    escada e linhas dos destaques, esfumaçado dos blocos de cor) vêm de mcdia-feliz.js.
    Aqui:
    - COMO SOLICITAR: empilhamento dos blocos 01/02/03: ao descer, o 02 sobe e cobre o 01 inteiro e o 03
-     cobre o 02; o bloco coberto recua (escala até 0,92 no 01 e 0,96 no 02) e ganha um véu branco leve
+     cobre o 02; o bloco coberto recua (escala até 0,92 no 01 e 0,96 no 02) e ganha um véu branco leve;
+     a pilha para abaixo do submenu fixo (e do menu principal, quando à vista)
    - BLOCO VERMELHO: a imagem central cresce ~20% com o scroll (10% no mobile; nunca chega à largura da tela), com o
      parallax da foto por dentro; na saída, do botão ainda abaixo da dobra até o manual chegar à base da tela,
      o fundo troca de cor (vermelho → escuro do banner do manual) com curva suave e inércia, sem esfumaçado
@@ -40,8 +41,11 @@
      - recorte (--stack-clip): se o bloco de trás for mais alto que os que o cobrem, a sobra embaixo
        é recortada; com a cobertura completa (o seguinte chegou ao topo) ele fica todo recortado, para
        não aparecer nada dele nem quando a pilha sai junta
-     Topo comum: desktop 110 e mobile 80 (px do frame); se o bloco mais alto não couber entre o topo e
-     a base da tela (20 de folga), o topo sobe o necessário para ele ser lido inteiro.
+     Topo comum: desktop 110 e mobile 80 (px do frame) abaixo da base do submenu fixo (29/12/2026). A base
+     é lida a cada quadro (top calculado + altura do submenu), então acompanha a descida do submenu quando o
+     menu principal reaparece e a subida quando ele some, na mesma curva. Se o bloco mais alto não couber
+     entre o topo e a base da tela (20 de folga), o topo sobe o necessário para ele ser lido inteiro, mas
+     nunca para cima da base do submenu (os blocos não passam por baixo dele nem do menu principal).
      Com movimento reduzido nada disso roda e o CSS deixa os blocos em fluxo normal.
      ========================================================= */
   (() => {
@@ -55,14 +59,21 @@
     const VEIL = 0.35; // opacidade máxima do véu branco
     const n = steps.length;
     const st = steps.map(() => ({ top: 0, h: 0, wTop: '', wScale: '', wVeil: '', wClip: '' }));
+    const submenu = document.querySelector('[data-submenu]');
+    let bar = 0; // px: base das barras fixas no topo (submenu e, quando à vista, o menu principal)
     const set = (el, o, key, prop, v) => { if (o[key] !== v) { o[key] = v; el.style.setProperty(prop, v); } };
     modules.push({
-      read() { steps.forEach((s, i) => { st[i].top = s.getBoundingClientRect().top; st[i].h = s.offsetHeight; }); },
+      read() {
+        steps.forEach((s, i) => { st[i].top = s.getBoundingClientRect().top; st[i].h = s.offsetHeight; });
+        // posição de fixo do submenu (o top em transição já vem interpolado), não a posição atual no fluxo
+        if (submenu) bar = (parseFloat(getComputedStyle(submenu).top) || 0) + submenu.offsetHeight;
+        else bar = X.nav && X.nav.shown ? X.nav.height : 0;
+      },
       write() {
         const k = u();
         const H = vh();
         const maxH = Math.max(...st.map((o) => o.h));
-        const stick = Math.min((X.mobile ? TOP.mob : TOP.desk) * k, H - maxH - FIT * k);
+        const stick = Math.max(bar, Math.min((X.mobile ? TOP.mob : TOP.desk) * k + bar, H - maxH - FIT * k));
         // cobertura de cada bloco sobre o anterior (o 1º não cobre ninguém)
         const cover = st.map((o, j) => (j ? clamp((stick + st[j - 1].h - o.top) / Math.max(1, st[j - 1].h)) : 0));
         const lastBottom = st[n - 1].top + st[n - 1].h; // os blocos que cobrem estão colados até o último
