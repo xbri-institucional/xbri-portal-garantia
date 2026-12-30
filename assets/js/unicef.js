@@ -194,7 +194,8 @@
      O banner fica por baixo de uma camada branca com a palavra vazada (as letras mostram
      a mesma imagem do banner). Com o palco fixo, a palavra amplia a partir da haste do "i"
      (curva lenta no início e rápida no fim) até o banner ocupar a tela; os textos do banner
-     sobem no fim do zoom. A foto segue num zoom out leve até o palco soltar, sem pausa parada.
+     sobem no fim do zoom. A foto segue num zoom out leve até o palco soltar, sem pausa parada
+     (30/12: com o texto à vista, o palco fica preso um pouco mais antes de soltar).
      O zoom começa quando a palavra está centralizada na vertical da tela.
      ========================================================= */
   (() => {
@@ -212,12 +213,16 @@
     const bannerText = banner.querySelector('.banner__text--cuidar');
     const smoke = zoom.querySelector('[data-zoom-smoke]');
     const curve = bezier(0.75, 0, 0.67, 1);
-    // distâncias em telas de rolagem, como no McDia Feliz (24/12): o percurso do palco tem 1,90 tela;
-    // a palavra termina de ampliar em 1,17 tela, os textos do banner sobem a partir de 0,99 e a frase de cima
-    // sai em 0,21; o resto (0,73 tela) é o banner parado, em zoom out leve, antes de soltar
+    // distâncias em telas de rolagem, como no McDia Feliz: o percurso do palco tem 2,80 telas no desktop e
+    // 2,70 no mobile (30/12, a pedido do Wesley; antes 1,90 nos dois); a palavra termina de ampliar em 1,17 tela,
+    // os textos do banner sobem a partir de 0,99 e a frase de cima sai em 0,21 (como antes); o resto (1,63 tela
+    // no desktop e 1,53 no mobile; antes 0,73) é o banner com o texto, em zoom out leve, antes de soltar
     const ZOOM_VH = 1.17;
     const TEXT_VH = 0.99;
     const LEAD_VH = 0.21;
+    // zoom out da foto por tela de rolagem: o mesmo ritmo de antes (1,1 → 1 em 1,90 tela), agora até o fim
+    // do percurso mais longo (a foto parte um pouco mais ampliada e chega a 1 quando o palco solta)
+    const ZO_VH = 0.1 / 1.9;
     let ZOOM_END = 0.78; // frações do percurso (recalculadas em measure)
     let TEXT_IN = 0.66;
     let LEAD_END = 0.14;
@@ -227,7 +232,7 @@
     base.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
     probe.insertBefore(base, probe.firstChild);
 
-    const m = { cx: 0, cy: 0, sMax: 40, len: 1, off: 0 };
+    const m = { cx: 0, cy: 0, sMax: 40, len: 1, off: 0, screens: 1.9 };
     const st = { p: 0, top: 0, bottom: 0, textIn: false, s: -1 };
 
     const measure = () => {
@@ -268,6 +273,7 @@
       const H = vh(); // área visível do palco (o respiro de baixo só aparece depois que ele solta)
       m.sMax = 1.06 * Math.max(2 * Math.max(m.cx, W - m.cx) / stem, 2 * Math.max(m.cy, H - m.cy) / (xh * 0.9));
       m.len = Math.max(1, zoom.offsetHeight - sticky.offsetHeight);
+      m.screens = m.len / H; // percurso em telas
       ZOOM_END = Math.min(1, (ZOOM_VH * H) / m.len);
       TEXT_IN = Math.min(1, (TEXT_VH * H) / m.len);
       LEAD_END = Math.min(1, (LEAD_VH * H) / m.len);
@@ -316,7 +322,7 @@
         lead.style.opacity = (1 - lt).toFixed(3);
         lead.style.transform = `translate3d(0, ${(-40 * u() * lt).toFixed(2)}px, 0)`;
         // 3) a foto do banner faz um zoom out contínuo até o palco soltar (nada fica parado)
-        bannerImg.style.transform = `scale(${(1.1 - 0.1 * p).toFixed(4)})`;
+        bannerImg.style.transform = `scale(${(1 + ZO_VH * m.screens * (1 - p)).toFixed(4)})`;
         // 4) textos do banner
         if (p > TEXT_IN) setText(true);
         else if (p < TEXT_IN - 0.08) setText(false);

@@ -115,7 +115,7 @@
    ========================================================= */
 .zoom {
   position: relative;
-  height: calc(100vh + var(--smoke-room) + 190vh); /* palco + respiro de saída + 1,90 tela de percurso (1,17 de zoom e o resto com o banner parado; 24/12: 1,90 a pedido do Wesley, igual à UNICEF) */
+  height: calc(100vh + var(--smoke-room) + 280vh); /* palco + respiro de saída + 2,80 telas de percurso (1,17 de zoom e o resto com o banner e o texto, em zoom out leve; 30/12: antes 1,90, mais rolagem depois do texto a pedido do Wesley, igual nas duas páginas) */
 }
 .zoom__sticky {
   position: sticky;
@@ -760,7 +760,7 @@ html.js .posts__row > .post:nth-child(3) [data-reveal] { transition-delay: 0.2s;
 .is-mobile .hero__sticker { right: calc(30 * var(--u) + var(--gx)); bottom: calc(80 * var(--u)); }
 
 /* M (section/intro, 290 × 253 a 246) → banner (720): o palco tem no mínimo 840 (120 de respiro na saída) */
-.is-mobile .zoom { height: calc(max(100vh, 840 * var(--u)) + 190vh); } /* 1,90 tela de percurso (24/12) */
+.is-mobile .zoom { height: calc(max(100vh, 840 * var(--u)) + 270vh); } /* 2,70 telas de percurso (30/12; antes 1,90) */
 .is-mobile .zoom__sticky { height: max(100vh, calc(840 * var(--u))); }
 .is-mobile .zoom__probe { left: calc(50 * var(--u) + var(--gx)); top: calc(246 * var(--u)); width: calc(290 * var(--u)); height: calc(253.253 * var(--u)); }
 .is-mobile .zoom__lead { left: calc(30 * var(--u) + var(--gx)); top: calc(120 * var(--u)); width: calc(330 * var(--u)); white-space: normal; }

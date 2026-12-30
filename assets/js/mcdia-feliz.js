@@ -195,7 +195,7 @@
      o M vazado, e o M mostra o próprio banner (foto no enquadramento final, com a opacidade e os
      degradês do Figma), sem trocar de foto. Com o palco fixo, só o M amplia, a partir da haste central
      (curva lenta no início e rápida no fim); a foto não cresce junto: faz o mesmo zoom out contínuo
-     da UNICEF (1,1 → 1) durante todo o palco. Os textos do banner sobem no fim do zoom.
+     da UNICEF (até 1, no mesmo ritmo por tela) durante todo o palco. Os textos do banner sobem no fim do zoom.
      O zoom começa quando o M está centralizado na vertical da tela.
      (Antes, a foto preenchia o quadro do M e ampliava junto com ele até o enquadramento do banner.)
      ========================================================= */
@@ -212,11 +212,15 @@
     const bannerWords = banner.querySelector('[data-split-group]');
     const smoke = zoom.querySelector('[data-zoom-smoke]');
     const curve = bezier(0.75, 0, 0.67, 1);
-    // distâncias em telas de rolagem (o percurso do palco tem 1,90 tela: 1,17 de zoom e o resto com o
-    // banner parado, em zoom out leve, antes de soltar; 24/12: 1,90 a pedido do Wesley, igual à UNICEF)
+    // distâncias em telas de rolagem (o percurso do palco tem 2,80 telas no desktop e 2,70 no mobile: 1,17 de
+    // zoom e o resto com o banner e o texto, em zoom out leve, antes de soltar; 30/12: mais rolagem depois do
+    // texto, a pedido do Wesley, igual à UNICEF; antes 1,90 nos dois)
     const ZOOM_VH = 1.17; // o M termina de ampliar
     const TEXT_VH = 0.99; // os textos do banner começam a subir ainda no fim do zoom
     const LEAD_VH = 0.21; // a frase de cima sai
+    // zoom out da foto por tela de rolagem: o mesmo ritmo de antes (1,1 → 1 em 1,90 tela), agora até o fim
+    // do percurso mais longo (a foto parte um pouco mais ampliada e chega a 1 quando o palco solta)
+    const ZO_VH = 0.1 / 1.9;
     let ZOOM_END = 0.67;
     let TEXT_IN = 0.57;
     let LEAD_END = 0.12;
@@ -226,7 +230,7 @@
     const AR = 1440 / 650; // proporção da foto do banner
     const mPath = typeof Path2D === 'function' ? new Path2D(word.getAttribute('d')) : null;
 
-    const m = { x0: 0, y0: 0, k: 1, cx: 0, cy: 0, sMax: 30, len: 1, off: 0, B: null };
+    const m = { x0: 0, y0: 0, k: 1, cx: 0, cy: 0, sMax: 30, len: 1, off: 0, screens: 1.9, B: null };
     const st = { p: 0, top: 0, bottom: 0, textIn: false, last: '' };
 
     // meia-largura da área cheia do M em volta do ponto de ampliação (em unidades do M)
@@ -256,6 +260,7 @@
       const H = vh(); // área visível do palco (o respiro de baixo só aparece depois que ele solta)
       const Hs = sticky.offsetHeight;
       m.len = Math.max(1, zoom.offsetHeight - Hs);
+      m.screens = m.len / H; // percurso em telas
       ZOOM_END = Math.min(1, (ZOOM_VH * H) / m.len);
       TEXT_IN = Math.min(1, (TEXT_VH * H) / m.len);
       LEAD_END = Math.min(1, (LEAD_VH * H) / m.len);
@@ -318,7 +323,7 @@
         lead.style.transform = `translate3d(0, ${(-40 * u() * lt).toFixed(2)}px, 0)`;
         // 3) a foto do banner (no enquadramento final) faz um zoom out contínuo até o palco soltar,
         //    a partir do centro, como na UNICEF; o M amplia por cima dela, sem levá-la junto
-        const z = 1.1 - 0.1 * p;
+        const z = 1 + ZO_VH * m.screens * (1 - p);
         const B = m.B;
         bannerImg.style.transform = `translate3d(${(B.w * (1 - z) / 2).toFixed(2)}px, ${(B.h * (1 - z) / 2).toFixed(2)}px, 0) scale(${z.toFixed(4)})`;
         // 4) textos do banner
