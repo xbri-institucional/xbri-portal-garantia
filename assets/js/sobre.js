@@ -3,7 +3,11 @@
    Os módulos comuns (títulos em linhas, parallax das imagens, letreiro, números em escada, palavra grande
    do banner, esfumaçado dos blocos de cor) vêm de mcdia-feliz.js; escala, Lenis, nav e menu, de main.js.
    Aqui:
-   - 1988: contagem em rolos (caça-níquel) ligada ao scroll, vai e volta com a rolagem
+   - hero: parallax horizontal (prédio Sunset e fundo em ritmos diferentes)
+   - chamada da origem: preenchimento branco palavra por palavra com o scroll (como o depoimento do McDia Feliz)
+   - 1988: contagem em rolos curtos ligada ao scroll, vai e volta com a rolagem; "Desde" medido na fonte
+   - esfumaçados brancos de apoio (saída da origem e entrada do Robustez) ligados ao scroll
+   - números da Presença: entrada em escada sem aproximar os degraus
    - foto da fábrica: cresce de 820 até o grid (1364) com o scroll, no mesmo recorte
    - globo (d3-geo em canvas): arrastar gira com inércia; o scroll soma um giro leve
    - faixa das 3 fotos da fábrica: anda para a esquerda ao descer e volta ao subir
@@ -33,9 +37,172 @@
   const follow = (cur, target, tau) => (X.reduceMotion ? target : cur + (target - cur) * (1 - Math.exp(-dt / tau)));
 
   /* =========================================================
+     HERO — PARALLAX HORIZONTAL (30/12)
+     A foto tem duas camadas no mesmo enquadramento: o fundo (céu e prédios ao longe) e o prédio Sunset recortado.
+     Enquanto o hero sai da tela (p de 0, no topo da página, a 1, com o hero inteiro rolado), as duas andam para a
+     esquerda em ritmos diferentes: o prédio até 32 px e o fundo até 10 px (data-hero-layer = fração do curso),
+     dando profundidade. No topo da página fica o enquadramento do Figma. O movimento segue o scroll com inércia
+     leve (0,25 s); o conjunto é 2% maior no CSS, então o fundo nunca mostra borda vazia. Movimento reduzido: parado.
+     ========================================================= */
+  (() => {
+    const hero = document.querySelector('.hero--sobre');
+    if (!hero || X.reduceMotion) return;
+    const layers = [...hero.querySelectorAll('[data-hero-layer]')].map((el) => ({ el, k: parseFloat(el.dataset.heroLayer) || 0, last: '' }));
+    if (!layers.length) return;
+    const TRAVEL = 32; // px do Figma: curso do prédio (o fundo anda 0,3 disso)
+    const st = { h: 1, p: 0, shown: 0 };
+    modules.push({
+      measure() { st.h = Math.max(1, hero.offsetHeight); layers.forEach((l) => { l.last = ''; }); },
+      read() { st.p = clamp(-hero.getBoundingClientRect().top / st.h); },
+      write() {
+        st.shown = follow(st.shown, st.p, 0.25);
+        if (Math.abs(st.p - st.shown) < 0.0005) st.shown = st.p;
+        if (st.shown >= 1 && st.p >= 1 && layers[0].last) return;
+        const x = -TRAVEL * u() * sine(st.shown);
+        layers.forEach((l) => {
+          const key = (x * l.k).toFixed(2);
+          if (key === l.last) return;
+          l.last = key;
+          l.el.style.transform = `translate3d(${key}px, 0, 0)`;
+        });
+      },
+    });
+  })();
+
+  /* =========================================================
+     CHAMADA DA ORIGEM — preenchimento branco com o scroll (30/12)
+     Mesma lógica do depoimento do McDia Feliz (mcdia-feliz.js, [data-fill]), com as cores desta página: a chamada
+     começa toda em cinza (o branco 40% do Figma sobre o preto) e a cor branca preenche como uma máscara em Z,
+     acompanhando a leitura: varre cada linha da esquerda para a direita, com borda suave, e desce para a linha de
+     baixo, até "tradição". Começa com o topo da chamada a 78% da tela e termina quando o fim dela passa por 42%,
+     seguindo a rolagem com um leve atraso (0,2 s). Subindo, volta. Movimento reduzido: já branca.
+     ========================================================= */
+  (() => {
+    const FROM = [102, 102, 102]; // branco 40% sobre o preto
+    const TO = [255, 255, 255];
+    const EDGE = 90; // largura da borda suave da máscara, em px do Figma
+    const START = 0.78;
+    const END = 0.42;
+    const LAG = 0.2;
+    const quotes = [...document.querySelectorAll('[data-sb-fill]')].map((p) => {
+      const text = p.textContent.replace(/\s+/g, ' ').trim();
+      p.setAttribute('aria-label', text);
+      const nodes = [...p.childNodes];
+      p.textContent = '';
+      const chars = [];
+      // palavras inteiras sem quebra; cada letra num span para receber a cor; as quebras <br> do HTML ficam
+      nodes.forEach((node) => {
+        if (node.nodeType === 1) { p.appendChild(node.cloneNode(false)); return; }
+        if (node.nodeType !== 3) return;
+        node.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { p.appendChild(document.createTextNode(' ')); return; }
+          const w = document.createElement('span');
+          w.className = 'sb-fill__word';
+          w.setAttribute('aria-hidden', 'true');
+          [...part].forEach((ch) => {
+            const c = document.createElement('span');
+            c.textContent = ch;
+            w.appendChild(c);
+            chars.push({ el: c, pos: 0, t: -1 });
+          });
+          p.appendChild(w);
+        });
+      });
+      p.classList.add('is-filling');
+      return { p, chars, total: 1, top: 0, h: 0, last: -1, shown: X.reduceMotion ? 1 : 0 };
+    });
+    if (!quotes.length) return;
+    const mix = (t) => `rgb(${FROM.map((f, i) => Math.round(f + (TO[i] - f) * t)).join(',')})`;
+    modules.push({
+      measure() {
+        quotes.forEach((q) => {
+          const lines = [];
+          q.chars.forEach((c) => {
+            const top = c.el.offsetTop;
+            let line = lines.find((l) => Math.abs(l.top - top) < 4);
+            if (!line) { line = { top, left: Infinity, right: -Infinity }; lines.push(line); }
+            line.left = Math.min(line.left, c.el.offsetLeft);
+            line.right = Math.max(line.right, c.el.offsetLeft + c.el.offsetWidth);
+            c.line = line;
+          });
+          lines.sort((a, b) => a.top - b.top);
+          let acc = 0;
+          lines.forEach((l) => { l.offset = acc; acc += l.right - l.left; });
+          q.total = Math.max(1, acc);
+          q.chars.forEach((c) => { c.pos = c.line.offset + (c.el.offsetLeft - c.line.left) + c.el.offsetWidth / 2; });
+          q.last = -1;
+        });
+      },
+      read() { quotes.forEach((q) => { const r = q.p.getBoundingClientRect(); q.top = r.top; q.h = r.height; }); },
+      write() {
+        const H = vh();
+        const edge = EDGE * u();
+        quotes.forEach((q) => {
+          const span = Math.max(H * 0.25, H * START - (H * END - q.h));
+          const target = X.reduceMotion ? 1 : clamp((H * START - q.top) / span);
+          if (q.top > H + 40 || q.top + q.h < -40) q.shown = target; // fora da tela já fica no ponto da rolagem
+          else {
+            q.shown += (target - q.shown) * (1 - Math.exp(-dt / LAG));
+            if (Math.abs(target - q.shown) < 0.002) q.shown = target;
+          }
+          const front = (q.total + edge) * q.shown;
+          const key = Math.round(front);
+          if (key === q.last) return;
+          q.last = key;
+          q.chars.forEach((c) => {
+            const t = clamp((front - c.pos) / edge);
+            const tq = Math.round(t * 50) / 50;
+            if (tq === c.t) return;
+            c.t = tq;
+            c.el.style.color = tq >= 1 ? 'var(--white)' : (tq <= 0 ? '' : mix(tq));
+          });
+        });
+      },
+    });
+  })();
+
+  /* =========================================================
+     ESFUMAÇADOS BRANCOS DE APOIO, ligados ao scroll (30/12, pedido do Wesley: nenhum esfumaçado parado)
+     - saída da origem (.sb-origem::after e a linha da emenda no topo da Presença, --smoke-out): nasce quando a base
+       da seção entra pela tela e chega a 100% depois de 240 px de rolagem (o véu .smoke--bottom de mcdia-feliz.js
+       completa em 320): a emenda com o branco fecha um pouco antes do véu, sem borda dura no fim
+     - entrada do Robustez (.banner--robustez::before, --smoke-in): a mesma curva do véu .smoke--top dos banners em
+       mcdia-feliz.js (forte até ~1/3 da tela e sumindo até perto da metade)
+     ========================================================= */
+  (() => {
+    const out = document.querySelector('.sb-origem');
+    const seam = document.querySelector('.sb-presenca');
+    const inn = document.querySelector('.banner--robustez');
+    const smooth = (v) => v * v * (3 - 2 * v);
+    const st = { ob: 0, it: 0, lo: '', li: '' };
+    if (!out && !inn) return;
+    modules.push({
+      measure() { st.lo = ''; st.li = ''; },
+      read() {
+        if (out) st.ob = out.getBoundingClientRect().bottom;
+        if (inn) st.it = inn.getBoundingClientRect().top;
+      },
+      write() {
+        const H = vh();
+        if (out) {
+          const o = smooth(clamp((H - st.ob) / (240 * u()))).toFixed(3);
+          if (o !== st.lo) { st.lo = o; out.style.setProperty('--smoke-out', o); if (seam) seam.style.setProperty('--smoke-out', o); }
+        }
+        if (inn) {
+          const t = H - st.it; // quanto do banner já entrou na tela
+          const o = (1 - smooth(clamp((t - 0.18 * H) / (0.37 * H)))).toFixed(3);
+          if (o !== st.li) { st.li = o; inn.style.setProperty('--smoke-in', o); }
+        }
+      },
+    });
+  })();
+
+  /* =========================================================
      1988 — CONTAGEM EM ROLOS (caça-níquel), ligada ao scroll
      O "1" fica parado. Cada um dos outros dígitos é um rolo vertical com a sequência do número de partida
-     (data-from) até o dígito final, somando voltas inteiras (data-turns) no último: 7→8→9, 2→…→8 e 0→…→9→0→…→8.
+     (data-from) até o dígito final (data-turns soma voltas inteiras, não usado). 30/12 (pedido do Wesley: muito
+     movimento): curso curto, 8→9, 6→7→8 e 5→6→7→8 (antes 7→9, 2→8 e 0→…→8 com uma volta inteira).
      O rolo anda em posição contínua (não troca o dígito de uma vez): entre dois números os dois aparecem
      passando, com as bordas do rolo dissolvidas (máscara no CSS). A janela de cada rolo recorta só a altura do
      desenho dos dígitos na linha do 1988 (medida na fonte, folga de 6% e fade de 12% nas bordas): nenhum número
@@ -48,9 +215,10 @@
   (() => {
     const el = document.querySelector('[data-year]');
     if (!el) return;
-    const START = 0.95; // topo do bloco (fração da tela) no começo
-    const END = 0.42; // meio do bloco (fração da tela) no fim
-    const ENDS = [0, 0.72, 0.86, 1]; // fim de cada rolo no percurso (o 1º não roda)
+    const START = 0.9; // topo do bloco (fração da tela) no começo
+    const END = 0.45; // meio do bloco (fração da tela) no fim
+    const ENDS = [0, 0.8, 0.9, 1]; // fim de cada rolo no percurso (o 1º não roda)
+    const since = document.querySelector('[data-year-since]');
     const TAU = 0.22;
     const rolls = [...el.querySelectorAll('.sb-year__col')].map((col, i) => {
       const finalDigit = parseInt(col.textContent.trim(), 10);
@@ -107,6 +275,12 @@
             const wh = Math.min(st.cell - wt, bottom - top + 2 * pad);
             el.style.setProperty('--win-top', `${wt.toFixed(2)}px`);
             el.style.setProperty('--win-h', `${wh.toFixed(2)}px`);
+            // "Desde" (linha de 32): a base da linha fica 16 acima do topo do desenho do "1" (Figma)
+            if (since) {
+              const m1 = c2.measureText('1');
+              const top1 = base - (m1.actualBoundingBoxAscent || m.actualBoundingBoxAscent);
+              since.style.setProperty('--since-top', `${(top1 - 16 * u() - since.offsetHeight).toFixed(2)}px`);
+            }
           }
         } catch (e) { /* fica a estimativa do CSS */ }
       },
@@ -188,10 +362,39 @@
      que custava ~6× mais), o que fica atrás do horizonte é rebatido na borda da esfera e as linhas (grade e
      divisas) são cortadas no horizonte. Só redesenha quando a rotação ou o tamanho mudam; nada roda com o globo
      fora da tela; canvas na densidade da tela (até 2×).
-     PINS: lista de locais (lat/long) desenhados sobre o globo; vazia até o designer marcar os pontos.
+     PINS (30/12): um por país com presença, na capital (lat/long em graus). Cada pin é um elemento por cima do canvas
+     (componente Pin/Location: ponto com o pulso da tag "Em análise" e pop-up com o nome no hover, sobre.css),
+     reposicionado a cada giro; com o país indo para trás da esfera ele some em dissolve (pela profundidade do ponto).
      ========================================================= */
-  // Exemplo: { lat: -25.0945, lon: -50.1633, nome: 'Ponta Grossa (PR)' }
-  const PINS = [];
+  const PINS = [
+    { nome: 'Brasil', lat: -15.79, lon: -47.88 }, // Brasília
+    { nome: 'Argentina', lat: -34.6, lon: -58.38 }, // Buenos Aires
+    { nome: 'Chile', lat: -33.45, lon: -70.67 }, // Santiago
+    { nome: 'Uruguai', lat: -34.9, lon: -56.16 }, // Montevidéu
+    { nome: 'Paraguai', lat: -25.26, lon: -57.58 }, // Assunção
+    { nome: 'Bolívia', lat: -16.5, lon: -68.15 }, // La Paz (sede do governo)
+    { nome: 'Peru', lat: -12.05, lon: -77.04 }, // Lima
+    { nome: 'Colômbia', lat: 4.71, lon: -74.07 }, // Bogotá
+    { nome: 'Equador', lat: -0.18, lon: -78.47 }, // Quito
+    { nome: 'Venezuela', lat: 10.48, lon: -66.9 }, // Caracas
+    { nome: 'México', lat: 19.43, lon: -99.13 }, // Cidade do México
+    { nome: 'Estados Unidos', lat: 38.9, lon: -77.04 }, // Washington
+    { nome: 'Canadá', lat: 45.42, lon: -75.7 }, // Ottawa
+    { nome: 'Guatemala', lat: 14.63, lon: -90.51 }, // Cidade da Guatemala
+    { nome: 'Costa Rica', lat: 9.93, lon: -84.08 }, // San José
+    { nome: 'Panamá', lat: 8.98, lon: -79.52 }, // Cidade do Panamá
+    { nome: 'República Dominicana', lat: 18.49, lon: -69.93 }, // Santo Domingo
+    { nome: 'Portugal', lat: 38.72, lon: -9.14 }, // Lisboa
+    { nome: 'Espanha', lat: 40.42, lon: -3.7 }, // Madri
+    { nome: 'Itália', lat: 41.9, lon: 12.5 }, // Roma
+    { nome: 'Alemanha', lat: 52.52, lon: 13.4 }, // Berlim
+    { nome: 'Reino Unido', lat: 51.51, lon: -0.13 }, // Londres
+    { nome: 'França', lat: 48.86, lon: 2.35 }, // Paris
+    { nome: 'Nigéria', lat: 9.08, lon: 7.4 }, // Abuja
+    { nome: 'Angola', lat: -8.84, lon: 13.23 }, // Luanda
+    { nome: 'África do Sul', lat: -25.75, lon: 28.19 }, // Pretória
+    { nome: 'Moçambique', lat: -25.97, lon: 32.57 }, // Maputo
+  ];
   // Países com presença (ISO 3166 numérico; lista ilustrativa, a definir)
   const PRESENCE = ['076', '032', '152', '858', '600', '068', '604', '170', '218', '862', '484', '840', '124', '320', '188', '591', '214', '620', '724', '380', '276', '826', '250', '710', '024', '508', '566', '682', '784', '156', '356', '036'];
 
@@ -199,6 +402,8 @@
     const wrap = document.querySelector('[data-globe]');
     if (!wrap) return;
     const canvas = wrap.querySelector('[data-globe-canvas]');
+    const sphere = wrap.querySelector('[data-globe-sphere]') || canvas;
+    const pinsBox = wrap.querySelector('[data-globe-pins]');
     const d3 = window.d3;
     const topo = window.topojson;
     // entrada (o globo sobe e aparece quando chega à tela)
@@ -242,6 +447,17 @@
     const linesOf = (geom) => (geom.type === 'LineString' ? [geom.coordinates] : geom.coordinates).map(toVec);
     // grade de 10° (d3.geoGraticule10 já vem com pontos a cada 2,5°); sem d3, fica só sem a grade
     const gratLines = d3 && d3.geoGraticule10 ? linesOf(d3.geoGraticule10()) : [];
+
+    // pins: ponto (pulso em dois anéis) + pop-up com o nome; atraso próprio no pulso para não baterem juntos
+    const pins = pinsBox ? PINS.map((pin, i) => {
+      const el = document.createElement('span');
+      el.className = 'sb-pin is-hidden';
+      el.style.setProperty('--pin-delay', `${(-((i * 0.618034) % 1) * 1.8).toFixed(2)}s`);
+      el.innerHTML = '<span class="sb-pin__pulse"></span><span class="sb-pin__pulse"></span><span class="sb-pin__dot"></span><span class="sb-pin__tip"></span>';
+      el.querySelector('.sb-pin__tip').textContent = pin.nome;
+      pinsBox.appendChild(el);
+      return { el, v: toVec([[pin.lon, pin.lat]]), key: '' };
+    }) : [];
 
     // ---- projeção ortográfica a cada quadro ----
     const P = { cl: 1, sl: 0, cd: 1, sd: 0, r: 1, c: 0 };
@@ -349,7 +565,7 @@
 
     const draw = () => {
       const { size, dpr, geo } = st;
-      const k = size / 820; // traços na escala do Figma
+      const k = size / 820; // traços na escala do Figma (esfera de 820 do quadro original; hoje 730,5)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size, size);
       // esfera, vinheta e brilho são camadas do CSS (.sb-globe__shadow e .sb-globe__light); aqui só o que gira.
@@ -360,14 +576,17 @@
         ctx.beginPath(); geo.present.forEach(traceRing); ctx.fillStyle = 'rgba(185,0,4,0.75)'; ctx.fill('evenodd');
         ctx.beginPath(); geo.borders.forEach(traceLine); ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = Math.max(0.4, 0.6 * k); ctx.lineJoin = 'round'; ctx.stroke();
       }
-      // pins (só os do lado visível)
-      PINS.forEach((pin) => {
-        proj(toVec([[pin.lon, pin.lat]]), 0, A);
-        if (A[2] < 0.05) return;
-        const x = px(A[0]);
-        const y = py(A[1]);
-        ctx.beginPath(); ctx.arc(x, y, 7 * k, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
-        ctx.beginPath(); ctx.arc(x, y, 4.5 * k, 0, Math.PI * 2); ctx.fillStyle = '#b90004'; ctx.fill();
+      // pins: acompanham o giro; perto do horizonte somem em dissolve (profundidade de 0,22 a 0,04) e, atrás, saem
+      pins.forEach((pin) => {
+        proj(pin.v, 0, A);
+        const o = clamp((A[2] - 0.04) / 0.18);
+        const key = o <= 0 ? 'off' : `${px(A[0]).toFixed(1)}|${py(A[1]).toFixed(1)}|${o.toFixed(2)}`;
+        if (key === pin.key) return;
+        pin.key = key;
+        if (o <= 0) { pin.el.classList.add('is-hidden'); return; }
+        pin.el.classList.remove('is-hidden');
+        pin.el.style.transform = `translate3d(${px(A[0]).toFixed(1)}px, ${py(A[1]).toFixed(1)}px, 0)`;
+        pin.el.style.opacity = o >= 1 ? '' : o.toFixed(2);
       });
     };
 
@@ -383,16 +602,17 @@
       st.dragging = true;
       st.vel = 0;
       wrap.classList.add('is-dragging');
-      try { canvas.setPointerCapture(pid); } catch (err) { /* sem captura */ }
+      try { sphere.setPointerCapture(pid); } catch (err) { /* sem captura */ }
     };
-    canvas.addEventListener('pointerdown', (e) => {
+    // o arraste vale na esfera inteira (canvas e pins)
+    sphere.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       pid = e.pointerId;
       x0 = e.clientX; y0 = e.clientY; lastX = e.clientX; lastT = performance.now();
       mode = e.pointerType === 'mouse' ? 1 : 0;
       if (mode === 1) startDrag();
     });
-    canvas.addEventListener('pointermove', (e) => {
+    sphere.addEventListener('pointermove', (e) => {
       if (e.pointerId !== pid) return;
       if (!mode) {
         const ddx = e.clientX - x0;
@@ -418,9 +638,9 @@
       mode = 0;
       wrap.classList.remove('is-dragging');
     };
-    canvas.addEventListener('pointerup', end);
-    canvas.addEventListener('pointercancel', end);
-    canvas.addEventListener('dragstart', (e) => e.preventDefault());
+    sphere.addEventListener('pointerup', end);
+    sphere.addEventListener('pointercancel', end);
+    sphere.addEventListener('dragstart', (e) => e.preventDefault());
     canvas.tabIndex = 0;
     canvas.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -452,6 +672,39 @@
         st.dirty = false;
         setRotation(lambda, BASE[1]);
         draw();
+      },
+    });
+  })();
+
+  /* =========================================================
+     NÚMEROS DA PRESENÇA — entrada em escada (30/12)
+     Antes (escada de mcdia-feliz.js) os degraus se aproximavam com o scroll e os números ficavam juntos demais.
+     Agora cada degrau chega mais afastado e assenta exatamente na posição do Figma (40 / 220 / 400): o deslocamento
+     extra é k × 70 px do Figma (k = 0, 1, 2) e vai a zero (cubic out) do grupo entrando pela base da tela até o topo
+     dele passar por 55% da altura; daí em diante fica parado. O espaço entre os degraus só cresce, nunca diminui, e a
+     entrada de cada número (data-reveal) mantém o atraso em cascata. Movimento reduzido: já na posição.
+     ========================================================= */
+  (() => {
+    const groups = [...document.querySelectorAll('[data-sb-stairs]')].map((g) => ({
+      g, items: [...g.querySelectorAll('[data-sb-stair]')], top: 0, last: '',
+    }));
+    if (!groups.length) return;
+    const EXTRA = 70;
+    const END = 0.55;
+    modules.push({
+      measure() { groups.forEach((gr) => { gr.last = ''; }); },
+      read() { groups.forEach((gr) => { gr.top = gr.g.getBoundingClientRect().top; }); },
+      write() {
+        const H = vh();
+        groups.forEach((gr) => {
+          const t = X.reduceMotion ? 1 : X.ease.cubicOut(clamp((H - gr.top) / ((1 - END) * H)));
+          const key = t.toFixed(4);
+          if (key === gr.last) return;
+          gr.last = key;
+          gr.items.forEach((el, k) => {
+            el.style.transform = t >= 1 ? '' : `translate3d(0, ${(k * EXTRA * u() * (1 - t)).toFixed(2)}px, 0)`;
+          });
+        });
       },
     });
   })();
@@ -739,7 +992,7 @@
 
   /* =========================================================
      NOSSOS MODELOS — carrossel infinito
-     O pneu do centro fica grande e os vizinhos (a cada 820) ficam a 40%, como no Figma. A posição é contínua:
+     Os pneus têm 496 (destaque e laterais iguais); os vizinhos, a cada 768 (272 entre as bordas), ficam a 40%, como no Figma. A posição é contínua:
      arrastar (mouse ou toque, só quando o gesto é lateral) move os pneus junto com o cursor; ao soltar, a
      inércia projeta a posição e ela encaixa no pneu mais próximo (desaceleração exponencial, 0,2 s).
      Setas e teclado (setas, com o foco no carrossel) passam um por vez; clicar num vizinho leva a ele.
@@ -757,7 +1010,7 @@
     const linkEl = box.querySelector('[data-carousel-link]');
     const n = slides.length;
     if (!n) return;
-    const SPACING = 820; // px do Figma entre os centros dos pneus
+    const SPACING = 768; // px do Figma entre os centros dos pneus (496 + 272; 30/12, antes 820)
     const TAU = 0.2;
     const st = { pos: 0, target: 0, vel: 0, dragging: false, visible: false, active: 0, lastKey: '' };
     const wrapD = (d) => ((((d + n / 2) % n) + n) % n) - n / 2; // distância em (−n/2, n/2]

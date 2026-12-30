@@ -36,12 +36,23 @@
   left: 0;
   top: calc(-130 * var(--u));
   width: 100%;
-  height: calc(1067 * var(--u));
-  max-width: none;
-  object-fit: cover;
+  height: calc(1067 * var(--u)); /* 1640 × 1067: a mesma proporção da foto (2860 × 1860) */
+  overflow: hidden;
   /* a base da foto some no preto (no Figma ela fica coberta pelo degradê; com o parallax ela desce) */
   -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
           mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+}
+/* parallax horizontal (30/12): duas camadas no mesmo enquadramento. O conjunto fica 2% maior (sobra de ~16 px de
+   cada lado), para o fundo andar sem mostrar borda vazia; o prédio é um recorte com transparência, posicionado em %
+   da foto inteira (2860 × 1860: recorte de 1138 × 1214 em 833, 646). O deslocamento vem de sobre.js. */
+.hero__layers { position: absolute; inset: 0; transform: scale(1.02); }
+.hero__layer { position: absolute; display: block; max-width: none; will-change: transform; }
+.hero__layer--fundo { inset: 0; width: 100%; height: 100%; }
+.hero__layer--predio {
+  left: calc(833 / 2860 * 100%);
+  top: calc(646 / 1860 * 100%);
+  width: calc(1138 / 2860 * 100%);
+  height: calc(1214 / 1860 * 100%);
 }
 /* degrade/foto (Figma): preto 55% no topo → 0 em 10% → 0 até 29,63% → 100% em 41,13% → 70% em 47,63% → 55% no fim,
    sobre os 2876 do frame. No header (0 a 1020) vale o trecho de cima; o resto continua em .sb-origem__shade. */
@@ -68,9 +79,10 @@ html.js .is-ready .hero--sobre .hero__photo { opacity: 1; transform: none; }
   color: var(--white);
   overflow: hidden; /* as luzes não passam para o header (sem emenda clara na troca de seção) */
 }
-/* saída para o branco (30/12): além do véu que cresce com o scroll (.smoke--bottom, mcdia-feliz.js), a base da seção
-   termina sempre em branco puro, num degradê fixo do tamanho do respiro + 120: enquanto o véu ainda está parcial,
-   não fica emenda entre o cinza e o branco da Presença */
+/* saída para o branco: além do véu que cresce com o scroll (.smoke--bottom, mcdia-feliz.js), a base da seção ganha um
+   degradê do tamanho do respiro + 120 que termina em branco puro. 30/12 (pedido do Wesley): nada de esfumaçado fixo;
+   este degradê também acompanha o scroll (opacidade --smoke-out, sobre.js): nasce com a base da seção entrando pela
+   tela e chega a 100% um pouco antes do véu, fechando a emenda com o branco da Presença */
 .sb-origem::after {
   content: "";
   position: absolute;
@@ -80,6 +92,7 @@ html.js .is-ready .hero--sobre .hero__photo { opacity: 1; transform: none; }
   bottom: -1px;
   height: calc(var(--smoke-room) + 121 * var(--u));
   background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 55%, #fff 100%);
+  opacity: var(--smoke-out, 0);
   pointer-events: none;
 }
 /* luzes (elipses com desfoque 260 no Figma): degradês radiais no lugar do blur, mais leves na rolagem */
@@ -115,9 +128,13 @@ html.js .is-ready .hero--sobre .hero__photo { opacity: 1; transform: none; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(140 * var(--u));
 }
-/* chamada em dois tons (Display/04/Light 34/44): branco e branco 40% */
+/* espaçamentos do Figma (30/12): chamada → 220 → 1988 → 220 → foto → 140 → textos */
+.sb-ano { margin-top: calc(220 * var(--u)); }
+.sb-grow { margin-top: calc(220 * var(--u)); }
+.sb-origem__text { margin-top: calc(140 * var(--u)); }
+/* chamada (Display/04/Light 34/44). No Figma: branco e branco 40%. Com sobre.js ([data-sb-fill]) começa toda em
+   cinza (o branco 40% sobre o preto) e a máscara branca preenche palavra por palavra com o scroll, até "tradição". */
 .sb-origem__copy {
   width: calc(1200 * var(--u));
   font-family: var(--font-display);
@@ -128,15 +145,30 @@ html.js .is-ready .hero--sobre .hero__photo { opacity: 1; transform: none; }
   text-transform: uppercase;
   color: var(--white);
 }
-.sb-origem__line { display: block; }
-.sb-origem__line--muted { color: rgba(255, 255, 255, 0.4); }
+.sb-fill__word { white-space: nowrap; }
+html.js .sb-origem__copy.is-filling { color: rgb(102, 102, 102); }
 
 /* ---------- 1988 (Termina Extra Light 442/507, degradê azul → vermelho a 16%) ----------
    Sem script: o número inteiro com o degradê. Com sobre.js: cada coluna vira um rolo de dígitos
    (.sb-year__strip) que corre na vertical; o degradê fica em cada dígito, na posição da coluna. */
+/* frame "ano" (1352, centralizado no grid): o 1988 alinhado à esquerda, com o "Desde" por cima */
+.sb-ano { position: relative; width: calc(1352 * var(--u)); }
+.sb-ano__since {
+  position: absolute;
+  z-index: 1;
+  left: calc(16 * var(--u));
+  top: var(--since-top, calc(47 * var(--u))); /* sobre.js mede a fonte: 16 acima do topo do "1" */
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(22 * var(--tu)); /* Headline/02/Light 22/32 */
+  line-height: calc(32 * var(--tu));
+  text-transform: uppercase;
+  color: var(--gray-300);
+  white-space: nowrap;
+}
 .sb-year {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   height: calc(507 * var(--u));
   font-family: var(--font-display);
   font-weight: 200;
@@ -249,16 +281,18 @@ html.js .sb-origem__support[data-reveal] { transition-delay: 0.1s; }
    PRESENTE EM MAIS DE 30 PAÍSES (section/presenca)
    title 160 do topo → globo (esfera 820 a 185 do título) → números a 215 da esfera → 160 embaixo
    ========================================================= */
-/* emenda: cobre a linha de pixel entre a seção escura e a Presença (posições fracionárias) */
+/* emenda: cobre só a linha de pixel entre a seção escura e a Presença (posições fracionárias); acompanha o mesmo
+   progresso do esfumaçado de saída (--smoke-out), para não aparecer um fio branco sobre o escuro antes dele */
 .sb-presenca::before {
   content: "";
   position: absolute;
   z-index: 6;
   left: 0;
   right: 0;
-  top: -4px;
-  height: 8px;
+  top: -2px;
+  height: 3px;
   background: var(--white);
+  opacity: var(--smoke-out, 0);
   pointer-events: none;
 }
 .sb-presenca {
@@ -266,9 +300,29 @@ html.js .sb-origem__support[data-reveal] { transition-delay: 0.1s; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: calc(160 * var(--u)) 0;
+  padding: calc(160 * var(--u)) calc(138 * var(--u)); /* Figma: 160 em cima e embaixo, 138 nas laterais */
   background: var(--white);
 }
+/* marca-d'água (marca-dagua/xbri): 1848 × 270, em (−125, 591) da seção, atrás do globo; a faixa corta o que passa da tela */
+.sb-presenca__mark {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  top: calc(591 * var(--u));
+  height: calc(271 * var(--u));
+  overflow: hidden;
+  pointer-events: none;
+}
+.sb-presenca__mark-img {
+  position: absolute;
+  left: calc(-125 * var(--u));
+  top: 0;
+  width: calc(1848 * var(--u));
+  height: calc(271 * var(--u));
+  max-width: none;
+}
+.sb-presenca__title, .sb-globe, .sb-stats--presenca { position: relative; z-index: 1; }
 .sb-presenca__title,
 .sb-fabrica__title {
   font-family: var(--font-display);
@@ -282,23 +336,30 @@ html.js .sb-origem__support[data-reveal] { transition-delay: 0.1s; }
   font-size: calc(42 * var(--tl)); /* Display/03/Light 42/52 */
   line-height: calc(52 * var(--tl));
 }
-.sb-presenca__line, .sb-fabrica__line { display: block; }
+.sb-presenca__line, .sb-fabrica__line { display: block; } /* Presença (30/12): título todo em #333, como no Figma */
 .sb-presenca__line--muted, .sb-fabrica__line--muted { color: var(--gray-300); }
 
-/* globo: esfera de 820 (Figma imagem/globo: esfera + mapa + luz e profundidade); sombra externa preto 10%, y 12, blur 48 */
+/* globo (frame "globo"): 60 acima + imagem/globo de 980 × 833; a esfera tem 730,5 e fica centralizada, 17,8 abaixo do
+   topo (a sobra de baixo é o espaço da sombra). Sombra externa preto 10%, y 12, blur 48 (na escala da esfera). */
 .sb-globe {
-  position: relative;
-  width: calc(820 * var(--u));
-  height: calc(820 * var(--u));
-  margin-top: calc(185 * var(--u));
+  width: calc(980 * var(--u));
+  height: calc(833 * var(--u));
+  margin-top: calc(60 * var(--u));
+}
+.sb-globe__sphere {
+  position: absolute;
+  left: calc(124.727 * var(--u));
+  top: calc(17.818 * var(--u));
+  width: calc(730.545 * var(--u));
+  height: calc(730.545 * var(--u));
 }
 /* esfera (fundo) e luz e profundidade (por cima) ficam no CSS: o canvas só redesenha a grade e os países */
 .sb-globe__shadow {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle calc(410 * var(--u)) at 30% 32%, #f8f8f8 0%, #f2f2f2 70%, #eaeaea 100%);
-  box-shadow: 0 calc(12 * var(--u)) calc(48 * var(--u)) rgba(0, 0, 0, 0.1);
+  background: radial-gradient(circle calc(365.27 * var(--u)) at 30% 32%, #f8f8f8 0%, #f2f2f2 70%, #eaeaea 100%);
+  box-shadow: 0 calc(10.7 * var(--u)) calc(42.8 * var(--u)) rgba(0, 0, 0, 0.1);
 }
 .sb-globe__light {
   position: absolute;
@@ -306,8 +367,8 @@ html.js .sb-origem__support[data-reveal] { transition-delay: 0.1s; }
   border-radius: 50%;
   pointer-events: none;
   background:
-    radial-gradient(circle calc(410 * var(--u)) at 31% 29%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 70%),
-    radial-gradient(circle calc(410 * var(--u)) at 50% 50%, rgba(0, 0, 0, 0) 75%, rgba(0, 0, 0, 0.06) 100%);
+    radial-gradient(circle calc(365.27 * var(--u)) at 31% 29%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle calc(365.27 * var(--u)) at 50% 50%, rgba(0, 0, 0, 0) 75%, rgba(0, 0, 0, 0.06) 100%);
 }
 .sb-globe__canvas {
   position: absolute;
@@ -319,22 +380,94 @@ html.js .sb-origem__support[data-reveal] { transition-delay: 0.1s; }
   touch-action: pan-y; /* no toque, a rolagem vertical continua nativa; o arraste lateral gira o globo */
   -webkit-tap-highlight-color: transparent;
 }
-.sb-globe.is-dragging .sb-globe__canvas { cursor: grabbing; }
+.sb-globe.is-dragging .sb-globe__canvas, .sb-globe.is-dragging .sb-pin { cursor: grabbing; }
 .sb-globe:focus-within { outline: none; }
 html.js .sb-globe { opacity: 0; transform: translate3d(0, calc(40 * var(--u)), 0) scale(0.97); transition: opacity 1.2s var(--ease-out-quart), transform 1.6s var(--ease-out-expo); }
 html.js .sb-globe.is-in { opacity: 1; transform: none; }
 
-/* números em escada (mesma regra da UNICEF; deslocamento contínuo em mcdia-feliz.js, [data-stairs]) */
+/* ---------- pins (componente Pin/Location, 30/12) ----------
+   Ponto = o mesmo indicador da tag "Em análise" do Portal (dot-indicador), na cor azul do mapa rgb(51,70,101):
+   quadro de 16 com o ponto de 8 (sólido, no centro) e dois anéis de 16 (dot-pulse-1 a 20% e dot-pulse-2) que pulsam
+   alternados a partir do ponto: cada um cresce de 0,5 a 1,6 e vai de 20% a 0 em 1,8 s (ease-out), o segundo meio
+   ciclo depois, sem parar. Cada pin tem um atraso próprio (--pin-delay, sobre.js) para não pulsarem juntos.
+   Hover: pop-up acima, um bloco só (retângulo e seta 12 × 6 no mesmo elemento, recortado por clip-path: sem emenda),
+   rgba(51,70,101,.9) com desfoque de fundo 15, padding 6 × 10, nome em Descriptive/01 (Termina, caixa alta, 12/22,
+   15%) branco, centralizado no pin e 2 acima do quadro de 16; aparece em 0,2 s.
+   sobre.js posiciona cada pin na capital do país, acompanhando o giro, e apaga os que passam para trás da esfera.
+   Sem backdrop-filter, o pop-up fica na cor sólida. */
+.sb-globe__pins { position: absolute; inset: 0; pointer-events: none; }
+.sb-pin {
+  --pin: 51, 70, 101;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  margin: calc(-8 * var(--u)) 0 0 calc(-8 * var(--u));
+  pointer-events: auto;
+  cursor: default;
+  touch-action: pan-y;
+  will-change: transform, opacity;
+}
+.sb-pin.is-hidden { visibility: hidden; pointer-events: none; }
+.sb-pin:hover { z-index: 2; }
+.sb-pin__pulse,
+.sb-pin__dot { position: absolute; border-radius: 50%; background: rgb(var(--pin)); pointer-events: none; }
+.sb-pin__pulse {
+  inset: 0;
+  opacity: 0;
+  animation: sb-pin-pulse 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite both;
+  animation-delay: var(--pin-delay, 0s);
+}
+.sb-pin__pulse + .sb-pin__pulse { animation-delay: calc(var(--pin-delay, 0s) + 0.9s); }
+.sb-pin__dot { left: 25%; top: 25%; width: 50%; height: 50%; }
+@keyframes sb-pin-pulse {
+  from { opacity: 0.2; transform: scale(0.5); }
+  to { opacity: 0; transform: scale(1.6); }
+}
+.sb-pin__tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2 * var(--u));
+  /* 6 + os 6 da seta embaixo; à direita desconta o espaçamento de 15% que sobra depois da última letra (texto centrado) */
+  padding: calc(6 * var(--u)) calc(10 * var(--u) - 0.15em) calc(12 * var(--u)) calc(10 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(12 * var(--tu)); /* Descriptive/01/Regular 12/22, 15% */
+  line-height: calc(22 * var(--tu));
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--white);
+  white-space: nowrap;
+  background: rgba(var(--pin), 0.9);
+  -webkit-backdrop-filter: blur(15px);
+          backdrop-filter: blur(15px);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6 * var(--u)), calc(50% + 6 * var(--u)) calc(100% - 6 * var(--u)), 50% 100%, calc(50% - 6 * var(--u)) calc(100% - 6 * var(--u)), 0 calc(100% - 6 * var(--u)));
+  opacity: 0;
+  transform: translate3d(-50%, calc(4 * var(--u)), 0);
+  transition: opacity 0.2s cubic-bezier(0.33, 0, 0.2, 1), transform 0.2s cubic-bezier(0.33, 0, 0.2, 1);
+  pointer-events: none;
+}
+.sb-pin:hover .sb-pin__tip { opacity: 1; transform: translate3d(-50%, 0, 0); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sb-pin__tip { background: rgb(var(--pin)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-pin__pulse { animation: none; opacity: 0; }
+  .sb-pin__pulse:first-child { opacity: 0.2; }
+}
+
+/* números em escada. Presença (numbers 12093:849, 30/12): 3 colunas de 421 distribuídas (space-between) em 1364,
+   com 40 / 220 / 400 acima de cada número (os 40 são do .number__box); a entrada é de sobre.js ([data-sb-stairs]).
+   Fábrica: mesma regra da UNICEF (deslocamento contínuo em mcdia-feliz.js, [data-stairs]). */
 .sb-stats { display: flex; align-items: flex-start; width: calc(1364 * var(--u)); }
 .sb-stats .number { flex-shrink: 0; }
-.sb-stats--4 { margin-top: calc(215 * var(--u)); }
-.sb-stats--4 .number { width: calc(329 * var(--u)); }
-.sb-stats--4 .number:last-child { width: calc(377 * var(--u)); }
-.sb-stats--4 .number__box { width: calc(377 * var(--u)); }
-.sb-stats--4 .number:nth-child(1) { padding-top: 0; }
-.sb-stats--4 .number:nth-child(2) { padding-top: calc(180 * var(--u)); }
-.sb-stats--4 .number:nth-child(3) { padding-top: calc(360 * var(--u)); }
-.sb-stats--4 .number:nth-child(4) { padding-top: calc(540 * var(--u)); }
+.sb-stats--presenca { justify-content: space-between; }
+.sb-stats--presenca .number,
+.sb-stats--presenca .number:first-child { width: calc(421 * var(--u)); }
+.sb-stats--presenca .number:nth-child(1) { padding-top: 0; }
+.sb-stats--presenca .number:nth-child(2) { padding-top: calc(180 * var(--u)); }
+.sb-stats--presenca .number:nth-child(3) { padding-top: calc(360 * var(--u)); }
 .sb-stats--3 { gap: calc(50 * var(--u)); margin-top: calc(120 * var(--u)); }
 .sb-stats--3 .number { width: calc(421.333 * var(--u)); }
 .sb-stats--3 .number:nth-child(1) { width: calc(421 * var(--u)); padding-top: 0; }
@@ -343,7 +476,6 @@ html.js .sb-globe.is-in { opacity: 1; transform: none; }
 .sb-stats .number__value { white-space: nowrap; }
 html.js .sb-stats .number:nth-child(2) [data-reveal] { transition-delay: 0.06s; }
 html.js .sb-stats .number:nth-child(3) [data-reveal] { transition-delay: 0.12s; }
-html.js .sb-stats .number:nth-child(4) [data-reveal] { transition-delay: 0.18s; }
 
 /* =========================================================
    ROBUSTEZ (section/desempenho-robustez): composição do banner Esperança do McDia Feliz
@@ -361,9 +493,9 @@ html.js .sb-stats .number:nth-child(4) [data-reveal] { transition-delay: 0.18s; 
     linear-gradient(180deg, rgba(0, 0, 0, 0) 47.648%, rgba(0, 0, 0, 0.7) 95.948%),
     linear-gradient(222.297deg, rgba(0, 0, 0, 0) 31.557%, rgba(0, 0, 0, 0.9) 95.054%);
 }
-/* entrada do branco (30/12): o topo da foto vem sempre de branco puro, num degradê fixo do tamanho do respiro de
-   cima (200), junto com o véu que se desfaz com o scroll (.smoke--top). Assim, com o véu parcial, a borda de
-   cima não aparece dura contra o branco da Presença. */
+/* entrada do branco: o topo da foto vem de branco puro, num degradê do tamanho do respiro de cima (200), junto com o
+   véu .smoke--top. 30/12 (pedido do Wesley): nada fixo; a opacidade (--smoke-in, sobre.js) segue a mesma curva do
+   véu dos banners em mcdia-feliz.js (forte até ~1/3 da tela, some perto da metade) */
 .banner--robustez::before {
   content: "";
   position: absolute;
@@ -373,6 +505,7 @@ html.js .sb-stats .number:nth-child(4) [data-reveal] { transition-delay: 0.18s; 
   top: -1px;
   height: calc(var(--smoke-room) + 1px);
   background: linear-gradient(to top, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 45%, #fff 100%);
+  opacity: var(--smoke-in, 1);
   pointer-events: none;
 }
 .banner--robustez .banner__giant {
@@ -616,7 +749,7 @@ html.js .sb-sport__desc[data-reveal] { transition-delay: 0.15s; }
 
 /* =========================================================
    NOSSOS MODELOS (section/modelos, surface/inverse #181818)
-   letreiro (120 do topo) → vitrine (100 → carrossel de 600 → 40 → nome, texto e botão)
+   letreiro (120 do topo) → vitrine (100 → carrossel de 496 → 40 → nome, texto e botão)
    → Responsabilidade social (220 até a chamada, 40 até os banners de 820 × 794)
    ========================================================= */
 .sb-models {
@@ -632,7 +765,7 @@ html.js .sb-sport__desc[data-reveal] { transition-delay: 0.15s; }
 .sb-showcase { padding-top: calc(100 * var(--u)); }
 .sb-carousel {
   position: relative;
-  height: calc(600 * var(--u));
+  height: calc(496 * var(--u)); /* 30/12: pneus de 496 (antes 600); o texto sobe junto */
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
@@ -642,10 +775,10 @@ html.js .sb-sport__desc[data-reveal] { transition-delay: 0.15s; }
 .sb-carousel__track { position: absolute; inset: 0; }
 .sb-carousel__slide {
   position: absolute;
-  left: calc(520 * var(--u)); /* pneu em destaque centralizado; vizinhos a cada 820 (sobre.js) */
+  left: calc(572 * var(--u)); /* pneu em destaque centralizado; vizinhos a cada 768 = 496 + 272 (sobre.js) */
   top: 0;
-  width: calc(600 * var(--u));
-  height: calc(600 * var(--u));
+  width: calc(496 * var(--u));
+  height: calc(496 * var(--u));
   will-change: transform, opacity;
 }
 .sb-carousel__img {
@@ -660,7 +793,7 @@ html.js .sb-sport__desc[data-reveal] { transition-delay: 0.15s; }
 .sb-arrow {
   position: absolute;
   z-index: 3;
-  top: calc(280.5 * var(--u));
+  top: calc(228.5 * var(--u)); /* centro na altura do pneu (496 / 2 − 39 / 2) */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -758,17 +891,7 @@ html.js .sb-sport__desc[data-reveal] { transition-delay: 0.15s; }
 }
 .sb-rso__card:hover .sb-rso__img,
 .sb-rso__card:focus-visible .sb-rso__img { transform: scale(1.03); }
-.sb-rso__shade { position: absolute; inset: 0; pointer-events: none; }
-.sb-rso__card--unicef .sb-rso__shade {
-  background:
-    linear-gradient(216.927deg, rgba(0, 174, 239, 0.3) -5.67%, rgba(0, 174, 239, 0) 51.761%),
-    linear-gradient(213.34deg, rgba(0, 0, 0, 0) 20.232%, rgba(0, 0, 0, 0.7) 72.456%);
-}
-.sb-rso__card--mcdia .sb-rso__shade {
-  background:
-    linear-gradient(216.927deg, rgba(239, 0, 4, 0.1) -5.67%, rgba(239, 0, 4, 0) 51.761%),
-    linear-gradient(213.34deg, rgba(0, 0, 0, 0) 20.232%, rgba(0, 0, 0, 0.7) 72.456%);
-}
+/* 30/12: sem degradê por cima das fotos (só a foto sobre o preto: UNICEF a 70%, McDia Feliz a 45%, como no Figma) */
 .sb-rso__name {
   position: absolute;
   left: calc(80 * var(--u));
