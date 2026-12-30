@@ -42,12 +42,14 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
           mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
 }
-/* parallax horizontal (30/12): duas camadas no mesmo enquadramento. O conjunto fica 2% maior (sobra de ~16 px de
-   cada lado), para o fundo andar sem mostrar borda vazia; o prédio é um recorte com transparência, posicionado em %
-   da foto inteira (2860 × 1860: recorte de 1138 × 1214 em 833, 646). O deslocamento vem de sobre.js. */
+/* parallax do hero (30/12): duas camadas no mesmo enquadramento, deslocadas pelo scroll e pelo mouse (sobre.js).
+   O conjunto fica 2% maior e o fundo mais 3% (scale), uma sobra de ~41 px de cada lado em 1640 (~27 px em cima e
+   embaixo), acima do máximo que o fundo anda (18 px com o scroll + 14 px com o mouse; 2 px na vertical): nunca
+   aparece borda vazia. O prédio é um recorte com transparência (o fundo já tem o lugar dele preenchido), posicionado
+   em % da foto inteira (2860 × 1860: recorte de 1138 × 1214 em 833, 646). */
 .hero__layers { position: absolute; inset: 0; transform: scale(1.02); }
 .hero__layer { position: absolute; display: block; max-width: none; will-change: transform; }
-.hero__layer--fundo { inset: 0; width: 100%; height: 100%; }
+.hero__layer--fundo { inset: 0; width: 100%; height: 100%; scale: 1.03; }
 .hero__layer--predio {
   left: calc(833 / 2860 * 100%);
   top: calc(646 / 1860 * 100%);
@@ -157,13 +159,15 @@ html.js .sb-origem__copy.is-filling { color: rgb(102, 102, 102); }
   position: absolute;
   z-index: 1;
   left: calc(16 * var(--u));
-  top: var(--since-top, calc(47 * var(--u))); /* sobre.js mede a fonte: 16 acima do topo do "1" */
+  top: var(--since-top, calc(37 * var(--u))); /* sobre.js mede a fonte: a base da caixa fica 26 acima do topo do "1" */
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: calc(22 * var(--tu)); /* Headline/02/Light 22/32 */
+  /* formatação própria do Figma (12143:62029, 30/12, sem text style): Termina Light 22/32, 50%, caixa alta, #BCBCBC */
+  font-size: calc(22 * var(--tu));
   line-height: calc(32 * var(--tu));
+  letter-spacing: 0.5em;
   text-transform: uppercase;
-  color: var(--gray-300);
+  color: var(--gray-300); /* #BCBCBC */
   white-space: nowrap;
 }
 .sb-year {
@@ -385,14 +389,15 @@ html.js .sb-origem__support[data-reveal] { transition-delay: 0.1s; }
 html.js .sb-globe { opacity: 0; transform: translate3d(0, calc(40 * var(--u)), 0) scale(0.97); transition: opacity 1.2s var(--ease-out-quart), transform 1.6s var(--ease-out-expo); }
 html.js .sb-globe.is-in { opacity: 1; transform: none; }
 
-/* ---------- pins (componente Pin/Location, 30/12) ----------
-   Ponto = o mesmo indicador da tag "Em análise" do Portal (dot-indicador), na cor azul do mapa rgb(51,70,101):
-   quadro de 16 com o ponto de 8 (sólido, no centro) e dois anéis de 16 (dot-pulse-1 a 20% e dot-pulse-2) que pulsam
-   alternados a partir do ponto: cada um cresce de 0,5 a 1,6 e vai de 20% a 0 em 1,8 s (ease-out), o segundo meio
-   ciclo depois, sem parar. Cada pin tem um atraso próprio (--pin-delay, sobre.js) para não pulsarem juntos.
-   Hover: pop-up acima, um bloco só (retângulo e seta 12 × 6 no mesmo elemento, recortado por clip-path: sem emenda),
-   rgba(51,70,101,.9) com desfoque de fundo 15, padding 6 × 10, nome em Descriptive/01 (Termina, caixa alta, 12/22,
-   15%) branco, centralizado no pin e 2 acima do quadro de 16; aparece em 0,2 s.
+/* ---------- pins (componente Pin/Location 12155:62036, revisto no Figma em 30/12) ----------
+   Ponto = o mesmo indicador da tag "Em análise" do Portal (dot-indicador), na cor azul do mapa rgb(51,70,101) a 90%:
+   quadro de 16 com o ponto de 8 (sólido, no centro) e dois anéis de 16 (dot-pulse-1 a 20% e dot-pulse-2 a 0) que
+   pulsam alternados a partir do ponto: cada um cresce de 0,5 a 1,6 e vai de 20% a 0 em 1,8 s (ease-out), o segundo
+   meio ciclo depois, sem parar. Sem desfoque nos pontos. Cada pin tem um atraso próprio (--pin-delay, sobre.js).
+   Hover (popup 76 × 32 em y -35): retângulo com padding 3 × 10 (altura 28), rgba(51,70,101,.9) com desfoque de fundo
+   15; nome em Termina Regular 11/22, 5%, caixa alta, branco; seta 12 × 6 para baixo sobrepondo 2 o retângulo (gap -2),
+   ou seja, aparecem 8 × 4 abaixo dele. Retângulo e seta são um bloco só (o mesmo elemento recortado por clip-path,
+   sem emenda nem sobreposição de transparência), centralizado no pin e 3 acima do quadro de 16; aparece em 0,2 s.
    sobre.js posiciona cada pin na capital do país, acompanhando o giro, e apaga os que passam para trás da esfera.
    Sem backdrop-filter, o pop-up fica na cor sólida. */
 .sb-globe__pins { position: absolute; inset: 0; pointer-events: none; }
@@ -412,7 +417,7 @@ html.js .sb-globe.is-in { opacity: 1; transform: none; }
 .sb-pin.is-hidden { visibility: hidden; pointer-events: none; }
 .sb-pin:hover { z-index: 2; }
 .sb-pin__pulse,
-.sb-pin__dot { position: absolute; border-radius: 50%; background: rgb(var(--pin)); pointer-events: none; }
+.sb-pin__dot { position: absolute; border-radius: 50%; background: rgba(var(--pin), 0.9); pointer-events: none; }
 .sb-pin__pulse {
   inset: 0;
   opacity: 0;
@@ -428,21 +433,24 @@ html.js .sb-globe.is-in { opacity: 1; transform: none; }
 .sb-pin__tip {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 2 * var(--u));
-  /* 6 + os 6 da seta embaixo; à direita desconta o espaçamento de 15% que sobra depois da última letra (texto centrado) */
-  padding: calc(6 * var(--u)) calc(10 * var(--u) - 0.15em) calc(12 * var(--u)) calc(10 * var(--u));
+  bottom: calc(100% + 3 * var(--u));
+  /* 3 + os 4 da seta que ficam abaixo do retângulo; à direita desconta o espaçamento de 5% que sobra depois da
+     última letra (texto centrado) */
+  padding: calc(3 * var(--u)) calc(10 * var(--u) - 0.05em) calc(7 * var(--u)) calc(10 * var(--u));
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: calc(12 * var(--tu)); /* Descriptive/01/Regular 12/22, 15% */
+  font-size: calc(11 * var(--tu)); /* Termina Regular 11/22, 5% */
   line-height: calc(22 * var(--tu));
-  letter-spacing: 0.15em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--white);
   white-space: nowrap;
   background: rgba(var(--pin), 0.9);
   -webkit-backdrop-filter: blur(15px);
           backdrop-filter: blur(15px);
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6 * var(--u)), calc(50% + 6 * var(--u)) calc(100% - 6 * var(--u)), 50% 100%, calc(50% - 6 * var(--u)) calc(100% - 6 * var(--u)), 0 calc(100% - 6 * var(--u)));
+  /* retângulo de 28 + a ponta da seta: 8 de largura na base do retângulo, 4 até a ponta (a seta de 12 × 6 menos os 2
+     que ficam por dentro do retângulo) */
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4 * var(--u)), calc(50% + 4 * var(--u)) calc(100% - 4 * var(--u)), 50% 100%, calc(50% - 4 * var(--u)) calc(100% - 4 * var(--u)), 0 calc(100% - 4 * var(--u)));
   opacity: 0;
   transform: translate3d(-50%, calc(4 * var(--u)), 0);
   transition: opacity 0.2s cubic-bezier(0.33, 0, 0.2, 1), transform 0.2s cubic-bezier(0.33, 0, 0.2, 1);

@@ -3,7 +3,7 @@
    Os módulos comuns (títulos em linhas, parallax das imagens, letreiro, números em escada, palavra grande
    do banner, esfumaçado dos blocos de cor) vêm de mcdia-feliz.js; escala, Lenis, nav e menu, de main.js.
    Aqui:
-   - hero: parallax horizontal (prédio Sunset e fundo em ritmos diferentes)
+   - hero: parallax do prédio Sunset e do fundo em ritmos diferentes, com o scroll e com o mouse
    - chamada da origem: preenchimento branco palavra por palavra com o scroll (como o depoimento do McDia Feliz)
    - 1988: contagem em rolos curtos ligada ao scroll, vai e volta com a rolagem; "Desde" medido na fonte
    - esfumaçados brancos de apoio (saída da origem e entrada do Robustez) ligados ao scroll
@@ -37,33 +37,70 @@
   const follow = (cur, target, tau) => (X.reduceMotion ? target : cur + (target - cur) * (1 - Math.exp(-dt / tau)));
 
   /* =========================================================
-     HERO — PARALLAX HORIZONTAL (30/12)
+     HERO — PARALLAX DO PRÉDIO SUNSET: SCROLL + MOUSE (30/12)
      A foto tem duas camadas no mesmo enquadramento: o fundo (céu e prédios ao longe) e o prédio Sunset recortado.
-     Enquanto o hero sai da tela (p de 0, no topo da página, a 1, com o hero inteiro rolado), as duas andam para a
-     esquerda em ritmos diferentes: o prédio até 32 px e o fundo até 10 px (data-hero-layer = fração do curso),
-     dando profundidade. No topo da página fica o enquadramento do Figma. O movimento segue o scroll com inércia
-     leve (0,25 s); o conjunto é 2% maior no CSS, então o fundo nunca mostra borda vazia. Movimento reduzido: parado.
+     O deslocamento de cada camada é a soma de duas partes:
+     - scroll: enquanto o hero sai da tela (p de 0, no topo da página, a 1, com o hero inteiro rolado), as duas andam
+       para a esquerda em ritmos diferentes: o prédio até 60 px e o fundo até 18 px (data-hero-layer = fração do
+       curso: 1 no prédio, 0,3 no fundo), com inércia leve (0,25 s). No topo da página fica o enquadramento do Figma.
+     - mouse (só com mouse: hover + pointer fine): com o cursor sobre o hero, as camadas andam no sentido oposto ao
+       do cursor, o prédio mais (até ±40 px na horizontal e ±6 px na vertical) e o fundo menos (até ±14 px e ±2 px),
+       o que separa os planos e dá profundidade. O valor persegue o cursor com interpolação de 0,07 por quadro (a
+       60 fps; corrigida pelo tempo do quadro) e volta ao centro quando o mouse sai do hero ou da janela.
+     Borda: o conjunto é 2% maior e o fundo mais 3% (sobre.css), sobra de ~41 px de cada lado em 1640, acima do
+     máximo do fundo (18 + 14 px). O prédio é um recorte, não tem borda à vista. Movimento reduzido: parado.
      ========================================================= */
   (() => {
     const hero = document.querySelector('.hero--sobre');
     if (!hero || X.reduceMotion) return;
     const layers = [...hero.querySelectorAll('[data-hero-layer]')].map((el) => ({ el, k: parseFloat(el.dataset.heroLayer) || 0, last: '' }));
     if (!layers.length) return;
-    const TRAVEL = 32; // px do Figma: curso do prédio (o fundo anda 0,3 disso)
-    const st = { h: 1, p: 0, shown: 0 };
+    const TRAVEL = 60; // px do Figma: curso do prédio com o scroll (o fundo anda 0,3 disso)
+    const MOUSE_X = 40; // px do Figma: curso do prédio com o mouse, de cada lado (o fundo anda 0,35 disso)
+    const MOUSE_Y = 6; // idem, na vertical
+    const MOUSE_BG = 0.35; // fração do curso do mouse no fundo (o prédio anda o curso inteiro)
+    const LERP = 0.07; // por quadro a 60 fps
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const st = { h: 1, p: 0, shown: 0, top: 0, left: 0, w: 1, tx: 0, ty: 0, mx: 0, my: 0 };
+    const ptr = { x: 0, y: 0, in: false };
+    layers.forEach((l) => { l.m = l.k >= 1 ? 1 : MOUSE_BG; });
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || !fine.matches) return;
+      ptr.x = e.clientX; ptr.y = e.clientY; ptr.in = true;
+    }, { passive: true });
+    const out = () => { ptr.in = false; };
+    document.documentElement.addEventListener('mouseleave', out);
+    window.addEventListener('blur', out);
     modules.push({
       measure() { st.h = Math.max(1, hero.offsetHeight); layers.forEach((l) => { l.last = ''; }); },
-      read() { st.p = clamp(-hero.getBoundingClientRect().top / st.h); },
+      read() {
+        const r = hero.getBoundingClientRect();
+        st.p = clamp(-r.top / st.h);
+        // alvo do mouse: -1 a 1 dentro do hero (centro = 0); fora dele, volta ao centro
+        const inside = ptr.in && fine.matches && ptr.y >= r.top && ptr.y <= r.bottom && ptr.x >= r.left && ptr.x <= r.right;
+        if (inside) {
+          st.tx = clamp(((ptr.x - r.left) / Math.max(1, r.width)) * 2 - 1, -1, 1);
+          const vy = Math.min(r.bottom, vh()) - Math.max(r.top, 0); // parte visível do hero
+          st.ty = clamp(((ptr.y - Math.max(r.top, 0)) / Math.max(1, vy)) * 2 - 1, -1, 1);
+        } else { st.tx = 0; st.ty = 0; }
+      },
       write() {
         st.shown = follow(st.shown, st.p, 0.25);
         if (Math.abs(st.p - st.shown) < 0.0005) st.shown = st.p;
-        if (st.shown >= 1 && st.p >= 1 && layers[0].last) return;
-        const x = -TRAVEL * u() * sine(st.shown);
+        const a = 1 - Math.pow(1 - LERP, dt * 60);
+        st.mx += (st.tx - st.mx) * a;
+        st.my += (st.ty - st.my) * a;
+        if (Math.abs(st.tx - st.mx) < 0.0005) st.mx = st.tx;
+        if (Math.abs(st.ty - st.my) < 0.0005) st.my = st.ty;
+        if (st.shown >= 1 && st.p >= 1 && !st.mx && !st.my && layers[0].last) return;
+        const sx = -TRAVEL * u() * sine(st.shown);
+        const mx = -MOUSE_X * u() * st.mx;
+        const my = -MOUSE_Y * u() * st.my;
         layers.forEach((l) => {
-          const key = (x * l.k).toFixed(2);
+          const key = `${(sx * l.k + mx * l.m).toFixed(2)}px, ${(my * l.m).toFixed(2)}px`;
           if (key === l.last) return;
           l.last = key;
-          l.el.style.transform = `translate3d(${key}px, 0, 0)`;
+          l.el.style.transform = `translate3d(${key}, 0)`;
         });
       },
     });
@@ -275,11 +312,12 @@
             const wh = Math.min(st.cell - wt, bottom - top + 2 * pad);
             el.style.setProperty('--win-top', `${wt.toFixed(2)}px`);
             el.style.setProperty('--win-h', `${wh.toFixed(2)}px`);
-            // "Desde" (linha de 32): a base da linha fica 16 acima do topo do desenho do "1" (Figma)
+            // "Desde" (caixa de 32): a base da caixa fica 26 acima do topo do desenho do "1". No Figma (30/12) o
+            // desenho do 1988 começa em 314,8 no frame "ano" e a caixa do Desde vai de 257 a 289 (25,8 de folga)
             if (since) {
               const m1 = c2.measureText('1');
               const top1 = base - (m1.actualBoundingBoxAscent || m.actualBoundingBoxAscent);
-              since.style.setProperty('--since-top', `${(top1 - 16 * u() - since.offsetHeight).toFixed(2)}px`);
+              since.style.setProperty('--since-top', `${(top1 - 26 * u() - since.offsetHeight).toFixed(2)}px`);
             }
           }
         } catch (e) { /* fica a estimativa do CSS */ }
