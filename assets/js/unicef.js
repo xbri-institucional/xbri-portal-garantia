@@ -593,8 +593,10 @@
   (() => {
     const blocks = [...document.querySelectorAll('[data-smoke]')].map((b) => ({
       b, top: b.querySelector('[data-smoke-top]'), bottom: b.querySelector('[data-smoke-bottom]'), rt: 0, rb: 0,
+      banner: b.classList.contains('banner'),
     }));
     if (!blocks.length) return;
+    const smooth = (v) => v * v * (3 - 2 * v);
     modules.push({
       read() { blocks.forEach((x) => { const r = x.b.getBoundingClientRect(); x.rt = r.top; x.rb = r.bottom; }); },
       write() {
@@ -602,7 +604,13 @@
         const D = 320 * u();
         blocks.forEach((x) => {
           if (x.rb < -10 || x.rt > H + 10) return;
-          if (x.top) x.top.style.opacity = (1 - clamp((H - x.rt) / D)).toFixed(3);
+          if (x.top) {
+            const t = H - x.rt; // quanto do bloco já entrou na tela
+            // banner (Dignidade, Esperança, Robustez; 30/12): o véu branco fica forte até cerca de 1/3 da tela
+            // e vai sumindo até perto da metade (ainda visível ali); nos demais blocos, os primeiros 320 px
+            const o = x.banner ? 1 - smooth(clamp((t - 0.18 * H) / (0.37 * H))) : 1 - clamp(t / D);
+            x.top.style.opacity = o.toFixed(3);
+          }
           if (x.bottom) x.bottom.style.opacity = clamp((H - x.rb) / D).toFixed(3);
         });
       },
