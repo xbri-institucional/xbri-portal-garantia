@@ -1,0 +1,809 @@
+/* =========================================================
+   XBRI · Sobre a XBRI (GAR-SOB-01.01_Principal_V03) — desktop (1640)
+   Usa a base de main.css (tokens, nav, menu, rodapé, reveal, aviso de cookies) e os blocos de mcdia-feliz.css
+   (títulos em linhas, foto com parallax, banner com a palavra grande, números em escada, letreiro,
+   esfumaçado dos blocos de cor). Aqui ficam só as seções próprias da página; o movimento está em sobre.js.
+   Medidas do Figma em px de 1640: calc(N * var(--u)). Textos em --tu / --tm / --tl, como nas outras páginas.
+   Nesta fase só desktop: abaixo de 1024 a página segue o layout do desktop em escala (sem o layout mobile).
+   ========================================================= */
+
+@media (max-width: 1023px) {
+  :root { --mobile-layout: 0; } /* mcdia-feliz.css liga o layout mobile; esta página ainda não tem */
+}
+
+:root {
+  --surface-inverse: #181818;
+  --year-a: rgba(64, 115, 242, 0.16); /* degradê do 1988 (Figma: #4073F2 → #F21A1F, 16%) */
+  --year-b: rgba(242, 26, 31, 0.16);
+}
+
+/* a emenda branca do esfumaçado do header (mcdia-feliz.css) não vale aqui: o header continua no preto */
+.page::before { display: none; }
+
+/* =========================================================
+   HEADER — foto do prédio Sunset (fundo/foto-sunset: 1640 × 1067, 130 acima do topo) sobre o preto
+   O frame "hero" do Figma tem 2876 de altura (foto + o bloco escuro com a chamada, o 1988, a foto da
+   fábrica e os textos). Aqui o header vai até o início da chamada (1020) e o resto vem na seção
+   .sb-origem, também preta, com o mesmo degradê vertical do Figma continuado.
+   ========================================================= */
+.hero--sobre {
+  height: calc(1020 * var(--u));
+  min-height: 0;
+}
+.hero--sobre .hero__media { inset: 0; }
+.hero--sobre .hero__photo {
+  position: absolute;
+  left: 0;
+  top: calc(-130 * var(--u));
+  width: 100%;
+  height: calc(1067 * var(--u));
+  max-width: none;
+  object-fit: cover;
+  /* a base da foto some no preto (no Figma ela fica coberta pelo degradê; com o parallax ela desce) */
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+}
+/* degrade/foto (Figma): preto 55% no topo → 0 em 10% → 0 até 29,63% → 100% em 41,13% → 70% em 47,63% → 55% no fim,
+   sobre os 2876 do frame. No header (0 a 1020) vale o trecho de cima; o resto continua em .sb-origem__shade. */
+.hero--sobre .hero__shade {
+  background: linear-gradient(180deg,
+    rgba(0, 0, 0, 0.55) 0,
+    rgba(0, 0, 0, 0) calc(287.6 * var(--u)),
+    rgba(0, 0, 0, 0) calc(852.2 * var(--u)),
+    rgba(0, 0, 0, 1) calc(1020 * var(--u)));
+  /* no Figma o preto chega a 100% em 1183 (já na chamada); aqui ele fecha na base do header, para a foto,
+     que desce com o parallax, não aparecer cortada na emenda com a seção seguinte */
+}
+/* foto: entrada suave na abertura (aparece e sai de um leve zoom) */
+html.js .hero--sobre .hero__photo { opacity: 0; transform: scale(1.06); transition: opacity 1.4s var(--ease-out-quart), transform 2.6s var(--ease-out-expo); }
+html.js .is-ready .hero--sobre .hero__photo { opacity: 1; transform: none; }
+
+/* =========================================================
+   ORIGEM (Figma "conteudo": auto layout vertical, 140 entre os itens, 138 nas laterais, 220 embaixo)
+   ========================================================= */
+.sb-origem {
+  position: relative;
+  padding: 0 calc(138 * var(--u)) calc(220 * var(--u) + var(--smoke-room));
+  background: var(--black);
+  color: var(--white);
+  overflow: hidden; /* as luzes não passam para o header (sem emenda clara na troca de seção) */
+}
+/* luzes (elipses com desfoque 260 no Figma): degradês radiais no lugar do blur, mais leves na rolagem */
+.sb-origem__light { position: absolute; z-index: 0; pointer-events: none; }
+.sb-origem__light--azul { /* luz/azul: 1100 × 760 em (−260, 128), #0F338C 55% */
+  left: calc(-520 * var(--u));
+  top: calc(-132 * var(--u));
+  width: calc(1620 * var(--u));
+  height: calc(1280 * var(--u));
+  background: radial-gradient(closest-side, rgba(15, 51, 140, 0.55) 22%, rgba(15, 51, 140, 0.3) 60%, rgba(15, 51, 140, 0.08) 84%, rgba(15, 51, 140, 0) 100%);
+}
+.sb-origem__light--vermelha { /* luz/vermelha: 1000 × 720 em (880, 228), #B80005 45% */
+  left: calc(620 * var(--u));
+  top: calc(-32 * var(--u));
+  width: calc(1520 * var(--u));
+  height: calc(1240 * var(--u));
+  background: radial-gradient(closest-side, rgba(184, 0, 5, 0.45) 22%, rgba(184, 0, 5, 0.24) 60%, rgba(184, 0, 5, 0.06) 84%, rgba(184, 0, 5, 0) 100%);
+}
+.sb-origem__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(0, 0, 0, 1) 0,
+    rgba(0, 0, 0, 1) calc(162.9 * var(--u)),
+    rgba(0, 0, 0, 0.7) calc(349.8 * var(--u)),
+    rgba(0, 0, 0, 0.55) calc(1856 * var(--u)));
+}
+.sb-origem__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(140 * var(--u));
+}
+/* chamada em dois tons (Display/04/Light 34/44): branco e branco 40% */
+.sb-origem__copy {
+  width: calc(1200 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(34 * var(--tl));
+  line-height: calc(44 * var(--tl));
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--white);
+}
+.sb-origem__line { display: block; }
+.sb-origem__line--muted { color: rgba(255, 255, 255, 0.4); }
+
+/* ---------- 1988 (Termina Extra Light 442/507, degradê azul → vermelho a 16%) ----------
+   Sem script: o número inteiro com o degradê. Com sobre.js: cada coluna vira um rolo de dígitos
+   (.sb-year__strip) que corre na vertical; o degradê fica em cada dígito, na posição da coluna. */
+.sb-year {
+  display: flex;
+  justify-content: center;
+  height: calc(507 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 200;
+  font-size: calc(442 * var(--u));
+  line-height: calc(507 * var(--u));
+  white-space: nowrap;
+  background: linear-gradient(90deg, var(--year-a), var(--year-b));
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  user-select: none;
+}
+.sb-year.is-rolling { background: none; }
+.sb-year__col {
+  position: relative;
+  display: block;
+  height: calc(507 * var(--u));
+  /* a caixa passa 0,12em de cada lado (sem mudar o espaçamento): os dígitos mais largos do rolo não são cortados */
+  margin: 0 -0.12em;
+  padding: 0 0.12em;
+  clip-path: inset(0 -0.5em);
+}
+/* o dígito que entra e sai se dissolve nas bordas do rolo */
+.sb-year.is-rolling .sb-year__col {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 17%, #000 83%, transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0%, #000 17%, #000 83%, transparent 100%);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+}
+.sb-year.is-rolling .sb-year__col:first-child { -webkit-mask-image: none; mask-image: none; }
+.sb-year__strip { position: absolute; left: 0; right: 0; top: 0; display: block; will-change: transform; }
+.sb-year__cell {
+  display: block;
+  height: calc(507 * var(--u));
+  text-align: center;
+  background: linear-gradient(90deg, var(--year-a), var(--year-b));
+  background-size: var(--yw, 100%) 100%;
+  background-position: calc(-1 * var(--yx, 0px)) 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+}
+/* a coluna mede a largura do dígito final; os outros dígitos do rolo ficam centralizados nela */
+.sb-year__sizer { display: block; visibility: hidden; }
+
+/* ---------- foto da fábrica: cresce de 820 (Figma) até o grid (1364), no mesmo recorte ----------
+   O espaço já é o do tamanho final (1364 × 846,7); a foto começa reduzida (escala 0,601, presa no topo:
+   140 abaixo do 1988, como no Figma) e os textos de baixo sobem o que falta, até tudo chegar ao lugar. */
+.sb-grow {
+  position: relative;
+  width: calc(1364 * var(--u));
+  height: calc(1364 * 1018 / 1640 * var(--u));
+}
+.sb-grow__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #111;
+  transform-origin: 50% 0;
+  transform: scale(calc(820 / 1364));
+  will-change: transform;
+}
+.sb-grow__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+[data-grow-after] { will-change: transform; }
+
+/* textos em duas colunas (Figma "texto": 640 + 84 + 640) */
+.sb-origem__text {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(84 * var(--u));
+  width: calc(1364 * var(--u));
+}
+.sb-origem__lead {
+  width: calc(640 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(18 * var(--tu)); /* Headline/03/Light 18/28 */
+  line-height: calc(28 * var(--tu));
+  text-transform: uppercase;
+  color: var(--white);
+}
+.sb-origem__support {
+  width: calc(640 * var(--u));
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: calc(16 * var(--tu)); /* Body Copy/02 16/26 */
+  line-height: calc(26 * var(--tu));
+  color: rgba(255, 255, 255, 0.7);
+}
+html.js .sb-origem__support[data-reveal] { transition-delay: 0.1s; }
+
+/* =========================================================
+   PRESENTE EM MAIS DE 30 PAÍSES (section/presenca)
+   title 160 do topo → globo (esfera 820 a 185 do título) → números a 215 da esfera → 160 embaixo
+   ========================================================= */
+.sb-presenca {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(160 * var(--u)) 0;
+  background: var(--white);
+}
+.sb-presenca__title,
+.sb-fabrica__title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--gray-800);
+}
+.sb-presenca__title {
+  width: calc(1364 * var(--u));
+  font-size: calc(42 * var(--tl)); /* Display/03/Light 42/52 */
+  line-height: calc(52 * var(--tl));
+}
+.sb-presenca__line, .sb-fabrica__line { display: block; }
+.sb-presenca__line--muted, .sb-fabrica__line--muted { color: var(--gray-300); }
+
+/* globo: esfera de 820 (Figma imagem/globo: esfera + mapa + luz e profundidade); sombra externa preto 10%, y 12, blur 48 */
+.sb-globe {
+  position: relative;
+  width: calc(820 * var(--u));
+  height: calc(820 * var(--u));
+  margin-top: calc(185 * var(--u));
+}
+/* esfera (fundo) e luz e profundidade (por cima) ficam no CSS: o canvas só redesenha a grade e os países */
+.sb-globe__shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle calc(410 * var(--u)) at 30% 32%, #f8f8f8 0%, #f2f2f2 70%, #eaeaea 100%);
+  box-shadow: 0 calc(12 * var(--u)) calc(48 * var(--u)) rgba(0, 0, 0, 0.1);
+}
+.sb-globe__light {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle calc(410 * var(--u)) at 31% 29%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle calc(410 * var(--u)) at 50% 50%, rgba(0, 0, 0, 0) 75%, rgba(0, 0, 0, 0.06) 100%);
+}
+.sb-globe__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: pan-y; /* no toque, a rolagem vertical continua nativa; o arraste lateral gira o globo */
+  -webkit-tap-highlight-color: transparent;
+}
+.sb-globe.is-dragging .sb-globe__canvas { cursor: grabbing; }
+.sb-globe:focus-within { outline: none; }
+html.js .sb-globe { opacity: 0; transform: translate3d(0, calc(40 * var(--u)), 0) scale(0.97); transition: opacity 1.2s var(--ease-out-quart), transform 1.6s var(--ease-out-expo); }
+html.js .sb-globe.is-in { opacity: 1; transform: none; }
+
+/* números em escada (mesma regra da UNICEF; deslocamento contínuo em mcdia-feliz.js, [data-stairs]) */
+.sb-stats { display: flex; align-items: flex-start; width: calc(1364 * var(--u)); }
+.sb-stats .number { flex-shrink: 0; }
+.sb-stats--4 { margin-top: calc(215 * var(--u)); }
+.sb-stats--4 .number { width: calc(329 * var(--u)); }
+.sb-stats--4 .number:last-child { width: calc(377 * var(--u)); }
+.sb-stats--4 .number__box { width: calc(377 * var(--u)); }
+.sb-stats--4 .number:nth-child(1) { padding-top: 0; }
+.sb-stats--4 .number:nth-child(2) { padding-top: calc(180 * var(--u)); }
+.sb-stats--4 .number:nth-child(3) { padding-top: calc(360 * var(--u)); }
+.sb-stats--4 .number:nth-child(4) { padding-top: calc(540 * var(--u)); }
+.sb-stats--3 { gap: calc(50 * var(--u)); margin-top: calc(120 * var(--u)); }
+.sb-stats--3 .number { width: calc(421.333 * var(--u)); }
+.sb-stats--3 .number:nth-child(1) { width: calc(421 * var(--u)); padding-top: 0; }
+.sb-stats--3 .number:nth-child(2) { padding-top: calc(200 * var(--u)); }
+.sb-stats--3 .number:nth-child(3) { padding-top: calc(400 * var(--u)); }
+.sb-stats .number__value { white-space: nowrap; }
+html.js .sb-stats .number:nth-child(2) [data-reveal] { transition-delay: 0.06s; }
+html.js .sb-stats .number:nth-child(3) [data-reveal] { transition-delay: 0.12s; }
+html.js .sb-stats .number:nth-child(4) [data-reveal] { transition-delay: 0.18s; }
+
+/* =========================================================
+   ROBUSTEZ (section/desempenho-robustez): composição do banner Esperança do McDia Feliz
+   (1640 × 1194 = 200 + 794 + 200), com a foto do pneu a 90% sobre o preto e os degradês do Figma
+   ========================================================= */
+.banner--robustez .banner__img {
+  --pt: 0.04; /* sobra menor que a do Esperança: a foto amplia menos e fica mais perto do enquadramento do Figma */
+  --pb: 0.04;
+  object-position: 50% 50%;
+  opacity: 0.9;
+}
+.banner--robustez .banner__shade {
+  background:
+    linear-gradient(224.987deg, rgba(185, 0, 4, 0.2) -2.588%, rgba(185, 0, 4, 0) 52.33%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 47.648%, rgba(0, 0, 0, 0.7) 95.948%),
+    linear-gradient(222.297deg, rgba(0, 0, 0, 0) 31.557%, rgba(0, 0, 0, 0.9) 95.054%);
+}
+.banner--robustez .banner__giant {
+  font-size: calc(229.722 * var(--u)); /* Termina Thin 229,72 / 263,5 */
+  line-height: calc(263.505 * var(--u));
+}
+.banner--robustez .banner__title { width: calc(537 * var(--tl)); }
+.banner--robustez .banner__text { width: calc(537 * var(--tu)); }
+
+/* =========================================================
+   CONSTRUINDO O FUTURO (section/fabrica): título → faixa de fotos → duas colunas → números → matéria
+   ========================================================= */
+.sb-fabrica {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(160 * var(--u)) 0;
+  background: var(--white);
+}
+.sb-fabrica__title {
+  width: calc(900 * var(--u));
+  font-size: calc(28 * var(--tm)); /* Headline/01/Light 28/38 */
+  line-height: calc(38 * var(--tm));
+}
+
+/* faixa das fotos: 3 × 620 × 440 com 20 entre elas, a partir da margem do grid (138); passa da borda
+   direita da tela e anda para a esquerda com o scroll (sobre.js) */
+.sb-strip {
+  width: calc(1364 * var(--u));
+  height: calc(440 * var(--u));
+  margin-top: calc(80 * var(--u));
+}
+.sb-strip__track {
+  display: flex;
+  gap: calc(20 * var(--u));
+  width: max-content;
+  will-change: transform;
+}
+.sb-strip__item {
+  position: relative;
+  flex-shrink: 0;
+  width: calc(620 * var(--u));
+  height: calc(440 * var(--u));
+  overflow: hidden;
+  background: var(--gray-200);
+}
+.sb-strip__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transform: scale(1.12);
+  will-change: transform;
+}
+html.js .sb-strip__item[data-reveal]:nth-child(2) { transition-delay: 0.08s; }
+html.js .sb-strip__item[data-reveal]:nth-child(3) { transition-delay: 0.16s; }
+
+.sb-cols {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(84 * var(--u));
+  width: calc(1364 * var(--u));
+  margin-top: calc(80 * var(--u));
+}
+.sb-cols__title {
+  width: calc(640 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(18 * var(--tu)); /* Headline/03/Light */
+  line-height: calc(28 * var(--tu));
+  text-transform: uppercase;
+  color: var(--gray-800);
+}
+.sb-cols__text {
+  width: calc(640 * var(--u));
+  font-family: var(--font-body);
+  font-size: calc(16 * var(--tu)); /* Body Copy/02 */
+  line-height: calc(26 * var(--tu));
+  color: var(--gray-500);
+}
+
+/* matéria do Estadão (news): logo 222 × 62 + 80 + texto 520, bloco centralizado */
+.sb-news {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(80 * var(--u));
+  width: calc(1364 * var(--u));
+  margin-top: calc(120 * var(--u));
+}
+.sb-news__logo { flex-shrink: 0; width: calc(222 * var(--u)); height: calc(62 * var(--u)); object-fit: cover; }
+.sb-news__text { display: flex; flex-direction: column; align-items: flex-start; width: calc(520 * var(--u)); }
+.sb-news__title {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: calc(18 * var(--tu)); /* Montserrat SemiBold 18/28 */
+  line-height: calc(28 * var(--tu));
+  color: var(--gray-800);
+}
+.sb-news__desc {
+  margin-top: calc(5 * var(--u));
+  font-family: var(--font-body);
+  font-size: calc(14 * var(--tu)); /* Body Copy/03 */
+  line-height: calc(24 * var(--tu));
+  color: var(--gray-500);
+}
+.sb-news__link { margin-top: calc(22 * var(--u)); }
+
+/* =========================================================
+   ESPORTE (Banner/Sport highlight) — mesmo comportamento do destaque do Blog (blog.css, .hl…)
+   Começa no quadro de 1460 (90 das laterais) × 707 (a proporção do Figma, 1640 × 794) e, preso no meio
+   da tela, cresce até a tela inteira; depois solta e a foto sobe num parallax leve (sobre.js).
+   Composição do Figma: título e texto a 140 da esquerda; Nav/Slider e legenda a 80 da base.
+   ========================================================= */
+.sb-sport { --bx: 90; --bw: 1460; --bh: 707; position: relative; background: var(--white); }
+.sb-sport__frame { position: absolute; top: 0; left: calc(var(--bx) * var(--u)); right: calc(var(--bx) * var(--u)); height: calc(var(--bh) * var(--u)); visibility: hidden; pointer-events: none; }
+.sb-sport__track { position: relative; height: calc(var(--bh) * var(--u)); }
+.sb-sport__stage { position: sticky; top: 0; height: calc(var(--bh) * var(--u)); z-index: 2; }
+.sb-sport__layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--black);
+  clip-path: inset(0 calc(var(--bx) * var(--u)) calc(100vh - var(--bh) * var(--u)) calc(var(--bx) * var(--u)));
+  touch-action: pan-y;
+}
+/* fotos a 45% sobre o preto (Figma); sobra lateral de 28 para o arraste */
+.sb-sport__media {
+  position: absolute;
+  inset: 0 calc(-28 * var(--u));
+  opacity: 0.45;
+  will-change: transform;
+}
+.sb-sport__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  opacity: 0;
+  z-index: 0;
+}
+/* troca: a foto nova entra por cima (dissolve de 1,2 s) e a anterior fica por baixo até ela cobrir; sem escurecer no meio */
+.sb-sport__img.is-prev { opacity: 1; z-index: 1; }
+.sb-sport__img.is-active { opacity: 1; z-index: 2; transition: opacity 1.2s cubic-bezier(0.33, 0, 0.2, 1); }
+.sb-sport.is-dragging, .sb-sport.is-dragging .sb-sport__layer { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.sb-sport__ui {
+  position: absolute;
+  left: calc(var(--bx) * var(--u));
+  top: 0;
+  width: calc(var(--bw) * var(--u));
+  height: calc(var(--bh) * var(--u));
+  pointer-events: none;
+}
+.sb-sport__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(232.764deg, rgba(0, 0, 0, 0) 36.551%, rgba(0, 0, 0, 0.8) 81.521%);
+}
+.sb-sport__content {
+  position: absolute;
+  left: calc(50 * var(--u)); /* 140 da borda da tela no quadro inicial (90 + 50) e na tela inteira (sobre.js) */
+  right: calc(50 * var(--u));
+  bottom: calc(80 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(207 * var(--u));
+  color: var(--white);
+}
+.sb-sport__text { display: flex; flex-direction: column; align-items: flex-start; gap: calc(20 * var(--u)); }
+.sb-sport__title { width: calc(600 * var(--tl)); }
+.sb-sport__desc { width: calc(620 * var(--tu)); } /* a quebra de linha do Figma ("…compartilham a / nossa busca…") cabe em qualquer largura */
+.sb-sport__title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(42 * var(--tl)); /* Display/03/Light 42/52 */
+  line-height: calc(52 * var(--tl));
+  text-transform: uppercase;
+}
+.sb-sport__desc {
+  font-family: var(--font-body);
+  font-size: calc(18 * var(--tu)); /* Body Copy/01 18/28 */
+  line-height: calc(28 * var(--tu));
+}
+.sb-sport__bar { display: flex; align-items: center; justify-content: space-between; gap: calc(40 * var(--u)); }
+.sb-sport__nav { display: flex; gap: calc(20 * var(--u)); pointer-events: auto; }
+.sb-sport__hit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: calc(100 * var(--u));
+  height: calc(24 * var(--u));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.sb-sport__track-bar {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.4);
+  transition: background-color var(--dissolve);
+}
+.sb-sport__hit:hover .sb-sport__track-bar { background: rgba(255, 255, 255, 0.7); }
+/* barra do tempo em vermelho (interactive/primary-hover #E3151A), padrão do componente Nav/Slider */
+.sb-sport__progress {
+  position: absolute;
+  inset: 0;
+  background: var(--red-500);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.sb-sport__hit.is-active .sb-sport__progress { transform: scaleX(1); transition: transform var(--sport-time, 5s) linear; }
+.sb-sport__hit:focus-visible { outline: 1px solid var(--white); outline-offset: 2px; }
+/* legenda (Body Copy/04 12/22, #E4E4E4), à direita na linha do Nav/Slider; troca em dissolve */
+.sb-sport__captions { display: grid; justify-items: end; }
+.sb-sport__caption {
+  grid-area: 1 / 1;
+  font-family: var(--font-body);
+  font-size: calc(12 * var(--tu));
+  line-height: calc(22 * var(--tu));
+  color: var(--gray-200);
+  text-align: right;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate3d(0, calc(8 * var(--u)), 0);
+  transition: opacity 0.5s cubic-bezier(0.33, 0, 0.2, 1), transform 0.8s var(--ease-out-expo);
+}
+.sb-sport__caption.is-active { opacity: 1; transform: none; transition-delay: 0.2s; }
+html.js .sb-sport__desc[data-reveal] { transition-delay: 0.15s; }
+
+/* =========================================================
+   NOSSOS MODELOS (section/modelos, surface/inverse #181818)
+   letreiro (120 do topo) → vitrine (100 → carrossel de 600 → 40 → nome, texto e botão)
+   → Responsabilidade social (220 até a chamada, 40 até os banners de 820 × 794)
+   ========================================================= */
+.sb-models {
+  position: relative;
+  padding-top: calc(120 * var(--u));
+  background: var(--surface-inverse);
+  color: var(--white);
+  overflow: hidden;
+}
+.sb-models__marquee { height: calc(100 * var(--u)); overflow: hidden; }
+.sb-models__marquee .marquee__text { color: var(--white); line-height: calc(100 * var(--u)); }
+
+.sb-showcase { padding-top: calc(100 * var(--u)); }
+.sb-carousel {
+  position: relative;
+  height: calc(600 * var(--u));
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sb-carousel.is-dragging { cursor: grabbing; }
+.sb-carousel__track { position: absolute; inset: 0; }
+.sb-carousel__slide {
+  position: absolute;
+  left: calc(520 * var(--u)); /* pneu em destaque centralizado; vizinhos a cada 820 (sobre.js) */
+  top: 0;
+  width: calc(600 * var(--u));
+  height: calc(600 * var(--u));
+  will-change: transform, opacity;
+}
+.sb-carousel__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+/* Button/Arrow nav: 39 × 39, preto 30%; hover #E3151A em dissolve */
+.sb-arrow {
+  position: absolute;
+  z-index: 3;
+  top: calc(280.5 * var(--u));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(39 * var(--u));
+  height: calc(39 * var(--u));
+  padding: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--white);
+  cursor: pointer;
+  transition: background-color var(--dissolve);
+}
+.sb-arrow svg { width: calc(24 * var(--u)); height: calc(24 * var(--u)); }
+.sb-arrow--prev { left: calc(138 * var(--u)); }
+.sb-arrow--next { left: calc(1463 * var(--u)); }
+.sb-arrow:hover, .sb-arrow:focus-visible { background: var(--red-500); outline: none; }
+
+.sb-model {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(600 * var(--u));
+  margin: calc(40 * var(--u)) auto 0;
+  text-align: center;
+}
+.sb-model__text {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+  padding-bottom: calc(40 * var(--u));
+  transition: opacity 0.45s cubic-bezier(0.33, 0, 0.2, 1), transform 0.9s var(--ease-out-expo);
+}
+.sb-model__text.is-out { opacity: 0; transform: translate3d(0, calc(14 * var(--u)), 0); transition: opacity 0.25s cubic-bezier(0.4, 0, 1, 1), transform 0.25s cubic-bezier(0.4, 0, 1, 1); }
+.sb-model__name {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(34 * var(--tl)); /* Display/04/Light 34/44 */
+  line-height: calc(44 * var(--tl));
+  text-transform: uppercase;
+}
+.sb-model__desc {
+  font-family: var(--font-body);
+  font-size: calc(16 * var(--tu)); /* Body Copy/02 */
+  line-height: calc(26 * var(--tu));
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Responsabilidade social */
+.sb-rso { padding-top: calc(220 * var(--u)); }
+.sb-rso__title {
+  padding: 0 calc(138 * var(--u)) calc(40 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(22 * var(--tu)); /* Headline/02/Light 22/32 */
+  line-height: calc(32 * var(--tu));
+  text-transform: uppercase;
+  color: var(--white);
+}
+.sb-rso__banners { display: flex; }
+.sb-rso__card {
+  position: relative;
+  display: block;
+  width: 50%;
+  height: calc(794 * var(--u));
+  overflow: hidden;
+  background: var(--black);
+  color: var(--white);
+  isolation: isolate;
+}
+.sb-rso__card:focus-visible { outline: 2px solid var(--red-500); outline-offset: calc(-6 * var(--u)); }
+.sb-rso__media { position: absolute; inset: 0; will-change: transform; }
+/* recorte do Figma (CROP) em px do banner de 820 × 794; zoom out leve no hover (dissolve longo) */
+.sb-rso__img {
+  position: absolute;
+  max-width: none;
+  transform: scale(1.1);
+  transition: transform 1.4s cubic-bezier(0.33, 0, 0.2, 1);
+  will-change: transform;
+}
+.sb-rso__card--unicef .sb-rso__img {
+  left: calc(-206.2 * var(--u));
+  top: calc(-57.1 * var(--u));
+  width: calc(1327.9 * var(--u));
+  height: calc(885.9 * var(--u));
+  opacity: 0.7;
+  transform-origin: 46.4% 51.3%;
+}
+.sb-rso__card--mcdia .sb-rso__img {
+  left: calc(-643.2 * var(--u));
+  top: 0;
+  width: calc(1758.9 * var(--u));
+  height: calc(794 * var(--u));
+  opacity: 0.45;
+  transform-origin: 59.9% 50%;
+}
+.sb-rso__card:hover .sb-rso__img,
+.sb-rso__card:focus-visible .sb-rso__img { transform: scale(1.03); }
+.sb-rso__shade { position: absolute; inset: 0; pointer-events: none; }
+.sb-rso__card--unicef .sb-rso__shade {
+  background:
+    linear-gradient(216.927deg, rgba(0, 174, 239, 0.3) -5.67%, rgba(0, 174, 239, 0) 51.761%),
+    linear-gradient(213.34deg, rgba(0, 0, 0, 0) 20.232%, rgba(0, 0, 0, 0.7) 72.456%);
+}
+.sb-rso__card--mcdia .sb-rso__shade {
+  background:
+    linear-gradient(216.927deg, rgba(239, 0, 4, 0.1) -5.67%, rgba(239, 0, 4, 0) 51.761%),
+    linear-gradient(213.34deg, rgba(0, 0, 0, 0) 20.232%, rgba(0, 0, 0, 0.7) 72.456%);
+}
+.sb-rso__name {
+  position: absolute;
+  left: calc(80 * var(--u));
+  top: 50%;
+  margin-top: calc(-26 * var(--tl));
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(42 * var(--tl)); /* Display/03/Light */
+  line-height: calc(52 * var(--tl));
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sb-rso__credit {
+  position: absolute;
+  right: calc(80 * var(--u));
+  bottom: calc(54 * var(--u));
+  font-family: var(--font-body);
+  font-size: calc(12 * var(--tu)); /* Body Copy/04 */
+  line-height: calc(22 * var(--tu));
+  color: var(--gray-200);
+  white-space: nowrap;
+}
+html.js .sb-rso__card--mcdia .sb-rso__name[data-reveal] { transition-delay: 0.1s; }
+
+/* =========================================================
+   ACOMPANHE TUDO COM A QUALIDADE XBRI (section/blog): 120 em cima e embaixo, 150 nas laterais,
+   título 22/32 → 40 → 3 cards (Card/Blog post vertical, sem categoria)
+   ========================================================= */
+.sb-blog {
+  position: relative;
+  padding: calc(120 * var(--u)) calc(150 * var(--u));
+  background: var(--white);
+}
+.sb-blog__title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: calc(22 * var(--tu)); /* Headline/02/Light */
+  line-height: calc(32 * var(--tu));
+  text-transform: uppercase;
+  color: var(--gray-800);
+}
+.sb-blog__cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: start;
+  gap: calc(50 * var(--u));
+  margin-top: calc(40 * var(--u));
+}
+.sb-post { display: flex; flex-direction: column; gap: calc(20 * var(--u)); color: var(--gray-800); }
+.sb-post:focus-visible { outline: none; }
+.sb-post__media {
+  position: relative;
+  aspect-ratio: 413.333 / 275.2;
+  overflow: hidden;
+  background: var(--gray-200);
+}
+/* hover (Card/Blog post): a imagem escurece 30% e o título fica vermelho, em dissolve */
+.sb-post__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--black);
+  opacity: 0;
+  transition: opacity var(--dissolve);
+  pointer-events: none;
+}
+.sb-post:hover .sb-post__media::after, .sb-post:focus-visible .sb-post__media::after { opacity: 0.3; }
+.sb-post__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(18 * var(--tu)); /* Headline/03/Regular 18/28 */
+  line-height: calc(28 * var(--tu));
+  text-transform: uppercase;
+  transition: color var(--dissolve);
+}
+html.js .sb-post__title[data-reveal] { transition: opacity 1s var(--ease-out-quart) 0.08s, transform 1.2s var(--ease-out-quart) 0.08s, color var(--dissolve); }
+.sb-post:hover .sb-post__title, .sb-post:focus-visible .sb-post__title { color: var(--red-500); }
+html.js .sb-post:nth-child(2) .sb-post__media[data-reveal] { transition-delay: 0.1s; }
+html.js .sb-post:nth-child(3) .sb-post__media[data-reveal] { transition-delay: 0.2s; }
+html.js .sb-post:nth-child(2) .sb-post__title[data-reveal] { transition-delay: 0.18s, 0.18s, 0s; }
+html.js .sb-post:nth-child(3) .sb-post__title[data-reveal] { transition-delay: 0.28s, 0.28s, 0s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero--sobre .hero__photo, .sb-globe, .sb-model__text, .sb-sport__caption, .sb-sport__img, .sb-rso__img { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+}
