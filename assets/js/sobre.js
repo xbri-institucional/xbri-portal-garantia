@@ -7,7 +7,8 @@
    - chamada da origem: preenchimento branco palavra por palavra com o scroll (como o depoimento do McDia Feliz)
    - 1988: contagem em rolos curtos ligada ao scroll, vai e volta com a rolagem; "Desde" medido na fonte
    - esfumaçados brancos de apoio (saída da origem e entrada do Robustez) ligados ao scroll
-   - números da Presença: entrada em escada sem aproximar os degraus
+   - números da Presença: escada com o scroll (mesma lógica da fábrica) que assenta no Figma sem aproximar os degraus
+   - Presença: parallax de profundidade (marca-d'água, título, globo e números em ritmos diferentes)
    - foto da fábrica: cresce de 820 até o grid (1364) com o scroll, no mesmo recorte
    - globo (d3-geo em canvas): arrastar gira com inércia; o scroll soma um giro leve
    - faixa das 3 fotos da fábrica: anda para a esquerda ao descer e volta ao subir
@@ -205,7 +206,8 @@
        da seção entra pela tela e chega a 100% depois de 240 px de rolagem (o véu .smoke--bottom de mcdia-feliz.js
        completa em 320): a emenda com o branco fecha um pouco antes do véu, sem borda dura no fim
      - entrada do Robustez (.banner--robustez::before, --smoke-in): a mesma curva do véu .smoke--top dos banners em
-       mcdia-feliz.js (forte até ~1/3 da tela e sumindo até perto da metade)
+       mcdia-feliz.js (30/12: ainda ~87% com o topo do banner no meio da tela, some do meio para cima e zera com o
+       topo a ~15% do alto da tela)
      ========================================================= */
   (() => {
     const out = document.querySelector('.sb-origem');
@@ -228,7 +230,7 @@
         }
         if (inn) {
           const t = H - st.it; // quanto do banner já entrou na tela
-          const o = (1 - smooth(clamp((t - 0.18 * H) / (0.37 * H)))).toFixed(3);
+          const o = (1 - smooth(clamp((t - 0.4 * H) / (0.45 * H)))).toFixed(3);
           if (o !== st.li) { st.li = o; inn.style.setProperty('--smoke-in', o); }
         }
       },
@@ -392,49 +394,62 @@
      - arrastar (mouse e toque) para os lados gira o globo, com inércia ao soltar; no toque, a rolagem vertical
        continua nativa (o gesto só gira quando é mais lateral que vertical)
      - teclado: com o foco no globo, setas para os lados giram ~15°
-     - scroll: descendo a página o globo gira leve para a esquerda e, subindo, volta para a direita (até 11° para
-       cada lado; com o globo no meio da tela fica no enquadramento do Figma); o giro se soma ao do arraste e
-       segue a rolagem com inércia (0,45 s)
+     - scroll: descendo a página o globo gira para a esquerda e, subindo, volta para a direita (até 22° para cada
+       lado, o dobro de antes, a pedido do Wesley em 30/12; com o globo no meio da tela fica no enquadramento do
+       Figma); o giro se soma ao do arraste e segue a rolagem com inércia (0,45 s)
      Desempenho: os contornos (world-atlas 1:50m simplificado, ~26 mil pontos) viram vetores 3D uma vez só; a
      cada quadro em que o giro muda, cada ponto é girado com 10 multiplicações (sem a reamostragem do d3.geoPath,
      que custava ~6× mais), o que fica atrás do horizonte é rebatido na borda da esfera e as linhas (grade e
      divisas) são cortadas no horizonte. Só redesenha quando a rotação ou o tamanho mudam; nada roda com o globo
      fora da tela; canvas na densidade da tela (até 2×).
-     PINS (30/12): um por país com presença, na capital (lat/long em graus). Cada pin é um elemento por cima do canvas
+     PINS (30/12): um por país com presença (lista ilustrativa abaixo, lat/long em graus). Cada pin é um elemento por cima do canvas
      (componente Pin/Location: ponto com o pulso da tag "Em análise" e pop-up com o nome no hover, sobre.css),
      reposicionado a cada giro; com o país indo para trás da esfera ele some em dissolve (pela profundidade do ponto).
      ========================================================= */
+  // LISTA ILUSTRATIVA (30/12), provisória até a lista oficial dos países com presença. Cada linha é um país: nome no
+  // pop-up, latitude e longitude do pin (em graus) e o código ISO 3166 numérico, que pinta o país de vermelho forte no
+  // mapa. Para editar, basta incluir, tirar ou mudar linhas aqui. Os pins ficam num ponto do país escolhido para
+  // espaçar uns dos outros (não necessariamente a capital). Todos existem no globo inteiro: os do verso (Europa,
+  // África, Oriente Médio e Ásia) aparecem quando ele é girado, com o mesmo dissolve ao passar para trás da esfera.
   const PINS = [
-    { nome: 'Brasil', lat: -15.79, lon: -47.88 }, // Brasília
-    { nome: 'Argentina', lat: -34.6, lon: -58.38 }, // Buenos Aires
-    { nome: 'Chile', lat: -33.45, lon: -70.67 }, // Santiago
-    { nome: 'Uruguai', lat: -34.9, lon: -56.16 }, // Montevidéu
-    { nome: 'Paraguai', lat: -25.26, lon: -57.58 }, // Assunção
-    { nome: 'Bolívia', lat: -16.5, lon: -68.15 }, // La Paz (sede do governo)
-    { nome: 'Peru', lat: -12.05, lon: -77.04 }, // Lima
-    { nome: 'Colômbia', lat: 4.71, lon: -74.07 }, // Bogotá
-    { nome: 'Equador', lat: -0.18, lon: -78.47 }, // Quito
-    { nome: 'Venezuela', lat: 10.48, lon: -66.9 }, // Caracas
-    { nome: 'México', lat: 19.43, lon: -99.13 }, // Cidade do México
-    { nome: 'Estados Unidos', lat: 38.9, lon: -77.04 }, // Washington
-    { nome: 'Canadá', lat: 45.42, lon: -75.7 }, // Ottawa
-    { nome: 'Guatemala', lat: 14.63, lon: -90.51 }, // Cidade da Guatemala
-    { nome: 'Costa Rica', lat: 9.93, lon: -84.08 }, // San José
-    { nome: 'Panamá', lat: 8.98, lon: -79.52 }, // Cidade do Panamá
-    { nome: 'República Dominicana', lat: 18.49, lon: -69.93 }, // Santo Domingo
-    { nome: 'Portugal', lat: 38.72, lon: -9.14 }, // Lisboa
-    { nome: 'Espanha', lat: 40.42, lon: -3.7 }, // Madri
-    { nome: 'Itália', lat: 41.9, lon: 12.5 }, // Roma
-    { nome: 'Alemanha', lat: 52.52, lon: 13.4 }, // Berlim
-    { nome: 'Reino Unido', lat: 51.51, lon: -0.13 }, // Londres
-    { nome: 'França', lat: 48.86, lon: 2.35 }, // Paris
-    { nome: 'Nigéria', lat: 9.08, lon: 7.4 }, // Abuja
-    { nome: 'Angola', lat: -8.84, lon: 13.23 }, // Luanda
-    { nome: 'África do Sul', lat: -25.75, lon: 28.19 }, // Pretória
-    { nome: 'Moçambique', lat: -25.97, lon: 32.57 }, // Maputo
+    { nome: 'Brasil', lat: -15.79, lon: -47.88, iso: '076' },
+    { nome: 'Estados Unidos', lat: 38.5, lon: -97.0, iso: '840' },
+    { nome: 'Canadá', lat: 55.0, lon: -105.0, iso: '124' },
+    { nome: 'México', lat: 23.6, lon: -102.5, iso: '484' },
+    { nome: 'Guatemala', lat: 14.6, lon: -90.5, iso: '320' },
+    { nome: 'Costa Rica', lat: 9.93, lon: -84.08, iso: '188' },
+    { nome: 'Panamá', lat: 8.6, lon: -80.1, iso: '591' },
+    { nome: 'República Dominicana', lat: 18.7, lon: -70.2, iso: '214' },
+    { nome: 'Venezuela', lat: 7.5, lon: -66.0, iso: '862' },
+    { nome: 'Colômbia', lat: 4.0, lon: -73.5, iso: '170' },
+    { nome: 'Equador', lat: -1.5, lon: -78.3, iso: '218' },
+    { nome: 'Peru', lat: -9.5, lon: -75.5, iso: '604' },
+    { nome: 'Bolívia', lat: -16.5, lon: -64.5, iso: '068' },
+    { nome: 'Paraguai', lat: -23.4, lon: -58.4, iso: '600' },
+    { nome: 'Uruguai', lat: -32.8, lon: -56.0, iso: '858' },
+    { nome: 'Argentina', lat: -36.0, lon: -64.5, iso: '032' },
+    { nome: 'Chile', lat: -31.0, lon: -71.0, iso: '152' },
+    { nome: 'Portugal', lat: 39.5, lon: -8.2, iso: '620' },
+    { nome: 'Espanha', lat: 40.5, lon: -2.5, iso: '724' },
+    { nome: 'França', lat: 46.6, lon: 2.4, iso: '250' },
+    { nome: 'Reino Unido', lat: 52.5, lon: -1.5, iso: '826' },
+    { nome: 'Alemanha', lat: 51.0, lon: 10.4, iso: '276' },
+    { nome: 'Itália', lat: 42.8, lon: 12.6, iso: '380' },
+    { nome: 'Sérvia', lat: 44.0, lon: 20.9, iso: '688' },
+    { nome: 'Nigéria', lat: 9.1, lon: 8.7, iso: '566' },
+    { nome: 'Angola', lat: -12.3, lon: 17.5, iso: '024' },
+    { nome: 'Moçambique', lat: -17.5, lon: 35.5, iso: '508' },
+    { nome: 'África do Sul', lat: -29.0, lon: 25.0, iso: '710' },
+    { nome: 'Arábia Saudita', lat: 24.0, lon: 45.0, iso: '682' },
+    { nome: 'Emirados Árabes Unidos', lat: 24.0, lon: 54.0, iso: '784' },
+    { nome: 'China', lat: 35.0, lon: 104.0, iso: '156' },
+    { nome: 'Vietnã', lat: 21.03, lon: 105.85, iso: '704' },
+    { nome: 'Tailândia', lat: 15.8, lon: 100.9, iso: '764' },
+    { nome: 'Camboja', lat: 11.56, lon: 104.92, iso: '116' },
+    { nome: 'Malásia', lat: 3.14, lon: 101.69, iso: '458' },
   ];
-  // Países com presença (ISO 3166 numérico; lista ilustrativa, a definir)
-  const PRESENCE = ['076', '032', '152', '858', '600', '068', '604', '170', '218', '862', '484', '840', '124', '320', '188', '591', '214', '620', '724', '380', '276', '826', '250', '710', '024', '508', '566', '682', '784', '156', '356', '036'];
+  // países pintados de vermelho forte: exatamente os da lista acima
+  const PRESENCE = PINS.map((p) => p.iso);
 
   (() => {
     const wrap = document.querySelector('[data-globe]');
@@ -453,7 +468,7 @@
     const ctx = canvas.getContext('2d');
     const RAD = Math.PI / 180;
     const BASE = [40, -8]; // rotate([λ, φ]): centro em 40° O e 8° N, como no Figma
-    const SPIN = 22; // graus de giro com o scroll (de ponta a ponta da passagem pela tela)
+    const SPIN = 44; // graus de giro com o scroll (de ponta a ponta da passagem pela tela; 30/12: o dobro, antes 22)
     const FRICTION = 0.55; // s: desaceleração da inércia depois do arraste
     const st = {
       size: 0, dpr: 1, drag: 0, vel: 0, spin: 0, spinTarget: 0,
@@ -640,7 +655,6 @@
       st.dragging = true;
       st.vel = 0;
       wrap.classList.add('is-dragging');
-      try { sphere.setPointerCapture(pid); } catch (err) { /* sem captura */ }
     };
     // o arraste vale na esfera inteira (canvas e pins)
     sphere.addEventListener('pointerdown', (e) => {
@@ -648,10 +662,14 @@
       pid = e.pointerId;
       x0 = e.clientX; y0 = e.clientY; lastX = e.clientX; lastT = performance.now();
       mode = e.pointerType === 'mouse' ? 1 : 0;
+      // captura já no pointerdown: o arraste continua fora do globo e o pointerup chega aqui mesmo fora da janela
+      try { sphere.setPointerCapture(pid); } catch (err) { /* sem captura: valem os ouvintes do window abaixo */ }
       if (mode === 1) startDrag();
     });
     sphere.addEventListener('pointermove', (e) => {
       if (e.pointerId !== pid) return;
+      // botão já solto (o pointerup se perdeu fora da janela, por exemplo): encerra em vez de seguir girando
+      if (e.pointerType === 'mouse' && e.buttons === 0) { end(e); return; }
       if (!mode) {
         const ddx = e.clientX - x0;
         const ddy = e.clientY - y0;
@@ -667,17 +685,25 @@
       lastX = e.clientX; lastT = now;
       st.dirty = true;
     });
-    const end = (e) => {
-      if (e.pointerId !== pid) return;
+    function end(e) {
+      if (pid === null || (e && e.pointerId !== undefined && e.pointerId !== pid)) return;
       if (performance.now() - lastT > 80) st.vel = 0; // parou antes de soltar: sem inércia
       st.vel = clamp(st.vel, -720, 720);
       st.dragging = false;
       pid = null;
       mode = 0;
       wrap.classList.remove('is-dragging');
-    };
+      if (e && e.pointerId !== undefined) { try { if (sphere.hasPointerCapture(e.pointerId)) sphere.releasePointerCapture(e.pointerId); } catch (err) { /* nada */ } }
+    }
+    // fim do arraste por qualquer caminho: soltar (no globo ou fora dele), cancelar, perder a captura, sair da janela
+    // com o botão já solto (pointermove com buttons 0, acima) ou a janela perder o foco
     sphere.addEventListener('pointerup', end);
     sphere.addEventListener('pointercancel', end);
+    sphere.addEventListener('lostpointercapture', end);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    window.addEventListener('pointermove', (e) => { if (pid !== null && e.pointerId === pid && e.pointerType === 'mouse' && e.buttons === 0) end(e); }, { passive: true });
+    window.addEventListener('blur', () => end(null));
     sphere.addEventListener('dragstart', (e) => e.preventDefault());
     canvas.tabIndex = 0;
     canvas.addEventListener('keydown', (e) => {
@@ -715,33 +741,96 @@
   })();
 
   /* =========================================================
-     NÚMEROS DA PRESENÇA — entrada em escada (30/12)
-     Antes (escada de mcdia-feliz.js) os degraus se aproximavam com o scroll e os números ficavam juntos demais.
-     Agora cada degrau chega mais afastado e assenta exatamente na posição do Figma (40 / 220 / 400): o deslocamento
-     extra é k × 70 px do Figma (k = 0, 1, 2) e vai a zero (cubic out) do grupo entrando pela base da tela até o topo
-     dele passar por 55% da altura; daí em diante fica parado. O espaço entre os degraus só cresce, nunca diminui, e a
-     entrada de cada número (data-reveal) mantém o atraso em cascata. Movimento reduzido: já na posição.
+     NÚMEROS DA PRESENÇA — escada com o scroll (30/12, revisão)
+     Mesma lógica e mesmos fatores da escada da fábrica (mcdia-feliz.js, [data-stairs]): deslocamento linear com o
+     scroll, de quando o grupo entra pela base da tela (p = 0) até sair pelo topo (p = 1), com 0,75 do degrau por
+     passagem. Na fábrica os degraus se aproximam; aqui, para nunca ficarem mais juntos que no Figma, o movimento é o
+     mesmo mas termina nas posições do Figma (40 / 220 / 400): o 2º e o 3º número vêm mais abaixo (degrau de 180 + até
+     0,75 × 180 × 0,5 = 67,5 px a mais por degrau) e sobem mais rápido que a página até assentarem com o grupo no meio
+     da tela (p = 0,5); daí em diante ficam no lugar (o grupo inteiro ainda tem o parallax da Presença, abaixo).
+     Antes, o deslocamento acabava com o topo do grupo a 55% da tela e quase todo ele acontecia com os números ainda
+     invisíveis (entrada data-reveal), por isso parecia parado. Mobile: empilhados, sem escada. Movimento reduzido:
+     já na posição.
      ========================================================= */
   (() => {
     const groups = [...document.querySelectorAll('[data-sb-stairs]')].map((g) => ({
-      g, items: [...g.querySelectorAll('[data-sb-stair]')], top: 0, last: '',
+      g, items: [...g.querySelectorAll('[data-sb-stair]')], top: 0, h: 0, last: '',
     }));
     if (!groups.length) return;
-    const EXTRA = 70;
-    const END = 0.55;
+    const STEP = 180; // px do Figma entre os degraus (40 / 220 / 400)
+    const APPROACH = 0.75; // o mesmo fator da fábrica (fração do degrau percorrida por passagem pela tela)
+    const SETTLE = 0.5; // assenta com o grupo no meio da tela
     modules.push({
       measure() { groups.forEach((gr) => { gr.last = ''; }); },
-      read() { groups.forEach((gr) => { gr.top = gr.g.getBoundingClientRect().top; }); },
+      read() { groups.forEach((gr) => { const r = gr.g.getBoundingClientRect(); gr.top = r.top; gr.h = r.height; }); },
       write() {
         const H = vh();
         groups.forEach((gr) => {
-          const t = X.reduceMotion ? 1 : X.ease.cubicOut(clamp((H - gr.top) / ((1 - END) * H)));
-          const key = t.toFixed(4);
+          const flat = X.mobile || X.reduceMotion;
+          if (!flat && (gr.top > H + 40 || gr.top + gr.h < -40)) return;
+          const p = clamp((H - gr.top) / (H + gr.h));
+          const k = flat ? 0 : Math.max(0, SETTLE - p) * APPROACH;
+          const key = k.toFixed(4);
           if (key === gr.last) return;
           gr.last = key;
-          gr.items.forEach((el, k) => {
-            el.style.transform = t >= 1 ? '' : `translate3d(0, ${(k * EXTRA * u() * (1 - t)).toFixed(2)}px, 0)`;
+          gr.items.forEach((el, i) => {
+            el.style.transform = k <= 0 ? '' : `translate3d(0, ${(i * STEP * u() * k).toFixed(2)}px, 0)`;
           });
+        });
+      },
+    });
+  })();
+
+  /* =========================================================
+     PRESENÇA — PARALLAX DE PROFUNDIDADE (30/12)
+     Cada camada anda num ritmo próprio com o scroll, a partir do enquadramento do Figma com ela no meio da tela:
+     deslocamento = −r × (distância do centro dela ao meio da tela). r > 0 anda mais devagar que a página (fica atrás),
+     r < 0 anda mais rápido (vem para a frente).
+     - marca-d'água XBRI: r = 0,2 (fundo, a mais lenta); globo: r = −0,05 (mais rápido, à frente da marca)
+     - título "Presente em mais de 30 países": r = 0,08 (mais lento); números: r = −0,04 (mais rápido)
+     Sem sobrepor: o título nunca chega a menos de ~38 px da esfera e globo e números só se afastam (contas no
+     relatório de 30/12). Usa a propriedade translate (não transform), para não brigar com a entrada do globo, as
+     linhas do título e a escada dos números; segue o scroll com a inércia leve do site (0,2 s). Mobile e movimento
+     reduzido: parado.
+     ========================================================= */
+  (() => {
+    const sec = document.querySelector('.sb-presenca');
+    if (!sec) return;
+    const layers = [
+      ['.sb-presenca__mark', 0.2],
+      ['.sb-presenca__title', 0.08],
+      ['.sb-globe', -0.05],
+      ['.sb-stats--presenca', -0.04],
+    ].map(([sel, r]) => ({ el: sec.querySelector(sel), r, c: 0, y: 0, shown: 0, last: '' })).filter((l) => l.el);
+    if (!layers.length) return;
+    const st = { visible: false, off: true };
+    modules.push({
+      measure() { layers.forEach((l) => { l.last = ''; }); },
+      read() {
+        const r = sec.getBoundingClientRect();
+        const H = vh();
+        st.visible = r.bottom > -200 && r.top < H + 200;
+        st.off = X.mobile || X.reduceMotion;
+        if (!st.visible || st.off) return;
+        layers.forEach((l) => {
+          const b = l.el.getBoundingClientRect();
+          l.c = b.top + b.height / 2 - l.shown - H / 2; // centro sem o deslocamento já aplicado
+          l.y = -l.r * l.c;
+        });
+      },
+      write() {
+        if (st.off) {
+          layers.forEach((l) => { if (l.last !== 'off') { l.last = 'off'; l.shown = 0; l.el.style.translate = ''; } });
+          return;
+        }
+        if (!st.visible) return;
+        layers.forEach((l) => {
+          l.shown = follow(l.shown, l.y, 0.2);
+          if (Math.abs(l.y - l.shown) < 0.05) l.shown = l.y;
+          const key = l.shown.toFixed(1);
+          if (key === l.last) return;
+          l.last = key;
+          l.el.style.translate = `0 ${key}px`;
         });
       },
     });
@@ -1053,6 +1142,11 @@
     const st = { pos: 0, target: 0, vel: 0, dragging: false, visible: false, active: 0, lastKey: '' };
     const wrapD = (d) => ((((d + n / 2) % n) + n) % n) - n / 2; // distância em (−n/2, n/2]
     let swapTimer = 0;
+    // o botão entra na mesma troca do texto, em cascata (caixa própria, para não mexer na transição do hover)
+    const cta = document.createElement('div');
+    cta.className = 'sb-model__cta';
+    linkEl.parentNode.insertBefore(cta, linkEl);
+    cta.appendChild(linkEl);
     const setInfo = (i) => {
       const s = slides[i];
       clearTimeout(swapTimer);
@@ -1061,6 +1155,7 @@
         return;
       }
       textEl.classList.add('is-out');
+      cta.classList.add('is-out');
       swapTimer = setTimeout(() => {
         nameEl.textContent = s.dataset.name;
         descEl.textContent = s.dataset.desc;
@@ -1068,6 +1163,7 @@
         linkEl.setAttribute('aria-label', `Conhecer o modelo ${s.dataset.name}`);
         void textEl.offsetWidth;
         textEl.classList.remove('is-out');
+        cta.classList.remove('is-out');
       }, 260);
     };
     slides.forEach((s, i) => {
@@ -1125,8 +1221,8 @@
       st.pos = p0 - ddx / unitPx();
       st.target = st.pos;
     });
-    const end = (e) => {
-      if (e.pointerId !== pid) return;
+    function end(e) {
+      if (pid === null || (e && e.pointerId !== undefined && e.pointerId !== pid)) return;
       pid = null;
       stageEl.classList.remove('is-dragging');
       if (mode === 1 && st.dragging) {
