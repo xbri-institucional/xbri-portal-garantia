@@ -606,9 +606,10 @@
           if (x.rb < -10 || x.rt > H + 10) return;
           if (x.top) {
             const t = H - x.rt; // quanto do bloco já entrou na tela
-            // banner (Dignidade, Esperança, Robustez; 30/12): o véu branco fica forte até cerca de 1/3 da tela
-            // e vai sumindo até perto da metade (ainda visível ali); nos demais blocos, os primeiros 320 px
-            const o = x.banner ? 1 - smooth(clamp((t - 0.18 * H) / (0.37 * H))) : 1 - clamp(t / D);
+            // banner (Dignidade, Esperança, Robustez; 30/12): o véu branco ainda está forte quando o topo do banner
+            // chega ao meio da tela (~87%) e some do meio para cima (zera com o topo a ~15% do alto da tela);
+            // nos demais blocos, os primeiros 320 px
+            const o = x.banner ? 1 - smooth(clamp((t - 0.4 * H) / (0.45 * H))) : 1 - clamp(t / D);
             x.top.style.opacity = o.toFixed(3);
           }
           if (x.bottom) x.bottom.style.opacity = clamp((H - x.rb) / D).toFixed(3);
