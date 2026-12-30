@@ -37,7 +37,9 @@
      O "1" fica parado. Cada um dos outros dígitos é um rolo vertical com a sequência do número de partida
      (data-from) até o dígito final, somando voltas inteiras (data-turns) no último: 7→8→9, 2→…→8 e 0→…→9→0→…→8.
      O rolo anda em posição contínua (não troca o dígito de uma vez): entre dois números os dois aparecem
-     passando, com as bordas do rolo dissolvidas (máscara no CSS).
+     passando, com as bordas do rolo dissolvidas (máscara no CSS). A janela de cada rolo recorta só a altura do
+     desenho dos dígitos na linha do 1988 (medida na fonte, folga de 6% e fade de 12% nas bordas): nenhum número
+     aparece fora da linha.
      Percurso: começa quando o topo do 1988 está a 95% da altura da tela e termina quando o meio dele chega a
      42% da tela. Os rolos terminam em cascata (o segundo dígito primeiro, o último por último) e desaceleram
      no fim (cubic out). A posição exibida persegue a do scroll com uma leve inércia (0,22 s), para a
@@ -87,6 +89,26 @@
           r.last = -1;
         });
         st.cell = el.offsetHeight;
+        // janela do rolo: a caixa do desenho dos dígitos na linha (medida na própria fonte) + folga de 6%
+        try {
+          const cell = rolls[rolls.length - 1].strip.firstChild;
+          const cs = getComputedStyle(cell);
+          const c2 = document.createElement('canvas').getContext('2d');
+          c2.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+          const m = c2.measureText('0123456789');
+          const fa = m.fontBoundingBoxAscent;
+          const fd = m.fontBoundingBoxDescent;
+          if (fa > 0 && m.actualBoundingBoxAscent > 0) {
+            const base = (st.cell - (fa + fd)) / 2 + fa; // linha de base dentro da linha de 507
+            const top = base - m.actualBoundingBoxAscent;
+            const bottom = base + m.actualBoundingBoxDescent;
+            const pad = 0.06 * (bottom - top);
+            const wt = Math.max(0, top - pad);
+            const wh = Math.min(st.cell - wt, bottom - top + 2 * pad);
+            el.style.setProperty('--win-top', `${wt.toFixed(2)}px`);
+            el.style.setProperty('--win-h', `${wh.toFixed(2)}px`);
+          }
+        } catch (e) { /* fica a estimativa do CSS */ }
       },
       read() {
         const r = el.getBoundingClientRect();

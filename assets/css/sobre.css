@@ -68,6 +68,20 @@ html.js .is-ready .hero--sobre .hero__photo { opacity: 1; transform: none; }
   color: var(--white);
   overflow: hidden; /* as luzes não passam para o header (sem emenda clara na troca de seção) */
 }
+/* saída para o branco (30/12): além do véu que cresce com o scroll (.smoke--bottom, mcdia-feliz.js), a base da seção
+   termina sempre em branco puro, num degradê fixo do tamanho do respiro + 120: enquanto o véu ainda está parcial,
+   não fica emenda entre o cinza e o branco da Presença */
+.sb-origem::after {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: calc(var(--smoke-room) + 121 * var(--u));
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 55%, #fff 100%);
+  pointer-events: none;
+}
 /* luzes (elipses com desfoque 260 no Figma): degradês radiais no lugar do blur, mais leves na rolagem */
 .sb-origem__light { position: absolute; z-index: 0; pointer-events: none; }
 .sb-origem__light--azul { /* luz/azul: 1100 × 760 em (−260, 128), #0F338C 55% */
@@ -143,17 +157,24 @@ html.js .is-ready .hero--sobre .hero__photo { opacity: 1; transform: none; }
   /* a caixa passa 0,12em de cada lado (sem mudar o espaçamento): os dígitos mais largos do rolo não são cortados */
   margin: 0 -0.12em;
   padding: 0 0.12em;
-  clip-path: inset(0 -0.5em);
+  overflow: hidden;
 }
-/* o dígito que entra e sai se dissolve nas bordas do rolo */
+/* janela do rolo (30/12): só a altura do desenho do dígito na linha do 1988, com folga curta; sobre.js mede a fonte
+   (--win-top / --win-h, em px) e a coluna recorta ali (overflow), sem números soltos acima ou abaixo da linha.
+   Sem a medida, vale a estimativa do CSS. O dígito que entra e sai se dissolve num fade curto (12%) nas bordas. */
+.sb-year.is-rolling { align-items: flex-start; }
 .sb-year.is-rolling .sb-year__col {
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 17%, #000 83%, transparent 100%);
-          mask-image: linear-gradient(180deg, transparent 0%, #000 17%, #000 83%, transparent 100%);
+  height: var(--win-h, calc(330 * var(--u)));
+  margin-top: var(--win-top, calc(98 * var(--u)));
+  transform: translateZ(0); /* recorta também as camadas compostas (Safari) */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
   -webkit-mask-repeat: no-repeat;
           mask-repeat: no-repeat;
 }
 .sb-year.is-rolling .sb-year__col:first-child { -webkit-mask-image: none; mask-image: none; }
 .sb-year__strip { position: absolute; left: 0; right: 0; top: 0; display: block; will-change: transform; }
+.sb-year.is-rolling .sb-year__strip { top: calc(-1 * var(--win-top, calc(98 * var(--u)))); }
 .sb-year__cell {
   display: block;
   height: calc(507 * var(--u));
@@ -228,6 +249,18 @@ html.js .sb-origem__support[data-reveal] { transition-delay: 0.1s; }
    PRESENTE EM MAIS DE 30 PAÍSES (section/presenca)
    title 160 do topo → globo (esfera 820 a 185 do título) → números a 215 da esfera → 160 embaixo
    ========================================================= */
+/* emenda: cobre a linha de pixel entre a seção escura e a Presença (posições fracionárias) */
+.sb-presenca::before {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  top: -4px;
+  height: 8px;
+  background: var(--white);
+  pointer-events: none;
+}
 .sb-presenca {
   position: relative;
   display: flex;
@@ -327,6 +360,20 @@ html.js .sb-stats .number:nth-child(4) [data-reveal] { transition-delay: 0.18s; 
     linear-gradient(224.987deg, rgba(185, 0, 4, 0.2) -2.588%, rgba(185, 0, 4, 0) 52.33%),
     linear-gradient(180deg, rgba(0, 0, 0, 0) 47.648%, rgba(0, 0, 0, 0.7) 95.948%),
     linear-gradient(222.297deg, rgba(0, 0, 0, 0) 31.557%, rgba(0, 0, 0, 0.9) 95.054%);
+}
+/* entrada do branco (30/12): o topo da foto vem sempre de branco puro, num degradê fixo do tamanho do respiro de
+   cima (200), junto com o véu que se desfaz com o scroll (.smoke--top). Assim, com o véu parcial, a borda de
+   cima não aparece dura contra o branco da Presença. */
+.banner--robustez::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: calc(var(--smoke-room) + 1px);
+  background: linear-gradient(to top, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 45%, #fff 100%);
+  pointer-events: none;
 }
 .banner--robustez .banner__giant {
   font-size: calc(229.722 * var(--u)); /* Termina Thin 229,72 / 263,5 */
