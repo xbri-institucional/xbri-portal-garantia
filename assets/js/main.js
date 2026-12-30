@@ -507,7 +507,7 @@
     let topH = navEl.offsetHeight / unit; // altura da nav tradicional (do topo), em px do Figma
     let slideMs = 0; // duração do deslocamento (--nav-dur); 0 com movimento reduzido
     const measure = () => {
-      // altura da faixa: --nav-h (não a do ::before, que na Garantia desce até a base do submenu preso)
+      // altura da faixa: --nav-h (não a do ::before, que pode mudar por página; na Garantia, com o submenu preso, a faixa é a dele)
       navState.height = navH;
       if (!navEl.classList.contains('is-stuck')) topH = navEl.offsetHeight / unit;
       const dur = getComputedStyle(root).getPropertyValue('--nav-dur').trim();

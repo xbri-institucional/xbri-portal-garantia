@@ -290,7 +290,7 @@ img, video { display: block; }
 .nav.was-stuck { transition: transform var(--nav-dur) var(--nav-ease), color var(--dissolve); }
 .nav.is-stuck {
   position: fixed;
-  z-index: 80; /* acima do conteúdo (e do submenu da Garantia; preso no topo ele sobe para 81, ver garantia.css), abaixo do aviso de cookies (90) e do menu (100) */
+  z-index: 80; /* acima do conteúdo (inclusive do main.page e do submenu da Garantia; com o submenu preso, a faixa é desenhada por ele, ver garantia.css), abaixo do aviso de cookies (90) e do menu (100) */
   height: var(--nav-h);
   /* faixa de 49: itens (35) centralizados na vertical, 7 acima e 7 abaixo (sem o padding-top 15 da nav do topo) */
   align-items: center;

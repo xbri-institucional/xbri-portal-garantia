@@ -657,21 +657,49 @@ html.is-nav-shown .submenu { top: var(--nav-h); }
    transição aparecia em qualquer escala. Arredondar --nav-h ao pixel não resolve (o submenu sticky
    continua com deslocamento fracionário) e estender uma faixa por trás da outra clareia a de cima (o
    desfoque de fundo dela passa a ver o branco da extensão).
-   Agora, com o submenu preso e a nav fixa, a faixa da nav (o mesmo branco a 80% com desfoque) desce até a
-   base do submenu e leva a borda de 1px dele: uma faixa só, sem emenda. O submenu fica transparente, só
-   com os links, acima da nav (81 contra 80) para os links ficarem por cima da faixa. Com a nav fora da tela
-   (rolando para baixo) a parte de baixo da faixa dela fica à vista exatamente no lugar do submenu
-   (topo 0 até --submenu-band), igual ao fundo dele. */
-html.is-nav-stuck.is-submenu-pinned .nav.is-stuck::before {
-  height: calc(var(--nav-h) + var(--submenu-band, var(--submenu-h)));
-  border-bottom: 1px solid var(--gray-200);
+   Com o submenu preso e a nav fixa, uma faixa só (o mesmo branco a 80% com desfoque), sem emenda, do topo
+   da nav até a base do submenu.
+   30/12/2026: quem desenha essa faixa passou a ser o submenu (.submenu::before, subindo --nav-h acima
+   dele), não mais a nav. Na versão de 29/12 a faixa era o ::before da nav, estendido para baixo, e o
+   submenu subia para z-index 81 para os links ficarem por cima; mas na página o submenu está dentro do
+   main.page (position relative, z-index 1, mcdia-feliz.css), que é um contexto de empilhamento: o 81 vale
+   só dentro do main, que inteiro fica no nível 1, abaixo da nav (80). A faixa da nav, com o desfoque,
+   pintava por cima dos links, que ficavam ilegíveis (só um borrão). Agora a faixa está na mesma camada
+   dos links (atrás deles) e a nav, por cima, mostra só o logo, os idiomas e os botões, sem fundo próprio.
+   A nav desce (transform) e o submenu desce (top) na mesma curva e duração, então a parte de cima da
+   faixa acompanha a nav; e por ser uma faixa só não há linha de emenda em nenhuma escala.
+   Altura: --nav-h + --submenu-band (as duas arredondadas ao pixel do aparelho), cobrindo também a linha da
+   borda do submenu. Sem borda inferior (30/12, pedido do design): a nav fixa não tem linha embaixo em
+   nenhuma página, e aqui a faixa estendida sobre o submenu também não; a borda gray-200 do submenu
+   continua só quando ele está no lugar dele, abaixo do hero. Com a nav fora da tela (rolando para baixo)
+   o submenu fica no topo 0 e a parte da faixa acima dele fica fora da tela. */
+.submenu::before {
+  content: none;
+  position: absolute;
+  z-index: -1; /* atrás dos links, dentro do submenu (contexto próprio: sticky com z-index 20) */
+  left: 0;
+  right: 0;
+  /* 8 px a mais para cima, fora da tela: o submenu sticky pode ficar numa fração de pixel do aparelho
+     (rolagem fracionária em 125%/150%) e a borda de cima da faixa cairia na primeira linha da tela */
+  top: calc(-1 * var(--nav-h) - 8px);
+  height: calc(var(--nav-h) + 8px + var(--submenu-band, var(--submenu-h)));
+  background: rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(calc(7.5 * var(--u)));
+          backdrop-filter: blur(calc(7.5 * var(--u)));
+  pointer-events: none;
 }
+html.is-nav-stuck.is-submenu-pinned .submenu::before { content: ""; }
 html.is-nav-stuck.is-submenu-pinned .submenu {
-  z-index: 81;
   background: transparent;
   -webkit-backdrop-filter: none;
           backdrop-filter: none;
   border-bottom-color: transparent;
+}
+/* a nav fixa fica sem fundo próprio enquanto a faixa é a do submenu (troca na hora, sem dissolve) */
+html.is-nav-stuck.is-submenu-pinned .nav.is-stuck::before {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .submenu { transition: none; }
